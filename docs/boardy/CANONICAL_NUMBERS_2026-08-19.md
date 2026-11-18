@@ -1,5 +1,7 @@
 # Canonical Numbers — Reconciled 2026-08-19
 
+> **SUPERSEDED 2026-11-17 (founder):** the asks are now a $25K–$35K infrastructure tranche ($50K ideal) and a first close of $250K–$300K released against pilot milestones, inside a $1.48M seed. Figures below are kept as history and must not be quoted.
+
 **Source:** Boardy consolidated Cloud Opus 5 brief (`boardy@boardy.ai`, 2026-08-19 09:08 UTC),
 reconciled against `.agents/skills/mad-gambit-math/references/canonical-numbers.md`,
 `SESSION_HANDOFF.md` §1, and `verify/public/pitch/index.html` (published Data House).

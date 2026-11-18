@@ -18,6 +18,7 @@
     <nav class="main" aria-label="Primary" style="display:flex">
       <a href="#canon">Canon</a>
       <a href="#status">Status</a>
+      <a href="#model">Model</a>
       <a href="#documents">Documents</a>
       <a class="btn primary sm" href="mailto:nick@madgambit.fun?subject=MAD%20Gambit%20data%20house%20access">Request access</a>
     </nav>
@@ -49,8 +50,8 @@
         <tr><th scope="row">Card deck</th><td>992 cards · 8 factions · 7 rarities · seed 8888</td><td><span class="chip s-impl">Implemented</span></td></tr>
         <tr><th scope="row">Perpetual legs</th><td>One leg is 59.061 days; six legs make a Turning</td><td><span class="chip s-impl">Implemented</span></td></tr>
         <tr><th scope="row">Furnace burn cap</th><td>At most 4.9% per 30 days: a ceiling, never a yield</td><td><span class="chip s-design">Designed</span></td></tr>
-        <tr><th scope="row">$MADx design supply</th><td>888,888,888. Planned allocation 45% community and gameplay · 15% DAO treasury · 15% liquidity · 15% team and advisors · 10% seed and private</td><td><span class="chip s-plan">Planned</span></td></tr>
-        <tr><th scope="row">$MADx contract</th><td>Arbitrum One <code>0x6972370e1caAA3624F37D7e87C28e1089D00151f</code>: name MADDEX, symbol MADx, verified source, total supply 0 when read on 2026-11-01. The fair launch has not started.</td><td><span class="chip s-impl">On-chain</span></td></tr>
+        <tr><th scope="row">$MADx total supply and sale supply</th><td>Total supply 888.8M (888,888,888 by design). Sale supply 224.6M (the contract limit; minted on purchase). Design allocation of the 888.8M: 45% community and gameplay · 15% DAO treasury · 15% liquidity · 15% team and advisors · 10% seed and private</td><td><span class="chip s-plan">Planned</span></td></tr>
+        <tr><th scope="row">$MADx contract</th><td>Arbitrum One <code>0x6972370e1caAA3624F37D7e87C28e1089D00151f</code>: name MADDEX, symbol MADx, verified source, minted to date 0 when read on 2026-11-01. The fair launch has not started.</td><td><span class="chip s-impl">On-chain</span></td></tr>
         <tr><th scope="row">Waitlist</th><td>15,000 early sign-ups from an email campaign: a waitlist, not active users</td><td><span class="chip s-concept">Interest signal</span></td></tr>
       </tbody>
     </table>
@@ -78,11 +79,72 @@
           <li><span>A live pilot market with real creators and volume: the next milestone.</span></li>
           <li><span>Market and Shield-vault contracts on a public testnet or mainnet. Resolution is owner-attested today.</span></li>
           <li><span>A security audit.</span></li>
-          <li><span>Multiple choice, Over/Under, PvP and Chaos as app formats (designed), Market+ and P2P escrow (planned).</span></li>
+          <li><span>Multiple choice, PvP and Chaos as app formats (designed). Over/Under has a contract and a tested core, not an app path. Market+ and P2P escrow (planned).</span></li>
           <li><span>Active users beyond the waitlist.</span></li>
+          <li><span>Real-money volume or revenue. The financial model below is a range built from market data, not a measurement.</span></li>
         </ul>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="model" class="alt">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Financial model</p><h2>Years 1 to 4, modelled from market data</h2>
+      <p class="lede">A range, not a forecast. It is built from published prediction-market volumes, the platform's own fee waterfall and its risk maths. The beta runs on play credits, so nothing on this page is measured revenue. Years 1 to 4 are 2027 to 2030, an assumption: the real-money launch is undated.</p></div>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th scope="col">Year</th><th scope="col">Base volume (staked)</th><th scope="col">Gross fees: low · base · high</th><th scope="col">Protocol keep (base)</th><th scope="col">After risk costs (base)</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1 · 2027</th><td>$24M</td><td>$0.11M · $0.46M · $1.51M</td><td>$0.31M</td><td>$0.13M</td><td><span class="chip s-design">Modelled</span></td></tr>
+        <tr><th scope="row">2 · 2028</th><td>$123M</td><td>$0.40M · $2.32M · $10.2M</td><td>$1.49M</td><td>$0.59M</td><td><span class="chip s-design">Modelled</span></td></tr>
+        <tr><th scope="row">3 · 2029</th><td>$379M</td><td>$0.96M · $7.12M · $37.1M</td><td>$4.26M</td><td>$1.57M</td><td><span class="chip s-design">Modelled</span></td></tr>
+        <tr><th scope="row">4 · 2030</th><td>$876M</td><td>$1.83M · $16.5M · $101M</td><td>$9.38M</td><td>$3.27M</td><td><span class="chip s-design">Modelled</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fine" style="margin-top:10px">Gross fees are 1.88% of dollars staked. Protocol keep is what remains after the creator share and the 28.8% community share (the engine's <code>splitFee</code>). "After risk costs" subtracts the house's DL-LMSR inventory loss and the Shield, with Shield payouts capped at the pool's funding share (25% of the keep). Cumulative protocol keep over the four years: $2.0M low, $15.4M base, $85.0M high. Base Year 4 volume, from a seeded simulation: $400M to $2.05B (10th to 90th percentile).</p>
+
+    <div class="head" style="margin-top:34px"><h3>Inputs, and where each comes from</h3></div>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col">Source</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Kalshi and Polymarket monthly notional volume</th><td>$26B (May 2026), $53B (July), $47B (August)</td><td>Pew Research Center, 2026-09-23, from The Block</td><td><span class="chip s-impl">Reported</span></td></tr>
+        <tr><th scope="row">The "other" bucket (holds culture and entertainment)</th><td>$2.8B in July 2026, 5.3% of the total; 5.2 times July 2025 in dollars, down from 26.8% of the total</td><td>Pew and The Block monthly table, computed</td><td><span class="chip s-plan">Derived</span></td></tr>
+        <tr><th scope="row">Median Polymarket trader</th><td>46 trades on 10 active days in 42 days; the average trader spent about $600</td><td>Pew Research Center, 2026-07-22</td><td><span class="chip s-impl">Reported</span></td></tr>
+        <tr><th scope="row">Kalshi revenue and valuation</th><td>Annualised above $4B in July 2026, $735M at the end of 2025; a $40B valuation under discussion</td><td>Dealroom summarising The Information; Sacra (an estimate)</td><td><span class="chip s-impl">Reported</span></td></tr>
+        <tr><th scope="row">Kalshi's realised take</th><td>About 0.83% of notional (ours is 1.88% of stake, about 0.94% of notional at an even price)</td><td>Computed from the two rows above</td><td><span class="chip s-plan">Derived</span></td></tr>
+        <tr><th scope="row">Parlays</th><td>About half of Kalshi's World Cup volume, against about 2% before</td><td>Sacra (an estimate)</td><td><span class="chip s-impl">Reported</span></td></tr>
+        <tr><th scope="row">Culture's share of the "other" bucket</th><td>A quarter: 1.4% of all volume in the base case, rising to 2.8% by 2030</td><td>Judgement</td><td><span class="chip s-design">Assumed</span></td></tr>
+        <tr><th scope="row">Our share of the culture slice, by stake</th><td>0.5%, 1.5%, 3% and 5% (low 0.2% to 2%; high 1% to 10%)</td><td>Judgement</td><td><span class="chip s-design">Assumed</span></td></tr>
+        <tr><th scope="row">Dollars staked per dollar of notional</th><td>0.5 (the venues count every contract at its $1 payout)</td><td>Judgement</td><td><span class="chip s-design">Assumed</span></td></tr>
+        <tr><th scope="row">Creator-made share of our volume</th><td>10%, 25%, 40% and 50%; creator rung 40%</td><td>Judgement</td><td><span class="chip s-design">Assumed</span></td></tr>
+        <tr><th scope="row">Discount rate for present value</th><td>25%</td><td>Judgement</td><td><span class="chip s-design">Assumed</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="grid g2" style="margin-top:34px">
+      <div class="card">
+        <h3>What the model says</h3>
+        <ul class="ticks">
+          <li><span>Earlier decks showed $154.5M of Year 3 revenue. On this path that would need about 31% of the whole culture slice, or about $8.2B of volume from fees alone. It is carried only as an upside that depends on streams not yet built.</span></li>
+          <li><span>Our fee is at parity with the market leader's realised take, not at a discount to it.</span></li>
+          <li><span>Culture's share of prediction-market volume fell from 27% to 5% in a year while its dollars rose five times: it is a growing market with a falling share.</span></li>
+          <li><span>Parlays are about half of the leader's volume in peak weeks. The platform has no parlay path yet.</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Risk costs the revenue lines hide</h3>
+        <ul class="ticks no">
+          <li><span>The Shield pays 28.8% to 60% of a lost stake against a 2% to 4% premium. It loses money per opted-in dollar unless a stake loses less than 10.4% of the time. Uncapped, the base-case Year 4 cost is $15.0M against a $9.4M protocol keep. The table above uses a pool-capped policy; the policy is being designed.</span></li>
+          <li><span>A binary market needs about $55K of volume for 1.88% fees to cover the house's worst-case loss at b = 1,200. Many culture markets sit below that.</span></li>
+          <li><span>Not modelled: pack sales, staking spread, the marketplace, loans, funding revenue, operating costs, and any conversion from play credits to real money.</span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:14px">The model, its 31 tests and the market data it reads are in the repository (<code>verify/lib/revenue-model.ts</code>). Change an assumption in one place and every figure above follows. A bottom-up model from beta data will replace the assumptions with measurements.</p>
   </div>
 </section>
 
@@ -96,7 +158,7 @@
       <article class="card"><h3>Executive brief and conviction deck</h3><p class="muted">The infographic, the executive brief, the IP hot sheet and the conviction deck with its validation pass and corrections ledger.</p></article>
       <article class="card"><h3>Product sheets</h3><p class="muted">Prediction Markets and the Paseome: how a market is made, priced, resolved and shielded.</p></article>
       <article class="card"><h3>Canonical numbers and traceability</h3><p class="muted">Every number traced to the file and line that enforces it, plus the feature traceability matrix.</p></article>
-      <article class="card"><h3>Open items</h3><p class="muted">Cap table, financial model with a revenue decomposition, Shield solvency model and legal opinions: stated as not yet done.</p></article>
+      <article class="card"><h3>Open items</h3><p class="muted">Cap table, a bottom-up financial model from beta data, the Shield solvency policy and legal opinions: stated as not yet done. The benchmark model is in the section above.</p></article>
     </div>
     <div class="actions"><a class="btn primary" href="mailto:nick@madgambit.fun?subject=MAD%20Gambit%20data%20house%20access">Request access</a><a class="btn" href="https://madgambit.fun" rel="noopener">Open the beta</a></div>
   </div>

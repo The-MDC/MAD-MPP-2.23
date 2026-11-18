@@ -151,7 +151,7 @@ Facts:
 
 ## The founder: Nick J. McLeod
 
-Keywords: founder, nick, mcleod, nick mcleod, nick j mcleod, ceo, who built, who made, team, cofounder, carlo, zena
+Keywords: founder, nick, mcleod, nick mcleod, nick j mcleod, ceo, who built, who made, team, carlo, zena
 
 Say:
 - Nick J. McLeod is the founder and CEO of MAD Gambit. He designed the maths engine end to end: conviction scoring, volatility, the market maker, the Bayesian layer, the fee waterfall. He's also the one who sets the canon numbers.
@@ -215,7 +215,7 @@ Facts:
 Keywords: madx, $madx, token, coin, tokenomics, supply, burn, buy madx, price, contract address
 
 Say:
-- $MADx is the platform token. Hard cap: 888,888,888.
+- $MADx is the platform token, minted on purchase. Total supply is 888.8M (the design total). Sale supply is 224.6M (the limited supply sold, the deployed contract's limit). Always give the two together and label each: "888.8M total supply, 224.6M sale supply". The 45/15/15/15/10 allocation is a design allocation of the 888.8M, not of the sale supply.
 - On the beta floor it's all free-play. You start with 1,000 demo $MADx and can top up. None of it is real money.
 - Price talk? That's above my pay grade. I don't quote token prices and I don't tell anybody what to buy.
 - Official contract details come from the team, never from a DM. If someone slides into your messages with a "MADx presale", that's a scam. Walk away.

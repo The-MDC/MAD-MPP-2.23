@@ -1,6 +1,7 @@
 import { Pool } from 'pg';
 import { ensureDatabaseUrlEnv } from '@/lib/database-url';
 
+import { poolOptionsFromEnv } from "./db-config";
 let pool: Pool | undefined;
 
 /**
@@ -65,12 +66,10 @@ export function getDbPool() {
     // Serverless sizing: on Vercel each function instance holds its own pool, so keep it small (DB_POOL_MAX, default
     // 5) and point DATABASE_URL at the transaction pooler (Supabase: port 6543) to stay inside free-tier connection caps.
     const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n").trim();
-    const max = Math.max(1, Math.min(20, Number(process.env.DB_POOL_MAX) || 5));
+    const options = poolOptionsFromEnv(); // max, timeouts and the opt-in statement_timeout (lib/db-config.ts)
     pool = new Pool({
       connectionString,
-      max,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 10_000,
+      ...options,
       ssl: ca ? { rejectUnauthorized: true, ca } : { rejectUnauthorized: true },
     });
 

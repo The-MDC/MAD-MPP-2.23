@@ -20,9 +20,9 @@ Sources: **Brief** = *MAD-Gambit-Infographic-Exec-Brief-& IP-Hotheet.pdf* (Drive
 | Shield premium clamped to 2–4% of stake; recovery 28.8% standard, 40% max | Brief; Deck | `SHIELD_PREMIUM_*`, `SHIELD_RECOVERY_*` | ✅ code. The engine still allows a 60% whale rung (MASTER PART 0 §5) — **site says 40% max, per canon** |
 | Perp trigger ≈ 0.87 at 8 matches, 0.95 at 12 | Brief | `perpTriggerProbability` pinned in `pitch-canon.test.ts` | ✅ (Brief prints 0.865 / 0.950) |
 | Furnace burn ≤ 4.9% per 30 days | Brief; Deck | `PLATFORM.FURNACE_BURN_CAP = 0.049` | ✅ code |
-| $MADx design supply 888,888,888 | Brief; Deck | `PLATFORM.MADX_FIXED_SUPPLY`. On-chain cap in `lib/contracts.ts` is 224,573,096 (owner-modifiable) | ⚠️ founder to confirm which is current (MASTER finding 2). Site says "design supply" only |
+| $MADx total supply 888.8M (888,888,888) and sale supply 224.6M (224,573,096) | Brief; Deck | `PLATFORM.MADX_FIXED_SUPPLY`. On-chain cap in `lib/contracts.ts` is 224,573,096 (owner-modifiable) | ✅ Founder ruling 2026-11-17: 888.8M is the total supply, 224.6M the sale supply; every surface shows both, labelled. The 45/15/15/15/10 split is a design allocation of the 888.8M |
 | Allocation 45 / 15 / 15 / 15 / 10 with the stated vesting | Deck §13.01 ("fixed") | Sums to 100; the Deck marks two older splits retired | ✅ Deck canon, not in code |
-| $MADx contract `0x6972…151f`: name MADDEX, symbol MADx, total supply 0, verified, Arbitrum One | repo `lib/contracts.ts` | Blockscout `get_address_info` + `eth_call` `name()`, `symbol()`, `totalSupply()`, 2026-11-01 | ✅ **on-chain.** The Brief's printed address `0x8972…1511` is **not a contract** — not used |
+| $MADx contract `0x6972…151f`: name MADDEX, symbol MADx, minted to date (`totalSupply()`) 0, verified, Arbitrum One | repo `lib/contracts.ts` | Blockscout `get_address_info` + `eth_call` `name()`, `symbol()`, `totalSupply()`, 2026-11-01 | ✅ **on-chain.** The Brief's printed address `0x8972…1511` is **not a contract** — not used |
 | Utility: governance, staking, fee share, discounted fees, buy-and-burn | Deck | Designed; no staking contract exists | ✅ shown as "designed" |
 | Six formats; Binary and Progression "in the engine", other four "in design" | Brief (formats); code | `MARKET_TYPES`, `BookVenue` in `lib/market-classifier.ts`, `lib/market-book.ts`; no over/under or multiple-choice outside the LMSR maths | ✅ code. **Infographic overstates** (MASTER finding 9) |
 | Perpetual families: Z-Liar, Gossip-Cop, Epiphanies "implemented"; Five Faces, Zeitgeist "direction" | Deck; Brief | Deck marks the first three Implemented; Brief calls the last two direction | ✅ |
@@ -47,6 +47,20 @@ Sources: **Brief** = *MAD-Gambit-Infographic-Exec-Brief-& IP-Hotheet.pdf* (Drive
 - **Superseded numbers** in the `The-MADDEGENS` README and the Sep 2025 MDC & MADDAO whitepaper (5% fee, 1B supply, $167.7B TAM,
   "zero competitors"). Identity copy only was taken from them.
 - **The dead presentation URL** (`the-mdc.github.io/MADHATs-Gambit-Presentation`, 404).
+
+## Financial model and market data (added 2026-11-18)
+
+The page itself shows **no revenue, volume or user figure**; these rows back the data room's model section (`datahouse/`) and the in-app decks.
+
+| Claim | Source | Check | Result |
+|---|---|---|---|
+| Kalshi and Polymarket monthly notional volume: $26B (May 2026), $53B (July), $47B (August) | Pew Research Center, 2026-09-23, from The Block | read from the Pew page; the monthly table is held in `verify/lib/revenue-model.ts` and tested to reproduce the headlines | ✅ reported |
+| The "other" bucket: $2.8B in July 2026 (5.3% of the total), 5.2 times July 2025 in dollars, down from 26.8% of the total | Pew and The Block monthly table | computed in the same module and tested | ✅ derived |
+| Median Polymarket trader: 46 trades on 10 active days in 42 days; average spend about $600 | Pew Research Center, 2026-07-22 | read | ✅ reported |
+| Kalshi annualised revenue above $4B in July 2026; $735M at the end of 2025; a $40B valuation under discussion | Dealroom summarising The Information; Sacra | secondary sources; Sacra's figures are estimates | ⚠️ reported by others |
+| Kalshi's realised take about 0.83% of notional | derived from the two rows above | `kalshiRealisedTakeOnNotional()` | ✅ derived |
+| Base-case gross fees $0.46M, $2.32M, $7.12M and $16.46M in Years 1 to 4 (2027 to 2030); low $0.11M to $1.83M; high $1.51M to $100.66M | `verify/lib/revenue-model.ts` | 31 tests; deterministic; the fee waterfall is `splitFee` | ⚠️ modelled: the culture share of "other", our share of the slice and the stakes per $1 of notional are judgements |
+| The earlier Year 3 figure of $154.5M | superseded | needs about $81M from streams not built, or about $8.2B of volume from fees alone | ❌ not on the page; carried only as a labelled upside in the data room |
 
 ## Assets
 

@@ -112,11 +112,7 @@ const ALLOC = [
 
 /* ---- IP register bar ---- */
 const IP = [
-  { n: 14, label: "Implemented in code", c: "var(--green)" },
   { n: 2, label: "Verified / canon", c: "var(--cyan)" },
-  { n: 1, label: "New — in design", c: "var(--amber)" },
-  { n: 5, label: "Conceptual / planned", c: "var(--grey)" },
-  { n: 1, label: "Retired at surface", c: "var(--pink)" },
 ];
 {
   const total = IP.reduce((s, x) => s + x.n, 0);

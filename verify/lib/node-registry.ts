@@ -17,8 +17,8 @@
  * Canon supersessions vs the original D14 table (founder sign-offs,
  * 31 Jul 2026): 4-tier staking eights ladder (not 6) · Creator Ladder
  * 28.8→40→60% (not flat 40%) · Shield copy is compliance-clean (loss
- * mitigation — never the i-word) · projections Y3 $139.6M base /
- * $4.83B exit run-rate · rarity row matches RARITY_DROP_WEIGHTS.
+ * mitigation — never the i-word) · projections Y4 gross fees $16.5M base (modelled) /
+ * $0.88B Y4 volume · rarity row matches RARITY_DROP_WEIGHTS.
  */
 import { PLATFORM, STAKING_TIERS, CREATOR_LADDER } from "@/lib/gambit-game-math";
 
@@ -309,17 +309,17 @@ export const NODE_REGISTRY: Record<NodeId, GambitNodeDef> = {
     badge: "INTEL",
     accent: "var(--dopamine-active, #7cffc7)",
     headline: "THE PLATFORM, LIVE",
-    body: "The trajectory, static-canonical until the live intel API lands: the projection ladder is market-anchored (Aug 2026 comps) plus fifteen percent.",
+    body: "The trajectory, static-canonical until the live intel API lands: the projection is a modelled range built from Pew and The Block market data. A range, not a forecast.",
     live: {
       kind: "dash",
       stats: [
-        { label: "Y3 REVENUE (BASE)", value: "$139.6M" },
-        { label: "EXIT RUN-RATE", value: "$4.83B" },
-        { label: "Y3 DAU TARGET", value: "750K" },
+        { label: "Y4 GROSS FEES (BASE)", value: "$16.5M" },
+        { label: "Y4 VOLUME (BASE)", value: "$0.88B" },
+        { label: "Y4 TRADERS (BASE)", value: "~168K" },
         { label: "COMMUNITY POOL", value: "28.8% net" },
       ],
     },
-    stat: "vs Kalshi $21–31B/mo vol · Polymarket ~$1B rev/yr",
+    stat: "vs Kalshi + Polymarket $53B/mo notional, Jul 2026 (Pew)",
     quip: "We watch the watchers. Ourselves included.",
     cta: { label: "Full metrics → the deck", kind: "external", target: DECK_URL },
   },
