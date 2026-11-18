@@ -48,6 +48,20 @@ Sources: **Brief** = *MAD-Gambit-Infographic-Exec-Brief-& IP-Hotheet.pdf* (Drive
   "zero competitors"). Identity copy only was taken from them.
 - **The dead presentation URL** (`the-mdc.github.io/MADHATs-Gambit-Presentation`, 404).
 
+## Financial model and market data (added 2026-11-18)
+
+The page itself shows **no revenue, volume or user figure**; these rows back the data room's model section (`datahouse/`) and the in-app decks.
+
+| Claim | Source | Check | Result |
+|---|---|---|---|
+| Kalshi and Polymarket monthly notional volume: $26B (May 2026), $53B (July), $47B (August) | Pew Research Center, 2026-09-23, from The Block | read from the Pew page; the monthly table is held in `verify/lib/revenue-model.ts` and tested to reproduce the headlines | ✅ reported |
+| The "other" bucket: $2.8B in July 2026 (5.3% of the total), 5.2 times July 2025 in dollars, down from 26.8% of the total | Pew and The Block monthly table | computed in the same module and tested | ✅ derived |
+| Median Polymarket trader: 46 trades on 10 active days in 42 days; average spend about $600 | Pew Research Center, 2026-07-22 | read | ✅ reported |
+| Kalshi annualised revenue above $4B in July 2026; $735M at the end of 2025; a $40B valuation under discussion | Dealroom summarising The Information; Sacra | secondary sources; Sacra's figures are estimates | ⚠️ reported by others |
+| Kalshi's realised take about 0.83% of notional | derived from the two rows above | `kalshiRealisedTakeOnNotional()` | ✅ derived |
+| Base-case gross fees $0.46M, $2.32M, $7.12M and $16.46M in Years 1 to 4 (2027 to 2030); low $0.11M to $1.83M; high $1.51M to $100.66M | `verify/lib/revenue-model.ts` | 31 tests; deterministic; the fee waterfall is `splitFee` | ⚠️ modelled: the culture share of "other", our share of the slice and the stakes per $1 of notional are judgements |
+| The earlier Year 3 figure of $154.5M | superseded | needs about $81M from streams not built, or about $8.2B of volume from fees alone | ❌ not on the page; carried only as a labelled upside in the data room |
+
 ## Assets
 
 Every image on the site, its source and what was held back are in `site/ASSET_CATALOGUE.md`. The MAD Gambit symbols belong to the app; the site uses only the Prediction / Conviction / Affliction trio.
