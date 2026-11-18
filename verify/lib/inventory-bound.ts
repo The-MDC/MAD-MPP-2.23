@@ -89,8 +89,11 @@ export interface RollResult {
 export function rollLeg(p: { q: readonly number[]; b: number; alpha: number; anchor: readonly number[] }): RollResult {
   const n = p.q.length;
   if (n === 0 || p.anchor.length !== n) return { pnl: 0, paidAtMark: 0, carried: [], nextQ: [] };
-  const s = p.anchor.reduce((a, x) => a + (Number.isFinite(x) && x > 0 ? x : 0), 0);
-  const a = p.anchor.map((x) => (s > 0 && Number.isFinite(x) && x > 0 ? x / s : 1 / n));
+  // A zero is a real probability and is kept. Only a negative or non-finite entry, or an all-zero anchor, is invalid;
+  // an invalid anchor falls back to uniform rather than guessing which entries to repair.
+  const valid = p.anchor.every((x) => Number.isFinite(x) && x >= 0);
+  const s = valid ? p.anchor.reduce((acc, x) => acc + x, 0) : 0;
+  const a = p.anchor.map((x) => (s > 0 ? x / s : 1 / n));
   let liability = 0;
   const carried: CarriedPosition[] = [];
   for (let i = 0; i < n; i++) {

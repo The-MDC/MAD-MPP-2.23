@@ -107,6 +107,13 @@ describe("the roll", () => {
     expect(rollLeg({ q: [100, 100], b: 1200, alpha: 1, anchor: [Number.NaN, 0] }).carried.map((c) => c.entryPrice)).toEqual([0.5, 0.5]);
   });
 
+  it("keeps a zero in the anchor as a zero probability (it is not repaired to 1/n)", () => {
+    const q = [800, 300];
+    const r = rollLeg({ q, b: 1200, alpha: 1.2, anchor: [1, 0] });
+    expect(r.paidAtMark).toBeCloseTo(800, 9);
+    expect(r.carried.find((c) => c.outcome === 1)?.entryPrice).toBe(0);
+  });
+
   it("SIM A: a thin book walked across 300 legs keeps every leg's loss inside the per-leg cover", () => {
     const rnd = mulberry32(2026);
     const b = 200;

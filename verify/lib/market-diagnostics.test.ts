@@ -112,6 +112,14 @@ describe("tail dependence against Pearson correlation", () => {
     expect(t.upper).toBeLessThan(0.6);
   });
 
+  it("tied values share a rank: a constant series has no tail, so it cannot look dependent on anything", () => {
+    const flat = new Array<number>(500).fill(7);
+    const rising = Array.from({ length: 500 }, (_, i) => i);
+    expect(Number.isNaN(tailDependence(flat, rising, 0.95).upper)).toBe(true);
+    expect(Number.isNaN(tailDependence(rising, flat, 0.95).upper)).toBe(false); // Y is flat: no one beyond its tail
+    expect(tailDependence(rising, flat, 0.95).upper).toBe(0);
+  });
+
   it("returns NaN for too little data or a silly quantile", () => {
     expect(Number.isNaN(tailDependence([1, 2, 3], [1, 2, 3]).upper)).toBe(true);
     expect(Number.isNaN(tailDependence(x, x, 0.2).upper)).toBe(true);

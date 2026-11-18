@@ -155,6 +155,18 @@ describe("the Engle–Granger refusal (the exit test for M7)", () => {
     expect(engleGranger(a, randomWalk(100, z), OPTS).accepted).toBe(false);
   });
 
+  it("refuses a probability tape with NaN, Infinity or a value outside [0, 1] instead of reading it as 50%", () => {
+    const z = normal(mulberry32(3));
+    const x = randomWalk(T, z).map((v) => 1 / (1 + Math.exp(-v * 0.1)));
+    for (const badTick of [Number.NaN, Infinity, -0.2, 1.5]) {
+      const y = x.slice();
+      y[40] = badTick;
+      const r = engleGrangerOnProbabilities(y, x, OPTS);
+      expect(r.accepted).toBe(false);
+      expect(r.reason).toMatch(/non-finite|outside/);
+    }
+  });
+
   it("works on probability tapes through the logit, and never produces a non-finite logit at 0 or 1", () => {
     const z = normal(mulberry32(34));
     const x = randomWalk(T, z).map((v) => 1 / (1 + Math.exp(-v * 0.1)));

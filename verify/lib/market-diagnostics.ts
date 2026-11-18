@@ -117,7 +117,14 @@ export function tailDependence(x: readonly number[], y: readonly number[], u = 0
   const rank = (v: readonly number[]): number[] => {
     const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => (v[a] ?? 0) - (v[b] ?? 0));
     const r = new Array<number>(n).fill(0);
-    idx.forEach((i, pos) => (r[i] = (pos + 1) / (n + 1)));
+    // Tied values share the average rank: ranking them by their order in the series would invent dependence.
+    for (let s = 0; s < n; ) {
+      let e = s;
+      while (e + 1 < n && (v[idx[e + 1]!] ?? 0) === (v[idx[s]!] ?? 0)) e++;
+      const mid = (s + e + 2) / 2 / (n + 1); // mean of positions s+1 .. e+1
+      for (let k = s; k <= e; k++) r[idx[k]!] = mid;
+      s = e + 1;
+    }
     return r;
   };
   const rx = rank(x);

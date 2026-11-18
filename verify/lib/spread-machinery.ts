@@ -200,6 +200,12 @@ export function engleGranger(a: readonly number[], b: readonly number[], opts: E
 
 /** Engle–Granger on two probability tapes: takes the logit of each first. */
 export function engleGrangerOnProbabilities(pA: readonly number[], pB: readonly number[], opts: EngleGrangerOptions): EngleGrangerResult {
+  // logit() maps a non-finite probability to 0.5, so a bad tick would pass as a real one: validate first.
+  const bad = (t: readonly number[]): boolean => t.some((p) => !Number.isFinite(p) || p < 0 || p > 1);
+  if (bad(pA) || bad(pB)) {
+    const n = Math.min(pA.length, pB.length);
+    return { accepted: false, reason: "a probability tape contains a non-finite value or a value outside [0, 1]", stat: Number.NaN, critical: Number.NaN, n, beta: 0, intercept: 0 };
+  }
   return engleGranger(pA.map(logit), pB.map(logit), opts);
 }
 
