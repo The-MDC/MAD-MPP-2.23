@@ -141,6 +141,13 @@ describe("the Engle–Granger refusal (the exit test for M7)", () => {
     expect(r.reason).toMatch(/too short/);
   });
 
+  it("refuses tapes of different length rather than pairing different timestamps", () => {
+    const z = normal(mulberry32(2));
+    const r = engleGranger(randomWalk(300, z), randomWalk(250, z), OPTS);
+    expect(r.accepted).toBe(false);
+    expect(r.reason).toMatch(/differ in length/);
+  });
+
   it("refuses a non-finite tape", () => {
     const z = normal(mulberry32(1));
     const a = randomWalk(100, z);

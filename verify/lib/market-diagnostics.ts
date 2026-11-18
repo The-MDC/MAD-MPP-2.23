@@ -166,6 +166,9 @@ export function hawkesBranchingFromCounts(counts: readonly number[]): number {
  * Ogata's thinning, and return the event times on [0, T]. For validating the estimator; seeded and deterministic.
  */
 export function simulateHawkes(p: { mu: number; n: number; beta: number; T: number; seed: number }): number[] {
+  if (!(p.mu > 0) || !(p.beta > 0) || !(p.n >= 0 && p.n < 1) || !(p.T >= 0)) {
+    throw new RangeError("simulateHawkes needs mu > 0, beta > 0, 0 <= n < 1 (a branching ratio of 1 or more never settles) and T >= 0");
+  }
   const rnd = mulberry32(p.seed);
   const times: number[] = [];
   let t = 0;

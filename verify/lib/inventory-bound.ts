@@ -55,7 +55,9 @@ export function acceptTrade(p: { q: readonly number[]; trade: readonly number[];
   if (p.q.length !== p.trade.length) return { ok: false, reason: "trade and book have different outcome counts" };
   const next = p.q.map((x, i) => x + (p.trade[i] ?? 0));
   if (next.some((x) => !Number.isFinite(x) || x < 0)) return { ok: false, reason: "shares would go negative or non-finite" };
-  if (makerExposure(next, p.b, p.alpha) > p.cap) return { ok: false, reason: "exposure cap" };
+  const after = makerExposure(next, p.b, p.alpha);
+  // Over the cap already (it was lowered, or a roll left it there)? A trade that does not raise exposure must still be allowed.
+  if (after > p.cap && after > makerExposure(p.q, p.b, p.alpha)) return { ok: false, reason: "exposure cap" };
   return { ok: true, q: next };
 }
 

@@ -46,6 +46,16 @@ describe("the cap", () => {
     expect(q).toEqual([0, 0]);
   });
 
+  it("still lets a trade through that lowers exposure when the book is already over the cap", () => {
+    const q = [900, 0];
+    const over = makerExposure(q, 1200, 1.2);
+    expect(over).toBeGreaterThan(200);
+    // buying the other side lowers the worst case: it must not be refused
+    expect(acceptTrade({ q, trade: [0, 300], b: 1200, alpha: 1.2, cap: 200 }).ok).toBe(true);
+    // adding to the heavy side raises it: refused
+    expect(acceptTrade({ q, trade: [100, 0], b: 1200, alpha: 1.2, cap: 200 }).ok).toBe(false);
+  });
+
   it("refuses negative and mismatched trades", () => {
     expect(acceptTrade({ q: [10, 10], trade: [-50, 0], b: 1200, alpha: 1, cap: 1e9 }).ok).toBe(false);
     expect(acceptTrade({ q: [10, 10], trade: [1], b: 1200, alpha: 1, cap: 1e9 }).ok).toBe(false);

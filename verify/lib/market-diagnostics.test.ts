@@ -146,6 +146,11 @@ describe("Hawkes branching ratio (moment estimate, validated on synthetic stream
     expect(times.length / T).toBeLessThan(1.1);
   });
 
+  it("refuses a supercritical or invalid process instead of running without end", () => {
+    expect(() => simulateHawkes({ mu: 1, n: 1.2, beta: 1, T: 100, seed: 1 })).toThrow(RangeError);
+    expect(() => simulateHawkes({ mu: 0, n: 0.5, beta: 1, T: 100, seed: 1 })).toThrow(RangeError);
+  });
+
   it("returns NaN with too few windows and 0 for an empty stream", () => {
     expect(Number.isNaN(hawkesBranchingFromCounts([1, 2, 3]))).toBe(true);
     expect(hawkesBranchingFromCounts(new Array<number>(20).fill(0))).toBe(0);

@@ -185,6 +185,7 @@ export function engleGranger(a: readonly number[], b: readonly number[], opts: E
     beta: fit?.slope ?? 0,
     intercept: fit?.intercept ?? 0,
   });
+  if (a.length !== b.length) return refuse(`tapes differ in length (${a.length} and ${b.length}): align them by timestamp first`);
   if (n < Math.max(opts.minTicks, 10)) return refuse(`tapes too short: ${n} ticks, need ${Math.max(opts.minTicks, 10)}`);
   const A = a.slice(0, n);
   const B = b.slice(0, n);
