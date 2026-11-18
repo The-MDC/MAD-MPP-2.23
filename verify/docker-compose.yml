@@ -1,0 +1,48 @@
+# MAD Gambit: container layout for local runs and self-hosting. The same app Vercel serves; Vercel stays the frontend host.
+#
+#   web      the Next.js standalone server, port 8080
+#   migrate  one-shot: applies verify/sql/*.sql in order to DATABASE_URL (profile "tools")
+#   db       a throwaway pgvector Postgres for running migrate / schema:verify / db:smoke locally (profile "local")
+#
+# Settings come from ./.env.local (git-ignored; never commit it). Examples:
+#   docker compose up --build web                          # web against the database named in .env.local
+#   docker compose --profile tools run --rm migrate        # apply migrations to that database
+#   docker compose --profile local up -d db                # local scratch database on 127.0.0.1:5432
+#
+# LIMIT, stated plainly: `web` cannot use the local `db`. lib/db.ts requires VERIFIED TLS, and a plain local Postgres
+# has none. Point `web` at Supabase (DATABASE_URL on the transaction pooler, DATABASE_CA_CERT, DB_POOL_MAX=5). A switch to
+# allow plaintext locally would be a security decision, so it has not been made here.
+#
+# Written without Docker available to the author; .github/workflows/container.yml is the first run.
+services:
+  web:
+    build: .
+    image: mad-gambit:local
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    image: mad-gambit-migrate:local
+    profiles: ["tools"]
+    env_file:
+      - path: .env.local
+        required: false
+
+  db:
+    image: pgvector/pgvector:pg16
+    profiles: ["local"]
+    environment:
+      POSTGRES_DB: madgambit
+      # Trust auth on a loopback-only port: a scratch database with no secret to leak.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"

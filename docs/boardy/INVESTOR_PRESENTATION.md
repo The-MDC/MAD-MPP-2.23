@@ -1,5 +1,7 @@
 # MAD Gambit — Investor Presentation
 
+> **SUPERSEDED 2026-11-17 (founder):** the asks are now a $25K–$35K infrastructure tranche ($50K ideal) and a first close of $250K–$300K released against pilot milestones, inside a $1.48M seed. Figures below are kept as history and must not be quoted.
+
 **Built to the guidelines in the 10 attachments (2026-08-19):**
 Alps Capital's five-point intake structure · McKinsey six-prompt deck discipline
 (ghost deck → MECE → so-what → objection map → exec summary → one-slide compression) ·

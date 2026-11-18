@@ -1,26 +1,14 @@
 version: 2
 
-# ⚠️ THIS FILE IS NOT CURRENTLY IN FORCE. Dependabot reads its config from the
-# repository's DEFAULT branch, and this repo's default branch is `The-MDC`, not
-# `main`. The header here used to assert "read from the DEFAULT branch (main)",
-# which was true when it was written and stopped being true at the org move.
+# IN FORCE since 2026-11-09, when the default branch moved from `The-MDC` to `main`.
+# Dependabot reads this file from the DEFAULT branch and opens its pull requests against it; the PRs it opened on
+# 2026-11-16 (#228-#233) all target `main`. Until that move this header said the opposite, and Dependabot was reading an
+# older config on `The-MDC` (which is why `The-MDC` carried dependency bumps `main` never saw; the branch is now gone).
 #
-# The consequence is measurable, not theoretical: the `actions/checkout` ignore
-# rule at the bottom of this file — the one holding it at v4 with the incident
-# timestamps written out — exists on `main` and does NOT exist on `The-MDC`. So
-# the rule that was reasoned through and committed is being ignored, and
-# Dependabot is running the older config instead. It also opens its PRs against
-# the default branch, which is why `The-MDC` carries a dependency bump (eslint
-# 8→10, typescript 5→7, siwe 2→3, framer-motion 12→13) that `main` has never
-# seen, on top of a tree that predates main's SIWE and market-book work.
-#
-# FIX (repo admin, one setting): Settings → General → Default branch → `main`.
-# Production already deploys from `main`; nothing else is served by `The-MDC`
-# being default. Editing this file cannot fix it — a config that is not read
-# cannot tell Dependabot where to read the config from.
-#
-# Until then, treat everything below as documentation of intent rather than
-# active configuration.
+# KNOWN LIMIT, found 2026-11-16: Dependabot cannot fix a vulnerable TRANSITIVE package that a parent pins to an exact
+# version. `@vercel/blob` -> `@vercel/oidc` -> `@vercel/cli-config@0.3.1` pins `zod@4.1.11`, so the alert "zod < 4.6.6"
+# stays open after every bump (`@vercel/oidc` 4.x, which uses a fixed `@vercel/cli-config`, is a major that
+# `@vercel/blob` does not accept). That one is fixed by an `overrides` entry in verify/package.json, not by a PR from here.
 #
 # Version updates below surface out-of-range bumps
 # (e.g. postcss ≥ 8.5.10 flows through the /verify npm updater on the next run).

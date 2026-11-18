@@ -18,6 +18,13 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
+# One-shot migration runner. The builder stage already holds scripts/, sql/ and every dependency, so this adds no layer:
+#   docker build --target migrate -t mad-gambit-migrate .
+#   docker run --rm -e DATABASE_URL=... mad-gambit-migrate
+# (Not the last stage, so a plain `docker build .` still produces the runtime image below.)
+FROM builder AS migrate
+CMD ["node", "scripts/migrate.mjs"]
+
 # Production runner.
 FROM node:24-alpine AS runner
 WORKDIR /app
