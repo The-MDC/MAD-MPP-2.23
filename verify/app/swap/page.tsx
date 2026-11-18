@@ -24,7 +24,7 @@ const TWINS: Record<string, { name: string; twin: string; backing: string; kind:
   ETH: { name: "Ether", twin: "ETH", backing: "Native gas asset on Arbitrum One.", kind: "native" },
   SOL: { name: "Solana", twin: "SOL (bridged)", backing: "Bridged representation of SOL.", kind: "tokenized" },
   XRP: { name: "XRP", twin: "XRP (bridged)", backing: "Bridged representation of XRP.", kind: "tokenized" },
-  MADX: { name: "$MADx", twin: "$MADx", backing: "The MAD Gambit platform token on Arbitrum One.", kind: "native" },
+  MADX: { name: "$MADx", twin: "$MADx", backing: "The MAD Gambit platform token on Arbitrum One. Total supply 888.8M; sale supply 224.6M, minted on purchase.", kind: "native" },
   DEGEN: { name: "DEGEN", twin: "DEGEN", backing: "Community meme token.", kind: "native" },
 };
 const MONO = "ui-monospace, 'JetBrains Mono', monospace";
