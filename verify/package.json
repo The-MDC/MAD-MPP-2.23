@@ -11,7 +11,6 @@
     "type-check:tests": "tsc --noEmit -p tsconfig.tests.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "bench": "vitest bench --run",
     "migrate": "node scripts/migrate.mjs",
     "db:smoke": "node scripts/db-smoke.mjs",
     "smoke:paseome": "node scripts/paseome-graph-smoke.mjs",
