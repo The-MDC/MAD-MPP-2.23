@@ -69,6 +69,15 @@ export interface CarriedPosition {
 export interface RollResult {
   /** The maker's P&L marked to the anchor: revenue collected − Σ anchorᵢ·qᵢ. Crystallised against the reserve. */
   pnl: number;
+  /** Cash owed to holders at the mark, Σ anchorᵢ·qᵢ. Already inside `pnl`: pnl = revenue collected − paidAtMark. */
+  paidAtMark: number;
+  /**
+   * Cost-basis records, NOT live inventory: holders were paid their marked value and keep a re-entry credit at
+   * `entryPrice`. OPEN DECISION (found in the maths audit): if the positions should instead stay live in the next leg,
+   * the next leg must be seeded with q = the carried shares and the reserve must fund the gap
+   * Φ(q) − Φ(0) − Σ anchorᵢ·qᵢ. Resetting inventory to zero while ALSO leaving holders a live claim would pay out on
+   * shares the book's q no longer accounts for. That variant is not built.
+   */
   carried: CarriedPosition[];
   /** Inventory for the next leg: all zeros. */
   nextQ: number[];
@@ -77,7 +86,7 @@ export interface RollResult {
 /** Close a leg: mark to the anchor (probabilities summing to 1), crystallise, carry positions at the marked price, reset. */
 export function rollLeg(p: { q: readonly number[]; b: number; alpha: number; anchor: readonly number[] }): RollResult {
   const n = p.q.length;
-  if (n === 0 || p.anchor.length !== n) return { pnl: 0, carried: [], nextQ: [] };
+  if (n === 0 || p.anchor.length !== n) return { pnl: 0, paidAtMark: 0, carried: [], nextQ: [] };
   const s = p.anchor.reduce((a, x) => a + (Number.isFinite(x) && x > 0 ? x : 0), 0);
   const a = p.anchor.map((x) => (s > 0 && Number.isFinite(x) && x > 0 ? x / s : 1 / n));
   let liability = 0;
@@ -87,7 +96,7 @@ export function rollLeg(p: { q: readonly number[]; b: number; alpha: number; anc
     liability += (a[i] ?? 0) * qi;
     if (qi > 0) carried.push({ outcome: i, shares: qi, entryPrice: a[i] ?? 0 });
   }
-  return { pnl: revenueCollected(p.q, p.b, p.alpha) - liability, carried, nextQ: new Array<number>(n).fill(0) };
+  return { pnl: revenueCollected(p.q, p.b, p.alpha) - liability, paidAtMark: liability, carried, nextQ: new Array<number>(n).fill(0) };
 }
 
 /** A book with no cover does not open. */

@@ -83,6 +83,13 @@ describe("the roll", () => {
     expect(r.pnl).toBeCloseTo(revenueCollected(q, 1200, 1.2) - (0.7 * 1000 + 0.3 * 400), 9);
   });
 
+  it("conserves cash: revenue collected = P&L + what holders are paid at the mark", () => {
+    const q = [1500, 200, 40];
+    const r = rollLeg({ q, b: 800, alpha: 1.1, anchor: [0.5, 0.3, 0.2] });
+    expect(r.pnl + r.paidAtMark).toBeCloseTo(revenueCollected(q, 800, 1.1), 9);
+    expect(r.paidAtMark).toBeCloseTo(0.5 * 1500 + 0.3 * 200 + 0.2 * 40, 9);
+  });
+
   it("normalises an anchor that does not sum to 1, and falls back to uniform on a bad one", () => {
     const a = rollLeg({ q: [100, 100], b: 1200, alpha: 1, anchor: [7, 3] });
     const b = rollLeg({ q: [100, 100], b: 1200, alpha: 1, anchor: [0.7, 0.3] });

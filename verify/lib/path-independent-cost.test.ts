@@ -67,6 +67,17 @@ describe("path independence (the invariant, then the control)", () => {
   });
 });
 
+describe("the maker's loss under the proposal (found in the maths audit)", () => {
+  it("is bounded by b·ln n, not alpha·b·ln n: the potential starts at alpha(0) = 1 and alpha(N) >= 1 only adds revenue", () => {
+    const rnd = mulberry32(17);
+    for (let k = 0; k < 5000; k++) {
+      const q = [rnd() * 9000, rnd() * 9000];
+      const revenue = potential(q, B) - potential([0, 0], B);
+      expect(Math.max(...q) - revenue).toBeLessThanOrEqual(B * Math.log(2) + 1e-9);
+    }
+  });
+});
+
 describe("the price of the fix", () => {
   it("the marginal cost matches a finite difference of the potential", () => {
     const q = [3000, 500];

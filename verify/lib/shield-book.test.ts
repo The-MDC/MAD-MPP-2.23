@@ -72,6 +72,24 @@ describe("adverse selection (the exit test)", () => {
     expect(r.net).toBeLessThan(0);
   });
 
+  it("AUDIT FINDING: a correct book is still adversely selected by an information edge (traders who know more than the book)", () => {
+    const m = 0.15;
+    const base = { n: N, seed: 11, recovery: R, policy: { kind: "book", margin: m } } as const;
+    const clean = simulateShield({ ...base, riskAversion: m });
+    const informed = simulateShield({ ...base, riskAversion: m, informationNoise: 0.2 });
+    expect(clean.net).toBeGreaterThan(0);
+    expect(informed.optIns).toBeLessThan(clean.optIns); // only those who know the book underestimates their loss find it cheap
+    expect(informed.marginOnRevenue).toBeLessThan(clean.marginOnRevenue);
+    expect(informed.net).toBeLessThan(0); // at an information edge of 0.2 and willingness equal to the margin, it loses money
+  });
+
+  it("the information edge is paid for by people who value protection more than the margin", () => {
+    const base = { n: N, seed: 11, recovery: R, informationNoise: 0.1, policy: { kind: "book", margin: 0.15 } } as const;
+    const tight = simulateShield({ ...base, riskAversion: 0.15 });
+    const keen = simulateShield({ ...base, riskAversion: 0.3 });
+    expect(keen.marginOnRevenue).toBeGreaterThan(tight.marginOnRevenue);
+  });
+
   it("is deterministic for a seed", () => {
     const a = simulateShield({ n: 1000, seed: 9, recovery: R, riskAversion: 0.1, policy: { kind: "band", rate: 0.03 } });
     const b = simulateShield({ n: 1000, seed: 9, recovery: R, riskAversion: 0.1, policy: { kind: "band", rate: 0.03 } });
