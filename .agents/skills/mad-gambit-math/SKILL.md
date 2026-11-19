@@ -66,7 +66,7 @@ Only discuss the public canonical set and high-level properties. For anything de
 
 ## Resources
 
-- references/canonical-numbers.md — the single source of locked public numbers + verification checklist.
+- docs/maths/MAD_GAMBIT_MATHS_ENGINE.html (§1 constants, §13 rulings) — the single source of locked numbers; references/math-verification-checklist.md is the checklist.
 - references/math-verification-checklist.md — step-by-step high-level audit steps against SESSION_HANDOFF and INTEGRATION_PLAN.
 - references/safe-math-language.md — approved vocabulary for discussing DL-LMSR / Bayesian / GARCH without leaking.
 - assets/ — public whitepaper math section excerpts (if any), public diagrams.

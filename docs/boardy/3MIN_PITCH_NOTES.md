@@ -120,7 +120,7 @@ for a legal opinion, and the deck that says otherwise is a stale build you are r
 Point form, for the room *after* the 3 minutes. Every line is tagged with what backs it:
 **[LIVE]** in code · **[DEMO]** works but not production · **[SPEC]** written, not built ·
 **[⚠️]** unresolved — do not assert. Sources: `FEATURE_TRACEABILITY_MATRIX.md`,
-`CANONICAL_NUMBERS_2026-08-19.md`, `verify/lib/gambit-game-math.ts`.
+`docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`, `verify/lib/gambit-game-math.ts`.
 
 ## 1 · The wedge
 
@@ -215,7 +215,7 @@ Gross fee is **$18.80** (1.88%). Where it goes depends on the creator's ladder r
 | **CR8TR** (60%) | 34 markets + 888 followers | $11.28 | $5.41 | **$2.11** |
 | Platform-made market | — | $0 | $5.41 | **$13.39** |
 
-- **This answers the open question** in `CANONICAL_NUMBERS_2026-08-19.md` §10: what moves the
+- **This answers the open question** in `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`: what moves the
   creator from 40% to 60% is the **ladder**, gated on tractioned markets and followers.
   `splitFee(volume, creatorShareBps)` takes the rung directly and caps it at 6000 bps.
 - **⚠️ The one number I will not defend yet.** The code applies the 28.8% community share to the
@@ -265,6 +265,6 @@ Gross fee is **$18.80** (1.88%). Where it goes depends on the creator's ladder r
 - [ ] Data House open in a second tab — `verify/public/pitch/index.html`
 - [ ] Fee card reads **1.88%** (it rendered *18.8%* until today — `node-registry.ts` `pct()` helper)
 - [ ] Deck fits 3:00 on a live timer, not a read-through
-- [ ] Y3 revenue headline confirmed (**$139.6M base**, not $154.5M — see `CANONICAL_NUMBERS_2026-08-19.md`)
+- [ ] Y3 revenue headline: no single figure is canon (see `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` §13 item 07); quote the modelled range, labelled a model
 - [ ] Every number said aloud traces to `FEATURE_TRACEABILITY_MATRIX.md`
 - [ ] Staking yields **not** mentioned — code and data room still disagree

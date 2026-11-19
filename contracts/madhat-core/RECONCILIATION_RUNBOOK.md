@@ -31,7 +31,7 @@ forge install smartcontractkit/chainlink-brownie-contracts --no-commit
 ## 4. Rebuild the lost contracts (on `BondingCurve.sol` + the `Errors.sol` error sets)
 The error types already exist in `Errors.sol`; blueprints in `README_REFACTORING.md` + `docs/imported/specs/evm-implementation-guide-arbitrum.md`.
 - `src/prediction/MarketFactory.sol` — market creation, 40% creator split, prices via `BondingCurve`.
-- `src/prediction/DutchAuction.sol` — descending pack price (per `MATH_AND_FORMULAS_REFERENCE`: 0.5 → 0.05 ETH floor).
+- `src/prediction/DutchAuction.sol` — descending pack price (per the maths file, `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`: 0.5 → 0.05 ETH floor).
 - (optional) `EvolutionEngine.sol`, `GambitAMM.sol` per `README_REFACTORING.md`.
 
 ## 5. Build + test

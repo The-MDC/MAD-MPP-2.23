@@ -228,7 +228,7 @@ Repo sources (checked at commit `955f8f7` on 2026-11-01):
 | ID | Source |
 |---|---|
 | R1 | `verify/lib/madx-web2.ts` (`MADX_BETA`, `onboard`, `buy`, `claim`, `mintAgainstCap`) |
-| R2 | `docs/boardy/CANONICAL_NUMBERS_2026-08-19.md` §1, §7 |
+| R2 | `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` |
 | R3 | `docs/MAD_GAMBIT_MASTER.md` PART 0 §3, lines 144–145 (supply row; `0xb61ae772…fd18` is ORKx) |
 | R4 | `docs/MAD_GAMBIT_MASTER.md` line 147 (distribution split row), line 714 (April canon), line 1097 (contradiction 1, March split) |
 | R5 | `docs/MAD_GAMBIT_MASTER.md` PART VII §1 (sell pressure) and §8 (monthly burn cap, line 1222) |

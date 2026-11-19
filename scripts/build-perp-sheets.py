@@ -87,7 +87,7 @@ FIVE_FACES = [
     ("brand", "MΛDHAT'S GAMBIT"),
     ("title", "FIVE FACES"),
     ("sub", "Perpetual Persona Decomposition — Saint · White Rice · Megalomaniac · Narcissist · Prostitute"),
-    ("meta", "Product Sheet + Technical Development Scope  |  Maths from MASTER_MATHS_AND_ALGORITHMS.md  |  v0.2  |  August 2026"),
+    ("meta", "Product Sheet + Technical Development Scope  |  Maths from docs/maths/MAD_GAMBIT_MATHS_ENGINE.html  |  v0.2  |  August 2026"),
 
     ("h1", "1. Product Overview"),
     ("p", "Five Faces is a semi-continuous custom perpetual on a five-persona simplex — but the bet is not which mask a subject is wearing. The bet is the gap between the mask they are wearing today and the one that is permanently theirs."),
@@ -416,7 +416,7 @@ ZEITGEIST = [
     ("brand", "MΛDHAT'S GAMBIT"),
     ("title", "ZEITGEIST"),
     ("sub", "Perpetual Trend Succession — the slate is reseeded every lunar year, the conviction never settles"),
-    ("meta", "Product Sheet + Technical Development Scope  |  Maths from MASTER_MATHS_AND_ALGORITHMS.md  |  v0.1  |  August 2026"),
+    ("meta", "Product Sheet + Technical Development Scope  |  Maths from docs/maths/MAD_GAMBIT_MATHS_ENGINE.html  |  v0.1  |  August 2026"),
 
     ("h1", "1. Product Overview"),
     ("p", "Zeitgeist is a perpetual with a MUTABLE STATE SPACE. Each lunar year the top two-to-three media / social-media / influencer trends become the tradeable slate. Each trend is then scored on the five-persona axis — the personas are the lens, not the outcome set."),
