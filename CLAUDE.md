@@ -42,8 +42,9 @@ Never let the close-out become the record while MASTER goes stale. MASTER first,
 
 ## Working constraints that will bite you
 
-- **`npm ci` / `npm install` fail — the npm registry is 403 from the agent container.** No
-  local type-check, build, or test is possible. CI is the only real verification. **Never
+- **`npm ci` / `npm install` fail — the npm registry is 403 from the agent container.** There
+  is still no `npm install`, but the local type-check, lint, gates and tests do run through a temporary junction to a checkout
+  that has `node_modules` (MASTER PART 0 §7); CI is the verification of record. **Never
   hand-edit `package-lock.json`** — every CI job runs `npm ci`.
 - **`*.neon.tech` and TCP 5432 are blocked.** No agent can inspect or migrate the database.
 - **Cross-org `add_repo` is refused** — this session is scoped to owner `maddegen`.
