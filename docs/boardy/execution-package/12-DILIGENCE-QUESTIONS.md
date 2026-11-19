@@ -40,17 +40,17 @@ cosmetic: consider setting the contract's on-chain name/symbol metadata so explo
 "MADx"/"MADDEX" instead of the generic "MyToken."
 
 **R2. The creator-share model is the 3-rung ladder (28.8% → 40% → 60%), not a flat 40%.**
-`CANONICAL_NUMBERS_2026-08-19.md` §10 states this was "resolved" to a flat 40% with no range, and
+`docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` states this was "resolved" to a flat 40% with no range, and
 explicitly retracts an earlier ladder hypothesis as wrong. That resolution is itself now stale:
 `CREATOR_LADDER` in `verify/lib/gambit-game-math.ts:67-71` implements the exact 3-rung ladder,
 carrying a code comment dated **"founder sign-off 31 Jul 2026"** — three weeks before the
-CANONICAL_NUMBERS document that retracts it. `verify/lib/node-registry.ts:17-18` independently
+the retired CANONICAL_NUMBERS (git history) document that retracts it. `verify/lib/node-registry.ts:17-18` independently
 logs the same 31-Jul sign-off. This package uses the ladder throughout as the current, code-verified
-model. Flag to Nick: the "RESOLVED" section of `CANONICAL_NUMBERS_2026-08-19.md` needs a follow-up
+model. Flag to Nick: the "RESOLVED" section of `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` needs a follow-up
 correction — it currently states the opposite of what the code (with an earlier sign-off date) does.
 
 **R3. The staking-tier conflict is real but is not the conflict the existing docs describe.**
-`CANONICAL_NUMBERS_2026-08-19.md` and the math-engine skill file both say "6 tiers in code vs. 4
+`docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` and the math-engine skill file both say "6 tiers in code vs. 4
 in the data room." As of this audit, `STAKING_TIERS` in `gambit-game-math.ts:52-57` is the
 **4-tier** table (matching the data room), dated 31-Jul-2026 by `git blame` — the "6 tiers in
 code" description is stale. The real, current mismatch is different and arguably more serious:
@@ -190,7 +190,7 @@ either invites a diligence question this package can't currently answer well.
 17. What is the actual source and method behind any TAM/SAM/SOM number used in any deck? State
     the method once in the appendix of every deck that uses the number.
 18. Confirm the Y3 revenue figure in current use is **$139.6M gross base case**
-    (`CANONICAL_NUMBERS_2026-08-19.md`), not the $154.5M / $121.4M / $86–154M figures that
+    (`docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`), not the $154.5M / $121.4M / $86–154M figures that
     appear in older repo material (`docs/MAD_GAMBIT_MASTER.md` predates the $139.6M revision and
     never mentions it).
 19. Is the Y3 revenue-stream split (fees / NFT / staking / shield) the reconciled figure, or the

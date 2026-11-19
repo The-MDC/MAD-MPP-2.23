@@ -34,7 +34,7 @@ Worked example — 10,000 volume, creator market at the 40% rung:
 
 Implemented in `splitFee()`. Before 2026-08-27 the community cut came off **gross**, paying
 54.144 instead of 32.4864 — an over-allocation of exactly **11.52 pp of gross**, logged in
-`docs/boardy/CANONICAL_NUMBERS_2026-08-19.md` and now regression-tested.
+`docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` and now regression-tested.
 
 ## Locked platform constants
 
@@ -136,6 +136,6 @@ Time held (1.35) is weighted **above** capital (0.75). That exponent ordering is
 
 ## Numbers that must NOT be used as proof
 
-Per `docs/boardy/CANONICAL_NUMBERS_2026-08-19.md` §7 and §9c: user counts, TVL, APY boosts and
+Per `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`: user counts, TVL, APY boosts and
 instrument sample values rendered in the demo surfaces are **placeholders**. Any sheet quoting a
 traction figure must mark it ‹verify› or omit it.

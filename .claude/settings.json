@@ -14,8 +14,7 @@
     "ABOUT-ME/about-me.md",
     "ABOUT-ME/anti-ai-writing-style.md",
     "ABOUT-ME/voice-profile.md",
-    "ABOUT-ME/global-instructions.md",
-    "docs/boardy/CANONICAL_NUMBERS_2026-08-19.md"
+    "ABOUT-ME/global-instructions.md"
   ],
   "outputDirectory": "OUTPUTS",
   "projectDirectories": {

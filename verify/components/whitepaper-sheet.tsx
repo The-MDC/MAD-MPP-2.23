@@ -8,7 +8,7 @@
  * $MADx total supply 888.8M · sale supply 224.6M · seed $1.48M @ $12M pre.
  *
  * 2026-08-19 — reconciled against the published data room per Boardy's
- * consolidated brief. See docs/boardy/CANONICAL_NUMBERS_2026-08-19.md.
+ * consolidated brief. See the retired CANONICAL_NUMBERS_2026-08-19.md (git history; the numbers are in docs/maths/MAD_GAMBIT_MATHS_ENGINE.html).
  *   · Y3 headline $154.5M → $139.6M base case ($177.7M is bull only).
  *   · 2026-11-18 — the projections are replaced by the benchmark-based model (verify/lib/revenue-model.ts; MASTER, "Benchmark-based
  *     projection"): a modelled range from Pew and The Block market data, Years 1 to 4, not a forecast.

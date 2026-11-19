@@ -387,7 +387,7 @@ loss mitigation only. All criteria on-chain and in the UI.
 | Near-miss surfaces shipped | **0** | non-negotiable |
 
 Traction, revenue and user targets are deliberately absent ‹verify› — no verified baseline exists,
-and `CANONICAL_NUMBERS §7` lists the demo figures as placeholders.
+and the retired CANONICAL_NUMBERS (git history) lists the demo figures as placeholders.
 
 ---
 

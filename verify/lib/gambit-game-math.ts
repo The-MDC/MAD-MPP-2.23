@@ -517,7 +517,7 @@ export interface FeeSplit {
  * is only from activity and fees from those creator made markets."*
  *
  * This function previously took the community cut off the GROSS fee. That was
- * logged as a bug in docs/boardy/CANONICAL_NUMBERS_2026-08-19.md — on a
+ * logged as a bug in the retired CANONICAL_NUMBERS_2026-08-19.md (git history; the numbers are in docs/maths/MAD_GAMBIT_MATHS_ENGINE.html) — on a
  * creator market it over-allocated the community by 11.52 percentage points of
  * the gross fee, and it modelled a flat three-way split where canon is a
  * two-stage waterfall.
