@@ -297,14 +297,14 @@ Say:
 - Every price comes from one maths library with one set of fixed constants, so no screen can quote a number another screen contradicts.
 - The market maker is DL-LMSR. Buying a side raises its share count and re-prices every side at once, and the prices always add up to 100%.
 - Conviction, MADConv, multiplies time held, capital, depth and psychology. Money alone can't buy conviction. Time and depth weigh the most.
-- Volatility runs on GARCH, clamped between σ 0.09 and 0.68. It amplifies a market up to about 1.5 times. It never blows it up.
+- Volatility runs on GARCH, softly bounded between σ 0.09 and 0.68. It amplifies a market up to about 1.5 times. It never blows it up.
 - The Bayesian layer moves the odds by exactly as much as each piece of evidence deserves, and it can tell you when the smart move is to wait.
 - The Knife Edge sort puts the closest-to-50/50 markets first. That's where one more informed trade is worth the most.
 
 Facts:
 - Price: pᵢ = e^(qᵢ/b) / Σ e^(qⱼ/b), b = 1,200 on the demo floor.
 - MADConv, live core: a product of time held, capital, depth and psychology, each raised to a fixed exponent that stays server-side, times a card multiplier and a lunar multiplier. The full spec adds more terms; those exist as separate meters and are not yet multiplied into the live score.
-- GARCH(1,1): today's volatility comes from yesterday's shock and yesterday's volatility, then is clamped to σ 0.09–0.68. The parameters stay server-side.
+- GARCH(1,1): today's volatility comes from yesterday's shock and yesterday's volatility, then is softly bounded to σ 0.09–0.68. The parameters stay server-side.
 - Half-Kelly sizing with a δ-limit cap.
 - Z-Liar BS index: a blend of narrative variance, source credibility and corroboration, plus a volatility term and a small lunar tilt. The weights stay server-side.
 - Scandal velocity weighs emotions: shame, anger and disgust count most, and joy counts against (a happy story is a bad perpetual). The exact weights stay server-side.
@@ -677,7 +677,7 @@ Say:
 - Start anywhere. "What's a market maker?", "why do prices move when I buy?", "what's volatility?", "what's a perp?", "why the moon?" all work.
 
 Facts:
-- The canonical maths is one library (verify/lib/gambit-game-math.ts) and the master reference, Part VI §1–§13: constants, conviction and continuous markets, the Paseome, the liar meter and scandal signal, the Bayesian layer, the Shield, the fee waterfall, staking, the card economy, governance, the behavioural layer, tournaments and PvP, and the thematic and temporal layer.
+- The canonical maths is one library (verify/lib/gambit-game-math.ts) and the single maths source, docs/maths/MAD_GAMBIT_MATHS_ENGINE.html (twenty sections; §1–§13 are the engine as built, §14–§20 the new maths, each marked built or not): constants, conviction and continuous markets, the Paseome, the liar meter and scandal signal, the Bayesian layer, the Shield, the fee waterfall, staking, the card economy, governance, the behavioural layer, tournaments and PvP, and the thematic and temporal layer.
 - Teaching order that works for newcomers: probability → the market maker → why prices move → volatility → conviction → perps and legs → Shield and fees.
 - Some coefficients are proprietary and stay server-side. The concierge explains the shape of every equation, never the secret numbers.
 
@@ -750,7 +750,7 @@ Say:
 
 Facts:
 - GARCH(1,1): σ²ₜ = ω + α·ε²ₜ₋₁ + β·σ²ₜ₋₁ — today's variance from a floor, yesterday's shock and yesterday's variance. Parameters stay server-side.
-- Clamped to σ 0.09–0.68. Amplification = 1 + 0.8σ, so at most about 1.54×.
+- Softly bounded to σ 0.09–0.68. Amplification = 1 + 0.8σ, so at most about 1.54×.
 - Asymmetric variants: EGARCH (Nelson, 1991) lets bad shocks count more; component GARCH (Engle & Lee, 1999) splits a permanent trend from a transitory wobble. The Paseome's counterfactual print is permanent minus transitory.
 - History: ARCH by Robert Engle (1982; Nobel 2003), generalised to GARCH by Tim Bollerslev (1986).
 
@@ -992,7 +992,7 @@ Facts:
 
 ## Sources
 
-- Repo: `docs/MAD_GAMBIT_MASTER.md` (Part VI maths §1–§13, Part I chronology), `verify/lib/gambit-game-math.ts`, `AGENTS.md`, `docs/collateral/MAD-Gambit_Live_Dataroom_index.html`
+- Repo: `docs/MAD_GAMBIT_MASTER.md` (Part I chronology), `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` (the maths, §1–§20), `verify/lib/gambit-game-math.ts`, `AGENTS.md`, `docs/collateral/MAD-Gambit_Live_Dataroom_index.html`
 - MAD Gambit IP & Milestones sheet (team, IP register); MAD Gambit Seed Memo, "Winning the Creator-Market Default"
 - [Premiership of Mark Carney — Wikipedia](https://en.wikipedia.org/wiki/Premiership_of_Mark_Carney)
 - [Xi's back-to-back meetings with Trump and Putin in Beijing — SCMP](https://scmp.com/news/china/diplomacy/article/3354339/xis-back-back-meetings-trump-and-putin-beijing-everything-you-need-know)

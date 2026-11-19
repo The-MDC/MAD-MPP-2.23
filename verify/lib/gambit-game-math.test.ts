@@ -170,7 +170,7 @@ describe("splitFee — ladder-aware non-additive split", () => {
   });
 
   it("REGRESSION: the old gross-based cut over-allocated by 11.52pp of gross", () => {
-    // Guards the exact bug docs/boardy/CANONICAL_NUMBERS_2026-08-19.md logged.
+    // Guards the exact bug the retired CANONICAL_NUMBERS_2026-08-19.md (git history; the numbers are in docs/maths/MAD_GAMBIT_MATHS_ENGINE.html) logged.
     // If someone reverts the base to grossFee, this is the number that moves.
     const s = splitFee(10_000, 4000);
     const oldCommunity = s.grossFee * 0.288;

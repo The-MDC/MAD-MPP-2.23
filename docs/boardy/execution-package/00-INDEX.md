@@ -12,7 +12,7 @@ in every document below carries a file:line or on-chain citation — see the ind
 |---|---|---|
 | 01 | `01-TRUTH-SHEET.md` | One page. Start here. |
 | 02 | `02-FEATURE-TRACEABILITY-MATRIX.md` | Conceptual / Implemented / Validated / Demonstrated for every major feature |
-| 03 | `03-MATH-ENGINE-APPENDIX.md` | Every live formula, plain-English, with worked arithmetic |
+| 03 | `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` | The maths, in one file (replaces the former 03-MATH-ENGINE-APPENDIX.md, 2026-11-18) |
 | 04 | `04-DEMO-SCRIPT.md` | The required 9-step demo sequence, happy path + failure fallback per step |
 | 05 | `05-SECURITY-ORACLE-RISK-REGISTER.md` | What a careful internal read finds — not a substitute for an audit |
 | 06 | `06-USE-OF-PROCEEDS-INFRASTRUCTURE.md` | $15K–$20K tranche, line-itemed |

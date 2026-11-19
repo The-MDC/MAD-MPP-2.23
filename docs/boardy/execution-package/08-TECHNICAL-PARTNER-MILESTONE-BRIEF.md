@@ -37,7 +37,7 @@ against the current repository.
    or formally archive/delete it. It currently doesn't build and shouldn't be left in a state
    where it's ambiguous whether it's live scaffolding or abandoned work.
 5. Implement whatever `splitFee()` fix Nick has signed off on by this point (see
-   `12-DILIGENCE-QUESTIONS.md` R2/R3 and `03-MATH-ENGINE-APPENDIX.md` §3) — this milestone
+   `12-DILIGENCE-QUESTIONS.md` R2/R3 and `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`) — this milestone
    assumes the product *decision* is made before the studio starts; implementing a decided fix
    is in scope, making the decision is not.
 

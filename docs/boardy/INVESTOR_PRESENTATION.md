@@ -8,7 +8,7 @@ Alps Capital's five-point intake structure · McKinsey six-prompt deck disciplin
 Kalshi competitive teardown · live MPP product state · OV pitch-control state.
 
 Evidence rules from Boardy's brief apply throughout. Every claim traces to
-`FEATURE_TRACEABILITY_MATRIX.md`. Numbers per `CANONICAL_NUMBERS_2026-08-19.md`.
+`FEATURE_TRACEABILITY_MATRIX.md`. Numbers per `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`.
 
 ---
 

@@ -14,7 +14,7 @@ Nova (42170)**, gameplay; **Arbitrum One (42161)**, MAD Shield vaults / $MADx.
 
 | Number | Status | Detail |
 |---|---|---|
-| **1.88%** platform fee | Enforced in `splitFee()` | `03-MATH-ENGINE-APPENDIX.md` §3 |
+| **1.88%** platform fee | Enforced in `splitFee()` | `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` |
 | **28.8% → 40% → 60%** creator share, by traction rung | Enforced in `CREATOR_LADDER`, founder-signed | `03` §2 |
 | Community pool cut | **Bug, unresolved** — computed on gross fee, not the platform's post-creator share (~28.8% of gross always, instead of 17.28–28.8% depending on rung) | `03` §3 |
 | **8.8% → 38.8%** staking APY, 4 tiers | Enforced in code on both layers — `MADStaking.sol`'s Solidity table was reconciled to the TS canon 2026-09-01 (previously still had the old 6-tier table) | `03` §4, `05` |

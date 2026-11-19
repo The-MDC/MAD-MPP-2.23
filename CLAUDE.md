@@ -42,8 +42,9 @@ Never let the close-out become the record while MASTER goes stale. MASTER first,
 
 ## Working constraints that will bite you
 
-- **`npm ci` / `npm install` fail — the npm registry is 403 from the agent container.** No
-  local type-check, build, or test is possible. CI is the only real verification. **Never
+- **`npm ci` / `npm install` fail — the npm registry is 403 from the agent container.** There
+  is still no `npm install`, but the local type-check, lint, gates and tests do run through a temporary junction to a checkout
+  that has `node_modules` (MASTER PART 0 §7); CI is the verification of record. **Never
   hand-edit `package-lock.json`** — every CI job runs `npm ci`.
 - **`*.neon.tech` and TCP 5432 are blocked.** No agent can inspect or migrate the database.
 - **Cross-org `add_repo` is refused** — this session is scoped to owner `maddegen`.
@@ -59,8 +60,8 @@ Never let the close-out become the record while MASTER goes stale. MASTER first,
 **One repo (founder decision, 2026-11-09).** `The-MDC/MAD-MPP-2.23` is the only code repo: all work
 lands on its `main`, and it feeds Vercel preview and production and Supabase. The private
 `MADGambit-Official-MMP` was retired on 2026-11-09 after its remaining work was folded in here. If a
-session opens in an old clone of it, do not build, open PRs or deploy from it. This repo is public, so
-check private material before pushing it.
+session opens in an old clone of it, do not build, open PRs or deploy from it. This repo is private (founder, 2026-11-18), so
+the Vercel Hobby plan cannot deploy it until the team is on Pro. Check material before any change that would make it public.
 
 - `verify/` — the Next.js 16 app, and **Vercel's configured root directory**
 - `contracts/` — Solidity + Foundry, Arbitrum One
@@ -68,6 +69,7 @@ check private material before pushing it.
   second client of the same product, and the web maths is a port of *its* `GambitMath.kt`.
   Keep it nested — both trees define `app/`, and hoisting it back collides on `app/page.tsx`.
 - `docs/MAD_GAMBIT_MASTER.md` — the only planning document
+- `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` — the single source of truth for the maths: the Engine Room, twenty sections (founder, 2026-11-18). MASTER Parts VI and VII are pointers to it. **Do not create a second maths document.** The code (`verify/lib/gambit-game-math.ts` and neighbours) is still the authority where the two disagree
 
 ## Data pattern — settled, do not reopen
 
