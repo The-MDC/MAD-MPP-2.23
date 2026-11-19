@@ -2383,14 +2383,18 @@ footer {
 .cv4-legendary .cv4-foil { background:linear-gradient(135deg,transparent 10%,rgba(214,157,65,.22) 30%,rgba(255,165,0,.14) 50%,rgba(214,157,65,.18) 70%,transparent 90%); }
 
 .cv4-golden   .cv4-bg   { background:linear-gradient(175deg,#1f0a00 0%,#350f00 50%,#190800 100%); }
-.cv4-golden   .cv4-border { border:2.5px solid rgba(214,157,65,0.72); box-shadow:0 0 40px rgba(255,107,53,.38),0 0 90px rgba(255,107,53,.16); }
-.cv4-golden   .cv4-art-bg { background:radial-gradient(ellipse at 50% 40%,rgba(255,107,53,.38) 0%,rgba(255,80,20,.12) 55%,transparent 80%); }
-.cv4-golden   .cv4-art-frame { border:2px solid rgba(214,157,65,0.72); box-shadow:inset 0 0 25px rgba(255,107,53,.14),0 0 12px rgba(255,107,53,.3); }
-.cv4-golden   .cv4-rarity { color:#FF6B35;text-shadow:0 0 14px rgba(255,107,53,.8); }
-.cv4-golden   .cv4-pwr,.cv4-golden .cv4-chain { color:#FF6B35; }
-.cv4-golden   .cv4-sval { color:#FF6B35;text-shadow:0 0 10px rgba(255,107,53,.55); }
+.cv4-golden   .cv4-border { border:2.5px solid rgba(214,157,65,0.72); box-shadow:0 0 40px rgba(255,190,50,.38),0 0 90px rgba(255,190,50,.16); }
+.cv4-golden   .cv4-art-bg { background:radial-gradient(ellipse at 50% 40%,rgba(255,190,50,.38) 0%,rgba(255,140,30,.12) 55%,transparent 80%); }
+.cv4-golden   .cv4-art-frame { border:2px solid rgba(214,157,65,0.72); box-shadow:inset 0 0 25px rgba(255,190,50,.14),0 0 12px rgba(255,190,50,.3); }
+.cv4-golden   .cv4-rarity { color:#FFC23D;text-shadow:0 0 14px rgba(255,190,50,.8); }
+.cv4-golden   .cv4-pwr,.cv4-golden .cv4-chain { color:#FFC23D; }
+.cv4-golden   .cv4-sval { color:#FFC23D;text-shadow:0 0 10px rgba(255,190,50,.55); }
 .cv4-golden   .cv4-header,.cv4-golden .cv4-footer { background:rgba(45,20,0,.7); }
-.cv4-golden   .cv4-foil { background:linear-gradient(135deg,transparent 8%,rgba(255,107,53,.28) 28%,rgba(255,165,0,.18) 50%,rgba(255,107,53,.22) 72%,transparent 92%); }
+.cv4-golden   .cv4-foil { background:linear-gradient(135deg,transparent 8%,rgba(255,190,50,.28) 28%,rgba(255,214,90,.18) 50%,rgba(255,190,50,.22) 72%,transparent 92%); }
+@keyframes cv4GoldHolo{0%{background-position:0% 50%}100%{background-position:250% 50%}}
+.cv4-golden .cv4-gold-holo{background:linear-gradient(100deg,#FFF3A8 0%,#FFD23F 18%,#FFA62B 36%,#FF8A1F 50%,#FFC93C 66%,#FFF3A8 84%,#FFD23F 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 0 6px rgba(255,190,50,.55));animation:cv4GoldHolo 5s linear infinite}
+.cv4-golden .cv4-foil{background-size:250% 250%!important;animation:cv4GoldHolo 6s linear infinite}
+@media (prefers-reduced-motion:reduce){.cv4-golden .cv4-gold-holo,.cv4-golden .cv4-foil{animation:none}}
 
 .cv4-mythic   .cv4-bg   { background:linear-gradient(175deg,#1a0012 0%,#300020 50%,#140010 100%); }
 .cv4-mythic   .cv4-border { border:3px solid rgba(214,157,65,0.72); box-shadow:0 0 50px rgba(245,36,42,.45),0 0 100px rgba(245,36,42,.22),inset 0 0 50px rgba(245,36,42,.18); }
@@ -4376,18 +4380,18 @@ body {
         <div class="cv4-shine"></div>
         <div class="cv4-inner">
           <div class="cv4-header">
-            <span class="cv4-rarity" style="color:#FF6B35;text-shadow:0 0 10px rgba(255,107,53,.7)">Golden Hand</span>
-            <span class="cv4-pwr" style="color:#FF6B35">◆ 7888 PWR</span>
+            <span class="cv4-rarity cv4-gold-holo" style="color:#FFC23D">Golden Hand</span>
+            <span class="cv4-pwr" style="color:#FFC23D">◆ 7888 PWR</span>
           </div>
           <div class="cv4-art">
             <div class="cv4-art-bg"></div>
             <div class="cv4-art-frame"></div>
             <div class="cv4-portrait">
               <div class="cv4-char-art">
-                <svg viewBox="0 0 100 110" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 100 110" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cv4GhGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3A8"/><stop offset=".35" stop-color="#FFD23F"/><stop offset=".65" stop-color="#FF8A1F"/><stop offset="1" stop-color="#FFC93C"/></linearGradient></defs>
                   <defs>
                     <radialGradient id="goldHGlow" cx="50%" cy="40%" r="55%">
-                      <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.45"/>
+                      <stop offset="0%" stop-color="#FFC23D" stop-opacity="0.45"/>
                       <stop offset="100%" stop-color="#1f0800" stop-opacity="0"/>
                     </radialGradient>
                   </defs>
@@ -4395,35 +4399,35 @@ body {
                   <circle cx="50" cy="40" r="18" fill="#ff8a65"/>
                   <ellipse cx="50" cy="76" rx="28" ry="24" fill="#2a1000"/>
                   <path d="M20 36 L35 14 L50 20 L65 14 L80 36 L76 38 L50 24 L24 38Z" fill="#e64a19"/>
-                  <polygon points="50,6 56,18 50,15 44,18" fill="#FF6B35"/>
+                  <polygon points="50,6 56,18 50,15 44,18" fill="#FFC23D"/>
                   <path d="M38 8 L50 2 L62 8 L60 12 L50 6 L40 12Z" fill="#ff8a65" opacity=".7"/>
                   <circle cx="43" cy="38" r="4.5" fill="#5d1a00"/>
                   <circle cx="57" cy="38" r="4.5" fill="#5d1a00"/>
-                  <circle cx="43" cy="38" r="2" fill="#FF6B35"/>
-                  <circle cx="57" cy="38" r="2" fill="#FF6B35"/>
+                  <circle cx="43" cy="38" r="2" fill="#FFC23D"/>
+                  <circle cx="57" cy="38" r="2" fill="#FFC23D"/>
                   <path d="M42 49 Q50 55 58 49" stroke="#e64a19" stroke-width="3" fill="none" stroke-linecap="round"/>
                   <!-- Golden hand icon -->
-                  <path d="M35 68 L35 82 Q35 88 42 88 L58 88 Q65 88 65 82 L65 68 L61 68 L61 76 L57 68 L57 76 L53 68 L53 76 L49 68 L49 82 L45 82 L45 68Z" fill="#FF6B35" opacity=".9"/>
-                  <text x="50" y="103" text-anchor="middle" fill="#FF6B35" font-size="7" font-family="monospace" font-weight="bold">GOLDEN HAND</text>
+                  <path d="M35 68 L35 82 Q35 88 42 88 L58 88 Q65 88 65 82 L65 68 L61 68 L61 76 L57 68 L57 76 L53 68 L53 76 L49 68 L49 82 L45 82 L45 68Z" fill="url(#cv4GhGold)" opacity=".9"/>
+                  <text x="50" y="103" text-anchor="middle" fill="url(#cv4GhGold)" font-size="7" font-family="monospace" font-weight="bold">GOLDEN HAND</text>
                 </svg>
               </div>
             </div>
             <div class="cv4-art-overlay"></div>
           </div>
           <div class="cv4-nameplate">
-            <div class="cv4-name" style="color:#FF6B35">THE GOLDEN HAND</div>
+            <div class="cv4-name cv4-gold-holo" style="color:#FFC23D">THE GOLDEN HAND</div>
             <div class="cv4-faction">🔥 Elites · ERC-721 · #001</div>
           </div>
           <div class="cv4-ability"><strong>MARKET MAKER:</strong> +28.8% MAD Shield</div>
           <div class="cv4-stats">
-            <div class="cv4-stat"><span class="cv4-sval" style="color:#FF6B35">8.8×</span><span class="cv4-skey">Clout</span></div>
-            <div class="cv4-stat"><span class="cv4-sval" style="color:#FF6B35">7.2×</span><span class="cv4-skey">Edge</span></div>
-            <div class="cv4-stat"><span class="cv4-sval" style="color:#FF6B35">2.0×</span><span class="cv4-skey">Yield Boost</span></div>
+            <div class="cv4-stat"><span class="cv4-sval cv4-gold-holo" style="color:#FFC23D">8.8×</span><span class="cv4-skey">Clout</span></div>
+            <div class="cv4-stat"><span class="cv4-sval cv4-gold-holo" style="color:#FFC23D">7.2×</span><span class="cv4-skey">Edge</span></div>
+            <div class="cv4-stat"><span class="cv4-sval cv4-gold-holo" style="color:#FFC23D">2.0×</span><span class="cv4-skey">Yield Boost</span></div>
           </div>
-          <div class="cv4-evo"><div class="cv4-evo-fill" style="width:95%;background:linear-gradient(90deg,#FF6B35,#d69d41)"></div></div>
+          <div class="cv4-evo"><div class="cv4-evo-fill" style="width:95%;background:linear-gradient(90deg,#FFF3A8,#FFD23F,#FF8A1F,#FFC93C)"></div></div>
           <div class="cv4-footer">
             <span class="cv4-tokenid">ERC-721 #0001</span>
-            <span class="cv4-chain" style="color:#FF6B35">⬡ BASE</span>
+            <span class="cv4-chain" style="color:#FFC23D">⬡ BASE</span>
           </div>
         </div>
       </div>
