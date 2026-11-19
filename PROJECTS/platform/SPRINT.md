@@ -63,7 +63,7 @@ all. If this drive fails, they are gone. Three of them are irreplaceable.
       Dutch-auction ERC-1155 architecture note, `MADHATs_Gambit_Card_Game_Logic_Code_Reference.docx`,
       `mad-gambit-ui.html`, the 2026-04-03 handoff
   - Maths room → `PROJECTS/tokenomics/`
-    - `Documents\MAD-Gambit-Maths Engine-Room.mhtml` and the `.html` twin in the Presentation Engine
+    - `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` (the single maths source; the older Engine Room copies are retired)
   - ⚠️ Run `git status` and read every line before `git add`. Old exports carry pasted secrets.
   - ✅ **Check:** committed and pushed; `mad-gambit-content.csv` re-run shows these as
     `backed by remote`, not `AT RISK`.

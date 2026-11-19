@@ -92,7 +92,7 @@ either invites a diligence question this package can't currently answer well.
    careful to distinguish them.
 3. The DL-LMSR and GARCH(1,1) constants (`LMSR_DEFAULT_B: 1200`, GARCH ω/α/β) carry comments
    referencing a "17-corrections" pass — five distinct fixes, fully audited in
-   `03-MATH-ENGINE-APPENDIX.md` §9. Was there a formal review process behind those corrections,
+   `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`. Was there a formal review process behind those corrections,
    or founder judgment calls checked against test behavior? Investors with quant backgrounds
    will ask this directly, and the honest answer ("caught through iteration, not external
    review") is a fine answer — don't dress it up as more than that.

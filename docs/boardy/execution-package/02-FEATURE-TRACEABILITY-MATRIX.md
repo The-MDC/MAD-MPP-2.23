@@ -15,7 +15,7 @@ app, zero test coverage). Both combinations appear below — don't collapse them
 
 ---
 
-## A. Mathematical engine (`verify/lib/gambit-game-math.ts`) — full detail in `03-MATH-ENGINE-APPENDIX.md`
+## A. Mathematical engine (`verify/lib/gambit-game-math.ts`) — full detail in `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`
 
 | Feature | State | Notes |
 |---|---|---|

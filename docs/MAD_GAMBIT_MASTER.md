@@ -7,9 +7,10 @@
 > **Outstanding work is PART 0, immediately below** — decisions, blockers and the build queue,
 > ordered by who can act. Everything after it is reference.
 >
-> **This is the only planning document.** Maths (Part VI), the tokenomics engine room (Part VII)
-> and the deck lineage (Appendix A) were folded in on 2026-08-16, and the hosting audit (Part VIII)
-> on 2026-08-18 — there is no second file to check. Do not create one. A session handoff belongs
+> **This is the only planning document.** The deck lineage (Appendix A) was folded in on 2026-08-16,
+> and the hosting audit (Part VIII) on 2026-08-18 — there is no second file to check. Do not create one.
+> The one exception is the maths, by the founder's instruction of 2026-11-18: it lives in
+> `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`, and Parts VI and VII below are pointers to it. A session handoff belongs
 > *in here* too: 2026-08-18's went into PART 0 §7 and Workstream C, not into a dated file beside
 > this one.
 >
@@ -39,7 +40,7 @@ Merged and live on `main`:
 | Area | State |
 |---|---|
 | **Docs** | ~150 planning docs consolidated into `MAD_GAMBIT_MASTER.md`. 114 files / ~36.5k lines removed, inbound links repaired. |
-| **Maths** | Part VI (canonical algorithms, code-bound) + Part VII (the tokenomics engine room). Both live in this file. Do not create a separate maths doc. |
+| **Maths** | One file: `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` (the Engine Room, twenty sections). Parts VI and VII here are pointers. Do not create a second maths doc. |
 | **Octavian** | One creature across all mounts (`octavian-creature.tsx` + `lib/octavian-state.ts`): shared mood/orbit/zoom/selection, firefly star swarm, live platform-activity feed, reduced-motion. |
 | **Agent brand** | ✅ *merged 2026-09-19 (#152).* One canonical name — **MAD-Gambit-Concierge** — for the single LLM character behind every user-facing surface. "The MADHAT'r" is its voice, not a second agent; Sentinel and Strategist are **modes**; Z-Liar and Decay are **product mechanics, not characters**; Tri-Agent is superseded and was never implemented. Full map in `.agents/skills/mad-gambit-concierge/SKILL.md` — do not restate it here. Code consolidated: `components/mad-gambit-concierge.tsx` + `MadGambitConcierge` export. Kept, because they name the *character* not the role: `lib/madhatr-persona.ts`, `brand/madhatr-logo.png`, `from: "madhatr"`. **URL paths unchanged** — restructuring the API surface is a product decision, not a brand one, and `npm ci` is 403 here so no build can verify it. |
 | **CI** | Collapsed to fewer jobs by #108, which also path-filtered the guard and moved `actions/checkout` to **v4** (this row said v6). **Recovered 2026-08-24 after an eight-day outage — see immediately below for what merged unchecked in the meantime.** |
@@ -396,7 +397,7 @@ Open items that existed **only** in the two thread close-outs, folded in so the 
 | ~~**CF6**~~ | **Prompt-injection hardening on `POST /api/v1/satire/roast`.** | ✅ **DONE 2026-11-09 — PR #204** (prompt hardened; the live Ollama half is CF11). Original row: `headline` (capped at 400 at the route) and `article` (clipped to 1,800 chars in `lib/local-satire.ts:140`, present since #144) are interpolated verbatim and undelimited into the model prompt (`userPrompt`). The length is bounded; the injection surface is not. Flagged, not built. |
 | ~~**CF7**~~ | **Pin the weak determinism tests.** | ✅ **DONE 2026-11-09 — PR #203.** There were **four** such tests, not three — `derivePackNonce`, `computeHeatForPool`, `deriveSeries`, `buildPaseomeGraph` — each now pinned to literal outputs. Mutation-checked: a `derivePackNonce` that mixes in `Date.now()` now fails. Original row: Tests of the form `expect(f(x)).toBe(f(x))` pass for any deterministic function and say nothing about its value. Three were found on 2026-10-23; `derivePackNonce` (`lib/pack-nonce.test.ts:8`) is the one that matters — it is security-relevant, and a clock-dependent implementation could pass it. Pin to known values. |
 | ~~**CF8**~~ | **Guard the `$MADx` address like the canon numbers.** | ✅ **DONE 2026-11-09 — PR #203.** `lib/madx-address-pin.test.ts` pins the address across eight files (code, contracts, docs, pitch deck), checks EIP-55 validity via `viem`, and fails if the ORKx address reappears in code or the deck. Mutation-checked. Original row: `gambit-game-math.test.ts` locks every constant by value; the token address (`0x6972370e1caAA3624F37D7e87C28e1089D00151f`, founder-confirmed 2026-10-26) is repeated across `cards/route.ts`, `CARD_CANONICAL_REFERENCE.md`, `DEPLOYED_ADDRESSES.md`, `RECONCILIATION_RUNBOOK.md`, `MADxToken.sol` and `Deploy.s.sol` and asserted nowhere. One test would have caught the ORKx mismatch, and the address has now been changed once. |
-| **CF9** | **Stale pack economics in the design decks.** | Mockups say 888 $MADx / 8 cards; the engine says **4.88 $MADx / 5 cards** (`PLATFORM.CARD_PACK_COST/SIZE`, PART VI). ‹verify› — the decks now live in `MADdegen/MADGambit-Presentation-Engine` and were not re-checked there. |
+| **CF9** | **Stale pack economics in the design decks.** | Mockups say 888 $MADx / 8 cards; the engine says **4.88 $MADx / 5 cards** (`PLATFORM.CARD_PACK_COST/SIZE`, the maths file §1). ‹verify› — the decks now live in `MADdegen/MADGambit-Presentation-Engine` and were not re-checked there. |
 | **CF10** | **Six product sheets never written.** | `SCANDAL_VELOCITY`, `Z_LIAR_METER`, `CONVICTION_MARKETS`, `OPEN_MARKETS`, `MAD_SHIELD`, `CREATOR_PROFIT_SHARE`. Three subagents writing them were killed by a session rate limit on 2026-08-28; only `PREDICTION_MARKETS` finished. The founder later said to set sheets aside in favour of code — listed so they are not mistaken for done. Only `PASEOME.md` and `PREDICTION_MARKETS.md` exist in `docs/product-sheets/`. Write them directly, not through subagents. |
 | **CF11** | **A live Ollama round-trip has never run.** | **Ran 2026-11-09 on the founder's Windows machine — PR #204 — but did not finish.** `lib/local-satire.live.test.ts` is an opt-in live test (`OLLAMA_LIVE=1 OLLAMA_MODEL=<model>`; skipped in CI). Ollama is reachable and the request/response path works. The only model installed (`openclaw-moe:latest`, 10.5B MoE IQ4_XS, CPU-only) returned `{}` or junk JSON for an ordinary headline under **both** the new and the pre-CF6 prompt (A/B), so it cannot follow the roast contract and the tier degrades to the deterministic writer as designed; the hostile-prompt case therefore passed *vacuously*. **To finish:** pull an instruct-tuned model that emits JSON (e.g. `ollama pull qwen2.5:3b`, ~2 GB — a download the founder should approve) and re-run the command above. Note `ollama list` auto-starts the Ollama server. Original row: No Ollama in the agent container, and Vercel cannot reach a desktop by design (§7: the local-model tier only works where the model sits beside the app). Needs a machine that has both. |
 
@@ -1234,6 +1235,7 @@ Lightly detailed. Dates are from document headers or git history, not inferred.
 - **2026-11-03** — **Admin suite deployed; two gate defects fixed.** #189/#190 merged as `44312bf` and promoted to production (the CLI deploy had landed staged). Verifying it found `/admin` 404'd by the scanner tarpit and the `daily-log` / `memory-weekly` crons 401'd by the guest gate, both fixed in #191 with a cross-check test. The admin suite switches on once `set-vercel-env.js` is run.
 - **2026-11-02** — **Admin suite, live-agent defense, first-line support and the beta programme** (`claude/admin-suite`). Master + subordinate staff sign-in (scrypt, HMAC cookie, roles master/admin/support/dev/viewer, company email only); `/dashboard` gated; a reporting station with Markdown/text/PDF/CSV export; a once-a-minute MoE ticker poll of analytics + markets; a self-learning insights engine (learned baselines, feedback-weighted recommendations, skill acquisition) with a weekly report that also scans OSV, the GitHub Advisory Database, CISA KEV and maintainer feeds for proven security upgrades; agent defense (kill switch, circuit breaker, per-client threat scores and bans, injection and canary screening) and a trade guard against bots and quant abuse; first-line triage and tickets with separate user/dev/staff lanes; closed → open → GA beta with invite codes, waves and a signup shield (proof of work, time trap, honeypot); the MADHAT'r's threat colour (green/yellow/red), Support and Knowledge base buttons, slash-command skills, an evolving personality, tiered memory (48 h users, 7 days staff/VIP, logged before the weekly dump) and the information market's daily platform and user logs with a warehouse load; an agentic-trading root and a per-profile assistant stub locked to onboard agents. Knowledge base grew to 60 topics, including a plain-English school for the maths (PART VI §1–§13), perps, signals and the lunar layer.
 - **2026-11-18** — **Supply ruling and the market-type coverage audit.** Founder: 888.8M is Total Supply and 224.6M is Sale Supply, together and labelled everywhere; the allocation donut and table are a design allocation (PR #234; see the "Third round" note in the register). Same day: deep dive across Drive, Gmail, transcripts, artifacts, the repo and the org's repo lists for every canonical prediction and conviction type; 23 types tabulated (4 built, 5 partial or demo, the rest label-only, contract-only, spec-only, prose-only, mock or missing), the 90-day research turned into nine platform changes, and S19 added with the founder's structure rules (modular, API'd, own container preferably, no single part able to take the platform down, the 20 items applied). A Year 1 to 4 fee model (a method and three scenarios, not a forecast) is in the next section; none of it is in a deck, and D7 is decided: wait for beta data. Nothing in S19 is built yet.
+- **2026-11-18** — **The maths is one file.** Parts VI and VII moved out into `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` (PR #237): twenty sections, with the new maths as §14 to §20, the market classifier corrected to eight types, §13 rebuilt from the rulings, and eight tested libraries behind the new sections (none wired). The founder's instruction overrides the old rule that maths lives only in this file. The code is still the authority.
 - **2026-11-10** — **The MoE is now NVIDIA Nemotron 3 Nano Omni (30B-A3B), with a fallback.** `lib/nim-chat.ts` gained `NIM_FALLBACK_MODEL` (tried when the primary fails, times out or answers nothing; a failed primary is skipped for 2 minutes per server instance), `NIM_TIMEOUT_MS`, `NIM_THINKING` and `NIM_THINKING_HEADROOM`, and a per-call `thinking: "off"`, used by the satire roast (strict JSON: with thinking on, the model spent the whole budget reasoning and returned nothing), the Octavian quip and the ticker caption. Checked live against the hosted model, primary only: concierge, quip, ticker caption, roast, weekly narration, agent and admin assistants all answered (1 to 8 s). Production env (Production target only, by the founder's choice): `NIM_API_KEY`, `NIM_BASE_URL`, `NIM_MODEL=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `NIM_FALLBACK_MODEL=nvidia/nemotron-3.5-bolt-e4b`, `NIM_TIMEOUT_MS=12000`, `NIM_THINKING_HEADROOM=700`. **`nvidia/ising-calibration-1.5-31b` is listed on the hosted API but never answered (170 s timeouts on every request form), so it is not used.** The founder's HF bucket `madDegen/Ising-Calibration-1.5-31B-GGUF-bucket` holds NVIDIA's original BF16 safetensors and the Omni BF16 GGUF with its mmproj; nothing in the app reads it. Not done: agent onboarding (`lib/agentic/onboard.ts`) was not exercised against the new model. **Trap found the same day:** the Vercel project `mad-mpp-2-23` is now Git-linked to this repo with its verified-commits setting on, so a plain `git commit` pushed to a PR branch gets a BLOCKED Git deployment and two red Vercel checks (`Vercel – mad-mpp-2-23`, `Vercel Deployments – MAD-MPP`). Commit with `node C:\mdc\tools\signed-commit.js` (GitHub-verified) instead; a code fix will not clear them.
 - **2026-11-09** — **Paseome 3D graph thread closed.** #179 (11-02) and #196 (11-05) are merged; production deployment `5c5c41e` (11-06) carries both and its uploaded source includes the new files; the two merged branches are deleted; `THREAD_CLOSEOUT.md` carries the thread. **Restored the 2026-11-04 line below:** it was dropped from #196 when `main` was merged into its branch, and the hydration fix, the smoke test and the Engine Room item lived only there. Not yet looked at: the graph on the live site at phone width (needs a guest login). Same day, the sale arithmetic was traced: the only rate in the repo is `25,267 MADx per ETH` (a code comment), on-chain `maxTotalSupply` is 224,573,096 and `totalSupply` 0, and 224,573,096 ÷ 25,267 is exactly 8,888 — see §7.
 - **2026-11-04** — **Paseome 3D graph, follow-ups to #179 (merged as #196, 2026-11-05).** The graph is now also on the Paseome desk (`/open-markets/[id]` → *Show the tree in 3D*): `snapshotFromMarket` (`lib/paseome-graph.ts`) turns the market's own DL-LMSR book into a frontier, labelled **DEMO FLOOR**, and it redraws when anyone trades without throwing away the viewer's zoom. Hub and desk share `components/paseome-graph-lazy.tsx` (code-split, near-viewport gate, error boundary). One-sided graphs are framed on their own cluster (`center`). `verify/scripts/paseome-graph-smoke.mjs` (`npm run smoke:paseome`) drives headless Chrome/Edge at 393px with no new dependency — **local / preview only, not in CI** (CI has no browser, server or guest login). **Fixed the `/preview` hydration warning** (not from #179): `EqualizerStrip` in `seiko-dopamine-hub.tsx` seeded its 44 bar heights with `Math.random()`, so server and client HTML differed on every load. The *3D Paseome graph* item that was listed as unbuilt came from a pasted screenshot of an earlier thread's question card — it was never saved in this repo or in `maths-engine-room.html` (that page has no Paseome text) — so it is **recorded as built here only**.
@@ -1670,298 +1672,26 @@ VRF for market resolution · VRF for cosmetic randomness · VRF behind Postgres-
 
 ---
 
-## PART VI — MASTER MATHS & ALGORITHMS
+## PART VI — MASTER MATHS & ALGORITHMS (moved 2026-11-18)
 
-*The canonical algorithm set. **The code is the authority** — every formula cites its
-implementation home (`file#symbol`), and where a doc and the code disagreed, the code won.
-Canonical libs: `verify/lib/gambit-game-math.ts` · `mpp-math.ts` · `bayesian-conviction.ts` ·
-`gdelt.ts` · `card-evolution.ts` · `sentiment.ts` · `market-classifier.ts` · `joy-engineering.ts`.
-Numeric source of truth is Part II.7; unresolved contradictions are §13 below.*
+The maths has one home: **`docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`**, the Engine Room, twenty sections: §1 to §13 the engine as built, §14 to §20 the new maths. Its Reference page holds the equations as written; its §13 holds the open rulings. It replaces the former Part VI (master maths and algorithms) and Part VII (tokenomics formulas), the Engine Room copies in the presentation and site repos, and the older reference documents. **The code is still the authority** (`verify/lib/gambit-game-math.ts` and its neighbours): where the file and the code disagree, the code wins and the file is wrong. **Do not create a second maths document.** Planning about the maths (which items are built, sign-offs waiting, sprint order) stays here, in Workstream S.
 
->
-> **It has exactly one companion: **PART VII below****
-> — the engine room. The split is deliberate and is the only one: *this* file is the
-> canonical algorithm set with each formula bound to its implementation
-> (`file#symbol`); the companion holds the tokenomics engine formulas (sell-pressure,
-> emission, absorption models) in narrative form. The two are numerically consistent;
-> if they ever disagree, **this file and the code win**. Do not create a third maths doc.
->
-> Platform state, canonical numbers, deployment and security context live in
-> this document.
->
-> **The code is the authority.** Every formula below cites its implementation home
-> (`file#symbol`). Where a doc and the code disagreed, **the code wins** and the
-> conflict is logged in §13. The canonical libs are:
-> `verify/lib/gambit-game-math.ts` · `mpp-math.ts` · `bayesian-conviction.ts` ·
-> `gdelt.ts` · `card-evolution.ts` · `sentiment.ts` · `market-classifier.ts` ·
-> `joy-engineering.ts`.
->
-> **Governance rule:** any change to a canonical constant here requires explicit
-> founder sign-off (mirrors `.agents/skills/mad-gambit-math/references/canonical-numbers.md`).
-> Coefficients marked proprietary stay server-side — never in external materials.
+| Old location | Now |
+|---|---|
+| Part VI §1 constants, §2 to §12, §12b | Engine Room §1 to §12b |
+| Part VI §2b, the Paseome | Engine Room §2b |
+| Part VI §13, contradictions | Engine Room §13 (rewritten 2026-11-18; it corrects a wrong contract address, a retired Year-3 figure and the "five market types" line in the old text) |
+| Part VII, sell pressure, burn cap, evolution burn, staking, revenue allocation | Engine Room, Reference page ("Tokenomics formulas, legacy narrative") |
+| The new maths (M1 to M7, Boardy's eight foundations) | Engine Room §14 to §20 |
+| Numeric source of truth | Part II.7 (unchanged) and Engine Room §1 |
+
+The eight libraries behind §14 to §20 are in `verify/lib`: `path-independent-cost`, `conviction-scaling`, `volatility-bound`, `shield-book`, `inventory-bound`, `spread-machinery`, `market-diagnostics`, `no-trade-reasons`. Library only: nothing is wired, and no canonical constant was changed. The Engine Room's state labels say what is built. The M-item state table in Workstream S is the planning record.
 
 ---
 
-### §1 — Canonical constants (authoritative: `gambit-game-math.ts#PLATFORM`, `#STAKING_TIERS`)
+## PART VII — THE ENGINE ROOM: TOKENOMICS FORMULAS (moved 2026-11-18)
 
-| Constant | Value | Code home |
-|---|---|---|
-| Platform fee | **1.88%** (`FEE_BPS 188`) — never changes | `PLATFORM.FEE_BPS` |
-| Creator share of fee | **Sliding 28.8% → 40%** by ladder rung (User 2880 · MinorCreator 4000 bps), off the gross, creator-made markets only | `CREATOR_LADDER` · `PLATFORM.CREATOR_SHARE_BPS` (= the 40% rung) |
-| VIP profit share | **60%**, limited to **4,888 seats** — rare and exclusive, not a traction rung (founder, 2026-10-23). ⚠️ Pinned, **not yet enforced**: `CR8TR` still reaches 6000 bps by traction with no seat count (Part 0 §5) | `VIP_PROFIT_SHARE_SEATS` · `VIP_PROFIT_SHARE_BPS` · `vipSeatAvailable` |
-| Golden Ticket → VIP seat | Supply **4,888** (= the seat pool) · minimum conversion **2,888** · a holder qualifies with **three creator markets, each ≥ 188,000 volume** (founder, 2026-10-23); a seat is obtained by **purchasing** a Golden Ticket NFT (founder, 2026-11-09) — whether the three-market test still applies on top is open, Part 0 §3. **Not in code** — Part 0 §5 | — |
-| Community share of fee | **28.8% of platform NET** — after the creator cut, never of gross (`COMMUNITY_SHARE_BPS 2880`) | `PLATFORM.COMMUNITY_SHARE_BPS` · `#splitFee` |
-| Shield recovery — standard | **28.8%** | `PLATFORM.SHIELD_RECOVERY_PCT` |
-| Shield recovery — the scale | **28.8% → 40%**, continuous in the 2–4% premium, capped by staking tier; **40% is the ceiling** (founder, 2026-10-23) | `#calculateShieldPayoutFull` · `STAKING_TIERS[].shieldRecoveryPct` |
-| Shield recovery — shielded ceiling | **40%** | `PLATFORM.SHIELD_RECOVERY_PREMIUM_PCT` |
-| ~~Shield recovery — Whale/VIP~~ | ~~60%~~ — **engine only, not canon.** Still pays when whale-eligible; removal awaits founder confirmation (Part 0 §5). Never quote it | `PLATFORM.SHIELD_RECOVERY_WHALE_PCT` |
-| Shield premium band | **2%–4%** of bet | `PLATFORM.SHIELD_PREMIUM_MIN/MAX` |
-| $MADx fixed supply | **888,888,888** | `PLATFORM.MADX_FIXED_SUPPLY` |
-| Furnace burn cap | **≤4.9%** / 30d | `PLATFORM.FURNACE_BURN_CAP` |
-| Card pack cost / size | **4.88 $MADx** / **5** cards | `PLATFORM.CARD_PACK_COST/SIZE` |
-| Canonical deck size / seed | **992** / **8888** | `PLATFORM.TOTAL_DECK_SIZE/CARD_GENERATION_SEED` |
-
-**Staking tiers** — the four-tier **eights ladder** by stake amount (founder sign-off 31 Jul 2026). Authoritative: `STAKING_TIERS`, pinned by the `staking — 4-tier eights ladder` tests and mirrored on-chain by `contracts/src/MADStaking.sol` (reconciled 2026-09-01). Each tier is also the **Shield gate** — it caps how far up the 28.8% → 40% scale a holder can go:
-
-| Tier | Min $MADx | APY | Shield recovery cap |
-|---|---|---|---|
-| Bronze | 88 | 8.8% | 28.8% |
-| Silver | 888 | 18.8% | 32.8% |
-| Gold | 8,888 | 28.8% | 36.8% |
-| MAD Tier | 88,888 | 38.8% | 40.0% |
-
-VIP (≥ 888,888 $MADx, `VIP_STATUS_MIN_MADX`) is a capital-side **status**, not a tier. Effective APY = tier APY × (1 + clout/200), so 77.6% at clout 200 on MAD Tier — earned, never promised.
-
-> *Corrected 2026-10-23:* this table showed a superseded six-tier ladder (Bronze 100 / 12% … MAD Tier 100,000 / 68%) that neither the engine nor the contract has carried since the 31 Jul ruling. Other ladders in older tokenomics docs (lock-duration 8.8/18.8/28.8/68; rarity-multiplier 8→68) are also not the code. See §13.
-
----
-
-### §2 — Conviction & continuous markets
-
-- **MADConv (conviction):** spec `M = t^1.35 · c^0.75 · d^1.45 · ψ^1.15 · (1+π^0.9) · m_meme · satire · liar · garch_amp`. **Implemented core (corrected 2026-10-27):** `#calculateConviction` multiplies only `t^1.35 · c^0.75 · d^1.45 · ψ^1.15 · M_nft · L_θ`; safe wrapper `#calculateConvictionSafe`. The other five terms are **not composed anywhere**: `m_meme` exists (`paseome.ts#memeMultiplier`), `garch_amp` exists (`#garchAmplification`, 1 + 0.8σ), `liar` exists as `#zLiarMeter`, but `satire` has no multiplier and **π is defined in no source in the repo**. `docs/boardy/FEATURE_TRACEABILITY_MATRIX.md` already rates the full form *Conceptual — do not call it live*. Wiring it needs a founder definition of π and of the satire term (PART 0 §3).
-- **GARCH(1,1) volatility:** `σ²ₜ = ω + α·ε²ₜ₋₁ + β·σ²ₜ₋₁` (ω=0.0001, α=0.05, β=0.90); `garch_amp = 1 + 0.8σ`, clamped `0.09 ≤ σ ≤ 0.68`. Home: `#garchUpdate`. Asymmetric extensions: `bayesian-conviction.ts#egarchLogVar`, `#cgarchUpdate`.
-- **DL-LMSR (continuous market maker):** cost `C(q) = b·ln Σ e^(qᵢ/b)`; price `P(i) = e^(qᵢ/b) / Σ e^(qⱼ/b)`. Homes: `#calculateDLLMSRCost`, `#calculateDLLMSRPrice`. Liquidity `b` scales with volume via `#calculateVolumeScalingAlpha`.
-- **Kelly sizing:** `f* = (p·(b+1) − 1) / b`, half-Kelly default (`scale=0.5`). Home: `#kellyFraction`.
-- **δ-limit (position cap):** `#calculateDeltaLimit(multiplier, convictionStake)`.
-- **Market classification** (Progression / Saga / Z-Liar / Perp taxonomy): `market-classifier.ts` composing `zLiarMeter` + perp-trigger + sentiment.
-
-### §2b — The Paseome: Certain-UnCertainty (`paseome.ts`)
-
-Perp families 7 and 8 — the forward side (internal label `foresight`, oracle-settled) and the counterfactual side (`hindsight`, never settles). The certainty is the arithmetic; the uncertainty is kept **epistemic**, never aleatory.
-
-- **Frontier pricing — DL-LMSR, log-sum-exp:** `pᵢ = e^((qᵢ−m)/b) / Σ e^((qⱼ−m)/b)`, `m = max q`. Σp = 1 by construction; `b = FRONTIER_B = 1,200`; **3–5 branches** (`FRONTIER_MIN/MAX`, enforced by a throw). Home: `#frontierPrices`, `#frontierSum`. The max-subtraction is load-bearing — the naive form overflows to NaN past q/b ≈ 709 (≈ 851k shares at b = 1,200); Part 0 §7.
-- **The certain part — the maker's worst-case loss:** `b · ln n` = **1,318 / 1,664 / 1,931 $MADx** for n = 3 / 4 / 5. Fixed before a single trade.
-- **Path price:** product of the branch prices along the path (`#pathPrice`); deep what-ifs get cheap on their own. **Knife Edge** sort: `|p − 0.5|` ascending (`#knifeEdgeDistance`, `#rankByKnifeEdge`) — the uncertainty ramp peaks at p = 0.5 (Fiorillo, Tobler & Schultz 2003).
-- **MCI score → `m_meme`:** count the expectation categories a branch violates; optimum is exactly one (`MCI_OPTIMUM`). Fitness 0 → 0.35 · 1 → 1.0 · 2 → 0.5 · 3+ → max(0.1, 1/(1+(v−1))). `memeMultiplier = 0.85 + 0.50 · fitness`, bounded **0.85–1.35** so memetics never outweighs time held or capital (`#mciScore`, `#memeMultiplier`).
-- **Irrealis constraint:** a counterfactual title must carry the counterfactual mood (`#hasIrrealisMood`); benignity rises with path depth (`#benignityAtDepth`).
-- **Settlement (`#settleFrontier`):** forward side — the taken branch pays, every untaken sibling is **refunded in full**; counterfactual side — nothing settles, every branch carries. Counterfactual print = permanent − transitory from `cgarchUpdate` (`#hindsightDivergence`); ranked on calibration (`brierScore`, `logScore`).
-- **Who authors, who earns (founder, 2026-10-23):** an open conviction market — VIP (`VIP_STATUS_MIN_MADX`) **or** MinorCreator+ authors (`#canAuthorBranch`) and earns their rung on the trees they open. The platform offers trees of its own to a lesser extent, with **no creator cut**: `#paseomeFeeSplit(volume, "platform")` ≡ `splitFee(volume, 0)`; an unknown origin or non-finite share also pays no creator cut.
-- **Leg:** 59.061 d on the global lunar grid (`lib/lunar-legs.ts`). Fee: the flat 1.88%.
-- **3D view (`paseome-graph.ts`, 2026-11-01):** node size and reach encode price (`#branchRadius`, `#branchPosition`); forward nodes are spheres, counterfactual ones faceted; the sharpest Knife Edge (rank 1) wears a gold ring. A counterfactual branch without irrealis mood is **withheld, not drawn** (`#buildPaseomeGraph` — the route reports the flag so a client can refuse it). No depth-2 nodes: the API reports a two-hop path *price*, not nodes, and inventing them would be fabrication. The desk draws a market from its own book (`#snapshotFromMarket`: prices are `prices(outcomes, b)`, the same DL-LMSR the ticket quotes; `source: "demo"` because the floor's books live in the browser).
-
-### §3 — Liar meter & scandal signal
-
-- **Z-Liar meter (implemented):** `BS = 100·(0.6v + 0.4(1−s) − 0.25k)` (`#bsIndex`), `LieScore = BS + min(20, 100σ) + ½·tilt_lunar` (tilt 0–15, so ≤ 7.5), clamped 0–100 into five bands STRAIGHT SHOOTER → TOTAL FABRICATION (`#ZLIAR_BANDS`). Home: `#zLiarMeter`. **Target model (spec, not built):** four signals — deception .35, contradiction .30, sentiment shift .20, vocal anomaly .15. *Corrected 2026-10-27: this line gave the four-signal spec as the implementation.*
-- **Lie impact:** `LieImpact = LieScore × EconMult × ψ_agg × VolAmp`.
-- **Scandal velocity (GDELT):** `Σ EMOTION_WEIGHTS·e` (shame 1.8 · anger 1.4 · disgust 1.3 · fear 1.2 · sadness 1.0 · joy −0.5), clamped ≥0. Home: `gdelt.ts`.
-- **Perp trigger probability:** `P = 1 − exp(−0.25 · matches · themeWeight · (1+velocity))`, bounded 0..1. Home: `gdelt.ts`. *(The handoff's "r²=0.94" is an unverified Grok claim — decorative until measured on real data.)*
-- **Sentiment:** lexicon (VADER-style) scorer — `sentiment.ts` (explicitly not a transformer).
-
-### §4 — Bayesian conviction layer (`bayesian-conviction.ts`)
-
-`bayesianUpdate` · log-odds `toLogOdds`/`fromLogOdds`/`sequentialLogOddsUpdate` · hybrid `madconvHybridUpdate` (`M^0.85·(1+β·bayes)`) · decision tree `propagateTree` (depth-bounded 64) · `voiEstimate` · `computeEdge` · `shouldAct` · proper scoring `brierScore`/`logScore`. Surfaced at `POST /api/v1/bayesian/{update,tree,voi,score,garch}`.
-
-### §5 — MAD Shield engine (`gambit-game-math.ts`)
-
-- **Premium:** `Stake × P(win) × √Volatility × SafetyMargin`, clamped to the 2–4% band. Home: `#calculateShieldPremium` / `#shieldPremium`.
-- **Recovery — a scale, 28.8% → 40%:** 28.8% standard; the premium tier (0..1) moves it continuously up to the 40% ceiling; the staking tier caps the top (§1). Homes: `#calculateShieldPayoutFull` (the resolver product code should call), `#calculateShieldPayoutTiered`, `#shieldRecovery`. ⚠️ The resolver's whale branch and `shieldRecovery(loss, vip=true)` still pay **60%** — engine only, not canon (founder, 2026-10-23); removal awaits confirmation, Part 0 §5.
-- **φ-shield ratio:** golden-ratio-weighted (`PHI = 1.618…`). Home: `#shieldPhiRatio`.
-- **Lifecycle:** `#createShieldOptIn` · `#requestShieldUnstake` · `#calculateShieldReturnWindow` · `#isShieldUnstakeComplete` · `#shieldReturnCountdown`. Whale gate: `#WHALE_SHIELD_ELIGIBILITY`.
-- **Compliance:** MAD Shield is **loss mitigation, never insurance/subsidy** — keep framing server-side and in canon.
-
-### §6 — Fee & revenue split
-
-`splitFee(volume, creatorShareBps)` — **two-stage waterfall, corrected 2026-08-27 (founder sign-off, PR #145):** `grossFee = volume·1.88%`; `creatorCut = grossFee·rung` on creator-made markets only; `platformNet = grossFee − creatorCut`; `communityCut = platformNet·28.8%`; `protocolCut = platformNet − communityCut`. ~~`communityCut = grossFee·28.8%`~~ was the bug: on a 40% creator market it over-allocated **11.52 pp of gross** (community now 17.28% of gross, matching canon to the decimal). Regression-tested. Home: `#splitFee`. Per 10,000 $MADx: gross 188.00 → platform tree 0 / 54.14 / 133.86 (creator / community / protocol) · User rung 28.8% 54.14 / 38.55 / 95.31 · MinorCreator 40% 75.20 / 32.49 / 80.31 · VIP seat 60% 112.80 / 21.66 / 53.54. The 60% row needs a VIP seat (≤ 4,888, `vipSeatAvailable`) — not yet enforced. **Furnace burn** ≤4.9%/30d: `#calculateFurnaceBurnPercent` (live via `revenue-engine.ts`).
-
-> ⚠️ The creator rung (28.8–40%; 60% on a VIP seat) and the 28.8% community are **non-additive by design** (creator = per-market gross; community = platform-net). Never wire governance to `FEE_BPS`/`CREATOR_SHARE_BPS`. §13.
-
-### §7 — Staking yield
-
-`calculateStakingYield` — base tier APY (§1, the eights ladder) × NFT-clout boost `1 + clout/200` (max 77.6% effective at clout 200 on MAD Tier). Home: `gambit-game-math.ts`. Surfaced `POST /api/v1/staking/yield`. On-chain: `MADStaking.sol` (rewards from a separately-funded reserve — a stake never funds another's rewards).
-
-### §8 — Card economy
-
-- **Rarity table & drop weights:** `#RARITY_TABLE`, `#RARITY_DROP_WEIGHTS`, `#RARITY_ORDER` (Common 88 → Mythic 99,999 1-of-1).
-- **Evolution:** ladder `#EVOLUTION_LADDER`, `#nextEvolution`, `#attemptEvolution`; burn costs `#EVOLUTION_BURN_COSTS`.
-- **Wear:** `#calculateUsageWear`/`#applyUsageWear` + `#RARITY_WEAR_PCT`.
-- **Pack pricing:** `#scandalPackPrice` + `#SCANDAL_PACK_TIERS`/`CAP`/`FLOOR`; Dutch auction `#getAuctionPrice`. Surfaced `POST /api/v1/packs/price`.
-- **Streaks:** `#streakReward`.
-
-### §9 — Governance
-
-`#quadraticMatch(contributions)` returns the **match**, `(Σ√cᵢ)² − Σcᵢ`; total funding is `(Σ√cᵢ)²` (decks that write "match = (Σ√cᵢ)²" mislabel the total). `mpp-math.ts#calculateGovernanceThreshold`. Surfaced `POST /api/v1/governance`. Voting power `#votingPower = min(√stake, 240)` — the "24×" is the same cap measured against a 100-$MADx holder. **Futarchy "executes above 80% pass probability sustained 24 h" is UI copy only** (`components/futarchy-board.tsx`); no code enforces it.
-
-### §10 — Behavioural / joy layer (`joy-engineering.ts`)
-
-VRS Fibonacci triggers `#VRS_TRIGGERS = [5,8,13,21,34]`, `#isVrsTrigger`; `#LOSS_AVERSION = 2.5`, `#lossAversionWeight`; decays `#temporalDecay`/`#stochasticDecay`/`attentionDecay`; `viralityIndex`, `getFibonacciReward`, `calculateUserDopamineIndex` composed into `computeJoyState`/`rewardForTenure`/`momentumIndex`. Surfaced `POST /api/v1/joy/state`.
-
-> **Compliance:** framed as game-economy engagement — never "dopamine/addiction/VRS-as-addiction" in external materials (keep the mechanic, cut the neuroscience framing).
-
-### §11 — Tournament / PvP
-
-Victory probability `#calculateVictoryProbability`; Elo-style `#mmrDelta` (K=32); prize bands `#PRIZE_BANDS`/`#prizeForRank`; tournament scoring `#calculateTournamentScores`; `#TOURNAMENT_PRIZES_BPS`.
-
-### §12 — Thematic / temporal
-
-Lunar phase multiplier `#getLunarPhaseMultiplier` / illumination `#getLunarIllumination` (`LUNAR_CYCLE_MS`, `IMMACULATE_CONCEPTION_EPOCH_MS`); golden ratio `#PHI`; EigenTrust `#assignTrustScore`.
-
-### §12b — Economic-impact & virality dynamics (MAD HAT Math Spec v1.0, Drive handoff)
-
-Folded in from `MAD_HAT_Mathematical_Handoff_Document.md` (Drive). These are the pieces of the spec that were **not** already covered above; status tagged against the code.
-
-- **Projected stock/brand move:** `ProjectedStockMove_t = LieScore · σ_t · k_category` (k ≈ 0.019 baseline, per asset class/virality). ⚠️ **Spec only — NOT in code yet.**
-- **Ad-revenue / brand erosion:** `AdRevenueLoss_t = LieScore · σ_t · 0.9` ($M); confidence band `58 + LieScore · 0.32`. ⚠️ **Spec only — NOT in code yet.**
-- **Virality ODE (impressions growth):** `dI/dt = β · E_agg(t) · (M − I(t)) · (1 + η · Conv̄(t))`. Code ships **discrete approximations** — `gambit-game-math.ts#viralityScore` / `#viralityIndex` — not the literal ODE integrator.
-- **Effective-time / attention decay (integral form):** `t_eff = ∫₀ᵀ a(u) · e^(−λ(T−u)) du`. Code ships the discrete `#attentionDecay` / `#temporalDecay` / `#stochasticDecay`. Meme drops + high-LieScore events recharge attention.
-- **Non-binary market structure (CIRO):** Continuous (DL-LMSR) + Over/Under only; legs **45–90 days, never < 30** (30-day minimum-maturity compliance); Conviction Saga auto-relaunches next leg, MADConv profile compounds across legs. (Structure/compliance rule — enforced in market config, not a standalone formula.)
-
-> The three ⚠️ items are the only maths from the Drive handoff **not yet implemented** — they belong in the Liar-Impact / market-projection surface (Part T-B of the plan). Everything else in the handoff is already in code (§2–§4).
-
----
-
-### §13 — ⚠️ Contradictions requiring founder sign-off (do NOT silently resolve)
-
-These conflicts exist **across the old docs**; the maths/formulas are reconciled to code above, but these **numbers/decisions are the founder's to lock**:
-
-1. **$MADx token distribution — two different splits.** `CANONICAL_NUMBERS.md` (Public 35% / Liquidity 20% / DAO 15% / Team 10% / Staking 10% / Reserve 10%) vs `madx-token-system.md` (Community&Gameplay 45% / DAO 15% / Liquidity 15% / Team 15% / Seed&Private 10%). **Pick one.**
-2. **$MADx contract address — two values, and the better-documented one is wrong.** `CANONICAL_NUMBERS.md` → `0xb61ae7727579e3781ca0ec4902b6ba21d335fd18`; master action plan (Part AB, claimed on-chain-verified as symbol MADx / name MADDEX) → `0x6972370e1caAA3624F37D7e87C28e1089D00151f`. **Corrected 2026-10-23 by a live Blockscout read of chain 42161:** the first address is **"Serpentine Orkain" / ORKx**, a different token with 2 holders and a 60.07 supply — so `DEPLOYED_ADDRESSES.md:7`, `verify/app/api/v1/cards/route.ts:36` and `verify/docs/CARD_CANONICAL_REFERENCE.md:20` are all citing a non-$MADx contract. **Resolved 2026-10-26:** the founder confirmed `0x6972370e1caAA3624F37D7e87C28e1089D00151f` as the real `$MADx`, and those three files now carry it. Any copy of `CANONICAL_NUMBERS.md` that still cites `0xb61…` needs the same fix.
-3. **Staking model framing** — stake-amount tiers (code/contract, §1) vs lock-duration APY (8.8/18.8/28.8/68) vs rarity-multiplier (8→68). Code is authoritative; confirm the marketing framing matches.
-4. ~~**Primary chain**~~ — ✅ **RESOLVED, founder sign-off August 2026.** The chain story is locked as:
-   - **Arbitrum Nova (42170)** — launch and gameplay chain
-   - **Arbitrum One (42161)** — MAD Shield vaults, liquidity and $MADx
-   - **HyperLiquid (HyperEVM)** — secondary distribution/liquidity venue, never the canonical record
-   - **Arbitrum Sepolia (421614)** — testnet
-
-   Two notes on how this resolved. First, `contracts/foundry.toml` was already the ground truth and already said exactly this (`arbitrum_nova` "launch/gameplay chain (42170)", `arbitrum_one` "MAD Shield vaults / liquidity (42161)"), so the ruling ratifies the code rather than overriding it. Second, one leg of the stated three-way conflict was **phantom**: there is no `CLAUDE.md` anywhere in this repository, so the "Base L2" position it was credited with had no source here. Where "Base L2" does still appear it is either explicitly flagged as wrong (`MAD_GAMBIT_MASTER_ACTION_PLAN.md`), explicitly flagged as aspirational (`MAD_GAMBIT_MASTER_PLAN.md`), or in superseded 2024 material. `CANONICAL_NUMBERS.md`'s "Arbitrum One is primary" was not wrong so much as **incomplete** — One is primary for vaults and $MADx; Nova is primary for gameplay. Both rows are corrected in this change.
-5. **Seed range** — `$1M–$2M` (CANONICAL_NUMBERS) vs `$1.24M–$2.48M @ $12M pre` (skill + master plan) vs **`$1.48M–$2.48M`** (3-minute script, 2026-10-27), plus bridge asks of $250–500K / $400K / $668K–$680K. **Pick one public range.** (PART 0 §3, "One ask".)
-6. **Y3 revenue** — $154.5M / $121.4M / $86–154M across decks. **Pick one.** (Carried from master action plan Part A.) *Volume-side cross-check, added 2026-11-09 from the 2026-10-23 Paseome close-out:* the stated Y3 volume of $3.6–4.2B × 1.88% is about **$73.3M** of market fees (at the $3.9B midpoint) against the **$154.5M** stated gross — the other ~53% depends on revenue streams `lib/revenue-engine.ts` marks `planned`. A model has to show that split before an investor sees the number.
-7. ~~**Community 28.8% semantics**~~ — **RESOLVED 2026-08-27, founder:** *"flat platform rake of 1.88%, the Community profit share is 28.8% of NET profits, the creator profit share is only from activity and fees from those creator made markets."* Implemented in `splitFee` (PR #145). Contracts must implement the same waterfall.
-8. **The 60% Shield rung — engine vs canon.** Founder 2026-10-23: *"MAD Shield Stop Loss (28.8 to 40%)"* — the Shield is a 28.8% → 40% scale. The engine still pays 60% to whale-eligible holders (`SHIELD_RECOVERY_WHALE_PCT`, `WHALE_SHIELD_ELIGIBILITY`). Docs now say 40%; the code waits on your confirmation because removing it lowers payouts (Part 0 §5).
-9. **How a VIP seat is obtained.** 60% is limited to 4,888 seats; bought, earned or granted — and whether `CR8TR` traction still qualifies — decides the seat registry. Until answered, `VIP_PROFIT_SHARE_SEATS` is pinned but does not gate payouts. **Partly answered 2026-10-23 (Part 0 §3):** seats come from the Golden Ticket event — supply 4,888, minimum conversion 2,888 — and a holder qualifies with three creator markets, **each** ≥ 188K volume. **Answered 2026-11-09:** *bought* — by purchase of a Golden Ticket (NFT), in the open-beta-launch campaign. Still open: does a purchased ticket convert, or *is* it the seat? price and sale mechanism? CR8TR traction? which volume?
-   - **How rare 188K is.** Published analyses — the platforms' per-market APIs were egress-blocked from the agent sandbox, so these are not independently re-checked. **Polymarket** (CNBC, closed markets 2021 → May 2026): ~70% traded under $10K, fewer than 10% landed in $100K–$1M, ~5% traded nothing. **Kalshi** (Whelan, 2021 → Apr 2025): median ~$9K per contract, top decile averaging ~$526K, bottom ~$1.2K — and that sample already drops contracts under $1K. **Both** (Evercore ISI): ~8% of markets reach $1M. **Limitless**: only platform totals published (~$1B/month notional, Apr 2026, mostly hourly/daily crypto-price markets), so no per-market figure. **"Lit"**: no prediction market found by that name; the search returned Lighter (LIT), a perps exchange. **So 188K per market ≈ the top 10% on the largest venues.**
-   - **What the threshold implies.** 188,000 × 1.88% = **$3,534.40** of fees per market, **$10,603.20** across three. Minimum conversion (2,888 × 3 = 8,664 markets) needs ≥ **$1.63B** of volume on those markets alone — **$30.6M** in fees — 39–54% of the Year-3 volume the decks cite ($3.0B–$4.2B annual, depending on the deck); full conversion (14,664 markets) needs **$2.76B** / **$51.8M**. At a ~1-in-10 hit rate that is roughly 87,000 creator markets opened — a scale check, not a forecast. Build the conversion target and the Y3 volume plan from the same assumptions.
-   - **Gaming it.** A creator who wash-trades their own markets pays the full fee and gets back only their rung: faking three 188K markets costs **$6,362** at the 40% rung, **$7,549** at 28.8%. The seat lifts the cut 40% → 60%, an extra 0.376% of volume, so the faking cost is recovered after **~$1.69M** of later volume. The rule needs a wash-trade filter on qualifying volume (distinct counterparties, or volume net of the creator's own wallets).
-
----
-
-### Appendix — superseded documents (now pointers to this file)
-
-- `docs/imported/tokenomics/engine-room-math-formulas.md`
-- `REPORTS/GARCH_VULKAN_ADVANCED.md`
-- `docs/VULKAN_MAD_MAPPING.md`
-- `docs/SHIELD_RISK_DEFENCES.md`
-
-**Canonical numbers** now live in **Part II.7 above** (consolidated 2026-08-16 from the former `docs/imported/tokenomics/CANONICAL_NUMBERS.md`) — cross-checked against §1 here; resolve §13 under founder sign-off. The unresolved splits noted in §13 are carried forward in the master doc's Part II.9. **Engine-room formulas** are the companion **PART VII below**. The former `MASTER_TOKENOMICS.md` narrative and `docs/MECHANISM_ORACLE_MADX_RESEARCH.md` were consolidated into the master doc; their originals are in git history.
-
----
-
-## PART VII — THE ENGINE ROOM: TOKENOMICS FORMULAS
-
-*Companion to Part VI: the tokenomics engine in narrative form (sell-pressure, emission,
-absorption, burn). Numerically consistent with Part VI and Part II.7 — if they ever
-disagree, **Part VI and the code win**.*
-
-> Extracted from: Whitepaper Section 09, GitHub Presentation, EVM Implementation Guide
-
----
-
-### 1. SELL PRESSURE MODEL
-
-```
-SellPressure(USD) = UnlockedTokens × SellThroughRate × (1 − StakingAbsorption) × TokenPrice
-```
-
-| Parameter | Base | Bear | Bull | Stress (5%) |
-|-----------|------|------|------|-------------|
-| Price Multiplier | 1.00× | 0.30× | 2.00× | 0.15× |
-| Volume Multiplier | 1.00× | 0.50× | 2.00× | 0.25× |
-| Sell-Through Adj. | 0 | +1.75 | -0.75 | +2.50 |
-| Staking Absorption Adj. | 0 | -0.60 | +1.20 | -0.80 |
-| Shield Pool Impact (Y1) | +$1.8M | +$0.4M | +$5.2M | +$0.1M |
-
-StakingAbsorption: 82–85% (driven by NFT staking requirement)
-Initial Depth: $7.5M+ absorbs 3× Day-1 bear pressure at <1.5% slippage
-
-### 2. MAD SHIELD PREMIUM — RISK ALGORITHM
-
-```
-Φ = S × P(win) × √σ²(t+1) × λ(SafetyMargin)
-```
-
-Worked Example: $100 stake on 50/50 market
-→ Premium = $3.00 (3%)
-→ Pool collects $3. If LOSE → Pool pays $28.80
-→ Monte Carlo: Year 1 Net Pool +$1.8M (94% positive across 1,000 scenarios)
-
-### 3. GARCH(1,1) VOLATILITY ORACLE
-
-```
-σ²(t+1) = ω + α·ε²(t) + β·σ²(t)
-```
-
-- Calculated on-chain via fixed-point arithmetic
-- Parameters seeded per card at mint time, updated via Chainlink Automation
-- Calm markets = cheap Shield; volatile markets = expensive Shield
-
-### 4. DL-LMSR BONDING CURVE — INSTANT LIQUIDITY
-
-```
-P(i) = e^(q(i)/b) / Σ e^(q(j)/b)
-```
-
-- Every position always tradeable — protocol is counterparty
-- Dynamic b parameter scales with volume
-- Popular markets self-deepen liquidity
-- Eliminates external market makers
-
-### 5. STAKING REWARD DISTRIBUTION
-
-```
-R(u) = Y(pool) × (Stake(u) × M(nft)) / Σ(Stake(j) × M(j))
-M(nft) = 1.0 + (Clout / 200)
-Max APY: 68%
-```
-
-- Clout stat (0–200) determined by card rarity
-- Golden Hand Clout=200 → M_nft=2.0× multiplier
-- Yield pool funded by: 25% platform fees + Shield premiums + DeFi yield
-
-### 6. REVENUE DISTRIBUTION FORMULA
-
-```
-Creator-Made Market: 40% of Fee (0.752% of Vol) → Creator → Creator | 60% → Platform
-Platform-Made Market: 100% → Platform (1.88% of Vol)
-Platform Allocation: 35% Ops | 25% Shield | 10% Burn | 30% Community
-```
-
-### 7. CARD EVOLUTION BURN SCHEDULE
-
-| Rarity | $MADx Burned Per Evolution | Clout Range |
-|--------|---------------------------|-------------|
-| Common | 100 | 0-30 |
-| Uncommon | 250 | 31-60 |
-| Rare | 500 | 61-100 |
-| Epic | 1,000 | 101-140 |
-| Legendary | 1,500 | 141-180 |
-| Golden Hand / Mythic | 2,500 | 181-200 |
-
-### 8. MONTHLY BURN CAP
-
-```
-MaxBurn(30d) = TotalSupply × 0.049 = 43,555,555 $MADx
-```
-
-Prevents deflationary death spiral. Hard-coded in contract.
+Moved into the maths file with Part VI (see above): the Reference page, "Tokenomics formulas, legacy narrative". Where it disagreed with the code or the canon (68% maximum APY, the 35 / 25 / 10 / 30 platform allocation against the 28.8% community share of net) the file says so.
 
 ---
 

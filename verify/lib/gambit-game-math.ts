@@ -4,7 +4,7 @@
  * Pure, isomorphic TypeScript (browser + Node). No DOM / no fs deps.
  * Every constant and formula is ported 1:1 from the canonical sources:
  *   - MATH_REPORT.md (GambitMath.kt / CullTournamentEngine.kt)
- *   - MATH_AND_FORMULAS_REFERENCE.md
+ *   - docs/maths/MAD_GAMBIT_MATHS_ENGINE.html
  *   - MADHATR_AGENT_INSTRUCTION_BRIEF.md (Tri-Agent quant)
  * Canonical platform numbers are LOCKED (see PLATFORM constants).
  *
@@ -473,7 +473,7 @@ export function garchAmplification(sigma: number): number {
 /* ====================================================================
  * 5. DUTCH AUCTION (primary pack sales)
  *    Linear descending price between start/floor over duration.
- *    Source: MATH_AND_FORMULAS_REFERENCE §1
+ *    Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export function getAuctionPrice(
   nowMs: number,
@@ -492,7 +492,7 @@ export function getAuctionPrice(
 
 /* ====================================================================
  * 6. PLATFORM FEE & REVENUE SPLITTING (BPS)
- *    Source: MATH_AND_FORMULAS_REFERENCE §3
+ *    Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export interface FeeSplit {
   /** volume × 1.88%. The flat platform rake. */
@@ -558,7 +558,7 @@ export function splitFee(volume: number, creatorShareBps: number = 0): FeeSplit 
  *    Opt-in fee Φ = Stake · P_win · σ · 0.35, where σ = √(σ²_{t+1}),
  *    clamped to [2%, 4%] of stake (17-corrections #4/#5 — was ·1.05,
  *    unclamped). Recovery = staking-tier cap (28.8%→40%, VIP 60%).
- *    Source: Maths Engine Room (canonical) · MATH_AND_FORMULAS_REFERENCE §3
+ *    Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export function shieldPremium(stake: number, pWin: number, nextVariance: number): number {
   const safeStake = Number.isFinite(stake) && stake > 0 ? stake : 0;
@@ -589,7 +589,7 @@ export function shieldRecovery(loss: number, vip = false): number {
 /* ====================================================================
  * 8. AFFLICTION / NEUROSCIENCE — Variable Reward Schedule (Fibonacci)
  *    VRS triggers [5,8,13,21,34]; loss-aversion 2.5x
- *    Source: MATH_AND_FORMULAS_REFERENCE §4
+ *    Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export const VRS_TRIGGERS = [5, 8, 13, 21, 34] as const;
 /** Fibonacci in → Fibonacci out: reward magnitude at each trigger (17-corrections). */
@@ -619,7 +619,7 @@ export function stochasticDecay(alpha: number, sigma: number, t: number, wiener:
 
 /* ====================================================================
  * 9. CARD RARITY — power scores, clout, APY
- *    Source: MATH_AND_FORMULAS_REFERENCE §5
+ *    Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export type Rarity =
   | 'Common' | 'Uncommon' | 'Rare' | 'Epic'
@@ -689,7 +689,7 @@ export function applyUsageWear(currentDurability: number, rarity: Rarity, uses: 
 
 /* ====================================================================
  * 10. PICK & WIN STREAK MULTIPLIERS
- *     Source: MATH_AND_FORMULAS_REFERENCE §6
+ *     Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export interface StreakReward {
   multiplier: number;
@@ -705,7 +705,7 @@ export function streakReward(streak: number): StreakReward {
 
 /* ====================================================================
  * 11. EVOLUTION BURN RATIOS (deflationary sink)
- *     Source: MATH_AND_FORMULAS_REFERENCE §7
+ *     Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export interface EvolutionStep {
   from: Rarity;
@@ -787,7 +787,7 @@ export function attemptEvolution(
 
 /* ====================================================================
  * 12. TOURNAMENT PRIZE DISTRIBUTION (8-tier ecosystem)
- *     Source: MATH_AND_FORMULAS_REFERENCE §8
+ *     Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html)
  * ==================================================================== */
 export interface PrizeBand {
   placeLabel: string;
@@ -1515,7 +1515,7 @@ export function generateCard(index: number, seed: number, guaranteeUncommonPlus 
 /* ====================================================================
  * 4b. SCANDAL PACK — DUTCH-AUCTION BONDING CURVE  (8 published tiers)
  * --------------------------------------------------------------------
- * Source: MATH_AND_FORMULAS_REFERENCE.md §Scandal-Pack Pricing.
+ * Source: the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html).
  * The premium, USD-denominated "Scandal Pack" mint. Distinct from
  * PLATFORM.CARD_PACK_COST (the flat 4.88-MADx basic card pack).
  *

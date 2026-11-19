@@ -65,9 +65,9 @@ export interface GambitNodeDef {
   comingSoon?: boolean;
 }
 
-// The canonical Maths Engine Room — the deep-math CTA target until /engine
+// The Engine Room (source of truth: docs/maths/MAD_GAMBIT_MATHS_ENGINE.html) — the deep-math CTA target until /engine
 // lands in Sprint 1 (S1.3 serves it same-origin).
-const ENGINE_URL = "https://madgambit.io/maths-engine-room.html";
+const ENGINE_URL = "https://www.madgambit.io/presentations/decks/engine-room";
 const DECK_URL = "https://o-vdeck26.vercel.app";
 
 // bps -> display percent. toFixed(2) then Number() to drop trailing zeros, so

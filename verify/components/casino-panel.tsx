@@ -9,7 +9,7 @@
  * VRS jackpot: on streak=5 (Fibonacci node), one flip pays 3× (burst).
  * 3D CSS card flip animation on every result.
  * Source: OV-Final.pdf "GOLDEN HAND CASINO · Provably Fair iGaming"
- *         MATH_AND_FORMULAS_REFERENCE.md §1 Dutch Auction + VRS Fibonacci
+ *         the maths file (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html): Dutch Auction + VRS Fibonacci
  * PLACEHOLDER: Chainlink VRF for verifiable randomness in prod.
  */
 

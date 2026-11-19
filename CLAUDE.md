@@ -68,6 +68,7 @@ check private material before pushing it.
   second client of the same product, and the web maths is a port of *its* `GambitMath.kt`.
   Keep it nested — both trees define `app/`, and hoisting it back collides on `app/page.tsx`.
 - `docs/MAD_GAMBIT_MASTER.md` — the only planning document
+- `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` — the single source of truth for the maths: the Engine Room, twenty sections (founder, 2026-11-18). MASTER Parts VI and VII are pointers to it. **Do not create a second maths document.** The code (`verify/lib/gambit-game-math.ts` and neighbours) is still the authority where the two disagree
 
 ## Data pattern — settled, do not reopen
 
