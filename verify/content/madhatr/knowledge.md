@@ -500,7 +500,7 @@ Say:
 
 Facts:
 - State, verified against the code: Binary and Progression are in the engine. Multiple choice, Over/Under, PvP and Chaos are design. The maths already prices any number of outcomes, so Multiple choice is mostly a build job.
-- The perpetual families are separate from the formats: Z-Liar Meter, Gossip-Cop and Perpetual Epiphanies are implemented; Five Faces and Zeitgeist are direction.
+- The perpetual families are separate from the formats: Five Faces, Zeitgeist and Perpetual Epiphanies are active perps you can trade; the Z-Liar Meter and Gossip-Cop run as meters and dials.
 
 ---
 
@@ -822,7 +822,30 @@ Say:
 Facts:
 - Origin: economist Robert Shiller proposed perpetual claims in 1993; BitMEX launched the first crypto perpetual swap (XBTUSD) in 2016. Funding is typically paid every 8 hours on most exchanges, hourly on some.
 - Deliberately absent here: funding rate, mark/index basis, margin and liquidation price (lib/perp-reports.ts). Perp `volume` is net open conviction and falls when someone redeems; binary-market volume is cumulative turnover. They are different numbers and are never added together.
-- Tradeable families today: Five Faces, Zeitgeist and Perpetual Epiphanies. Five Faces holds a five-way split that always sums to one, each face kept between 2% and 88%.
+- Tradeable families today: Five Faces, Zeitgeist and Perpetual Epiphanies, all active perps on the same book. Five Faces holds a five-way split that always sums to one, each face kept between 2% and 88%. Zeitgeist scores a trend on the same five-face axis, and its positions move along a measured succession at each Turning. The newer maths (next section) makes their worst case bounded and their volatility input edge-free.
+
+---
+
+## The newer maths, and where each piece stands
+
+Keywords: new maths, newer maths, twenty sections, 20 sections, engine room, path independence, homogeneity, soft bound, volatility bound, shield off the book, shield pricing, funded staking, staking from revenue, bounded inventory, loss cover, worst case, spread market, VERSUS, perceived versus actual, cohort dispersion, cointegration, Engle-Granger, Kyle lambda, Hawkes, tail dependence, Hill estimator, no-trade, Five Faces, Zeitgeist, active perps, what is live
+
+Say:
+- The maths now lives in one place, the Engine Room: twenty sections. The first thirteen are the engine as built. Sections fourteen to twenty are newer maths, written and tested as code, while the product still runs on the earlier rules until each one is signed off. I'll always tell you which is which.
+- Five Faces and Zeitgeist are active perps, tradeable today beside Perpetual Epiphanies. What the newer maths adds to them is a hard limit on how much the market maker can lose on any leg, and a volatility input with no hard edge to trade against.
+- Path independence: two routes to the same position should cost the same. Today the liquidity scale reads cumulative volume, so order can matter a little. The fix reads it from the open position instead, at a small extra cost in the marginal price. Not live yet; it changes prices.
+- Scale: conviction rises faster than in proportion as every input grows, so a very large position scores far more than a small one. Whether to flatten that or cap positions is a pending decision. The exact degree stays server-side.
+- The volatility bound: volatility is held between its floor and ceiling softly, with no flat edge, because a flat edge is something a trader can lean on. Live on the pricing input, and tested over a hundred thousand points.
+- The Shield priced off the book: today's flat two to four percent band loses money against the people who buy it, because they're the ones likely to lose. The proposal prices protection by the risk it covers. Even then, someone who knows more than the market can still pick it off. Not live; the band is a canonical number and changing it needs the founder.
+- Staking from revenue: the alternative to fixed rates is a share of real net revenue, shared by lock length, paying nothing when there is no revenue. Built and tested, not live. Today's ladder pays fixed rates from a separately funded reserve, earned and never promised.
+- Bounded inventory: every perp needs a hard worst case for the maker. The design is a cap on exposure, a roll at each leg that marks to the anchor and books the result against the reserve, and a named loss cover. Built and tested; there is no funding rate and none goes live before the stress simulations pass.
+- The spread family: one family prices the gap between two things (two storylines, belief against the record, or one cohort against another) and refuses any pair that isn't statistically tied together. The machinery is built and tested; no spread market is open.
+- Diagnostics for informed flow, coordinated activity, heavy tails and joint extremes are built as estimators, and have not yet been run on real trading.
+- If you ask whether a numbered section is live, I'll answer by section: one to thirteen as built, fourteen to twenty not yet in the product.
+
+Facts:
+- Source of truth: the Engine Room page (twenty sections); the code wins where they differ. The concierge explains the shape of the maths, never the secret numbers.
+- Fee split, settled: the community gets 28.8% of platform net, paid to the community treasury, after the creator's cut. The Furnace burns up to 4.9% of supply per 30 days at most, subject to change and market conditions.
 
 ---
 

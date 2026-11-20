@@ -122,14 +122,14 @@ Only after Phase 0.3 passes. The audit measured **845.7 MB** total.
 `CLAUDE.md` on `The-MDC` carries four unresolved conflicts, and the legacy memory export
 contradicts it in three more places. Each one is a number or claim that could reach an investor.
 
-- [ ] **2.1 — Staking tiers: 6 vs 4.** Code has 6 tiers (100/500/2,500/10,000/50,000/100,000 at
-  12/18/28/42/58/68%). The data room has 4 (88/888/8,888/88,888 at 8.8/18.8/28.8/38.8%). Pick one,
-  update both, record the decision. **Do not pitch staking yields until this closes.**
+- [x] **2.1 — Staking tiers: four.** Settled (founder, 31 Jul 2026; the code carries it): 88 / 888 /
+  8,888 / 88,888 at 8.8 / 18.8 / 28.8 / 38.8%, times (1 + clout/200). The six-tier 12–68% ladder is retired.
+  A rate is earned and never promised: pitch it with the funded-share caveat (Engine Room §18).
 
-- [ ] **2.2 — Find the second fee model.** A "1.888% RATE" schedule is deployed somewhere,
-  splitting burn 0.888% / staking 0.500% / protect 0.500%, with **no creator share**. Canon is
-  **1.88%** split creator 40% / community 28.8% / Shield 28.8%. Locate the source and reconcile.
-  - Search: `grep -rn "1.888\|0.888\|1888" --include=*.ts --include=*.sol --include=*.html`
+- [x] **2.2 — The rake is 1.88%.** The "1.888% RATE" schedule (burn 0.888% / staking 0.500% / protect
+  0.500%, no creator share) was a stale deck figure and is retired. Canon: 1.88% flat; creator 28.8% → 40% of the
+  gross on creator-made markets (60% only for the 4,888 VIP seats); the community gets 28.8% of platform
+  **net**, paid to the community treasury (founder, 2026-11-19).
 
 - [ ] **2.3 — Y3 stream split 51/31/12/6** derives from the retired $154.5M model. Headline is
   **$139.6M gross base case** ($177.7M is bull only). Re-run the split against $139.6M before use.

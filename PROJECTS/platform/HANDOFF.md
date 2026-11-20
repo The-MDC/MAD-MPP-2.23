@@ -135,8 +135,8 @@ Then `bash scripts/cowork-sweep.sh --discover` to land the remaining 45 unprotec
 
 ## Still unresolved from the original conflict log
 
-Staking tiers (6 in code vs 4 in the data room) · the 1.888% ghost fee schedule deployed
-somewhere with no creator share · Y3 stream split 51/31/12/6 derived from the retired $154.5M
+Staking tiers: four, settled (the eights ladder, 88 / 888 / 8,888 / 88,888 at 8.8 / 18.8 / 28.8 / 38.8%) · the rake is 1.88%
+(the 1.888% schedule was a stale deck figure, retired) · Y3 stream split 51/31/12/6 derived from the retired $154.5M
 model · **Wyoming ×7 plus "SEC Compliant" on the live investor deck** · the `.mcp.json` Supabase
 entry for a database never adopted · where unspent creator share on platform-originated markets
 falls.
