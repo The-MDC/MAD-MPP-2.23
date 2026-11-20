@@ -391,7 +391,7 @@ FIVE_FACES = [
         ["Ship order", "FIVE FACES first, ahead of Zeitgeist", "Reverses the sheet's prior recommendation. See risk note below"],
         ["Named public figures", "IN at launch", "§9.1 controls become Phase 1 deliverables; counsel review moves to a launch gate"],
         ["ERC-1155 open transfer", "OUT at launch", "Ships non-transferable, opens Phase 5. The main exposure lever while named subjects are live"],
-        ["Chain", "Arbitrum Nova (42170) to start + Arbitrum One (42161); HyperLiquid secondary", "Resolves MASTER_MATHS §13 item 4. Drives the §6.7 topology"],
+        ["Chain", "Arbitrum Nova (42170) to start + Arbitrum One (42161); HyperLiquid secondary", "Resolves Engine Room §13 item 05. Drives the §6.7 topology"],
         ["ρ⃗ / γ⃗ values", "Ship the §4.3 proposal", "Calibrate on live data before Phase 2. Proprietary, server-side"],
         ["Face floor / ceiling", "0.02 / 0.88 locked at canonical tier", "Changing it now requires founder sign-off like any PLATFORM constant"],
         ["Prostitute fee treatment", "Royalty share at 4.8%", "ERC-2981, best-effort, dormant until Phase 5 — §6.5"],
@@ -407,7 +407,7 @@ FIVE_FACES = [
     ]),
     ("h2", "12.1 Note carried forward"),
     ("li", "RISK NOTE ON THE SHIP ORDER — Five Faces first plus named public figures is the highest-exposure configuration in the family: the character-assigning product, on real people, before Zeitgeist has proven the Codex on subjects that cannot sue. Recorded as decided, not re-litigated. The §9.1 controls and closed transfer are the mitigations that make it shippable, and they are therefore not optional scope"),
-    ("li", "MASTER_MATHS §13 item 4 IS NOW ANSWERED — the chain ruling above matches the canonical-numbers skill (Nova 42170 gameplay + One 42161 vaults/$MADx) and adds HyperLiquid as a secondary venue. That doc still carries the contradiction and should be updated separately under its own governance rule; it is not edited from this sheet"),
+    ("li", "Engine Room §13 item 05 IS NOW ANSWERED — the chain ruling above matches the Engine Room §13 (Nova 42170 gameplay + One 42161 vaults/$MADx) and adds HyperLiquid as a secondary venue. That doc still carries the contradiction and should be updated separately under its own governance rule; it is not edited from this sheet"),
 ]
 
 # ── PERP 2 — ZEITGEIST ───────────────────────────────────────────────────────
