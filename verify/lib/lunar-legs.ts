@@ -18,7 +18,7 @@
  * grid. A market created mid-leg gets a short first leg rather than a private
  * calendar.
  *
- * Source: MASTER_MATHS §4 (lunar alignment), FIVE FACES §3, ZEITGEIST §5.
+ * Source: the maths file §12 (docs/maths/MAD_GAMBIT_MATHS_ENGINE.html; lunar alignment), FIVE FACES §3, ZEITGEIST §5.
  */
 import { IMMACULATE_CONCEPTION_EPOCH_MS, LUNAR_CYCLE_MS } from "@/lib/gambit-game-math";
 
