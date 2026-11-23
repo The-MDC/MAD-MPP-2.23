@@ -124,7 +124,9 @@ export function murphyDecomposition(forecasts: number[], outcomes: number[], bin
     reliability: rel,
     resolution: res,
     uncertainty: unc,
-    skill: unc > 0 ? (res - rel) / unc : 0,
+    // 1 - Brier/uncertainty: includes within-bin variance (the residual), so a forecaster
+    // worse than the base rate never reads as positive skill.
+    skill: unc > 0 ? 1 - brier / unc : 0,
     residual: brier - (rel - res + unc),
     bins: k,
     n,

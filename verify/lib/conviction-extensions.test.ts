@@ -84,6 +84,15 @@ describe("murphyDecomposition", () => {
     expect(Math.abs(r.residual)).toBeLessThan(1e-12);
     expect(r.brier).toBeCloseTo(r.reliability - r.resolution + r.uncertainty, 10);
   });
+  it("never reports positive skill for a forecaster worse than the base rate, even with within-bin spread", () => {
+    // Two bins; forecasts vary inside each, so (resolution - reliability) alone reads +0.19 while Brier is worse than the base rate.
+    const f = [0.55, 0.0, 0.0, 0.0, 0.4, 0.0];
+    const o = [1, 0, 1, 0, 0, 0];
+    const r = murphyDecomposition(f, o, 2);
+    expect(r.brier).toBeGreaterThan(r.uncertainty);
+    expect((r.resolution - r.reliability) / r.uncertainty).toBeGreaterThan(0.1);
+    expect(r.skill).toBeLessThan(0);
+  });
   it("reports overconfidence as reliability error", () => {
     const r = murphyDecomposition([0.9, 0.9, 0.9, 0.9], [1, 0, 0, 0]);
     expect(r.reliability).toBeGreaterThan(0.3);
