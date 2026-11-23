@@ -7,7 +7,7 @@
  * What is in here, and where it came from:
  *   A. Rake-aware sizing        kellyNetOfRake
  *        Kelly in gambit-game-math.ts is gross of the 1.88% fee. This is the
- *        same sizing on the odds a bettor actually receives.
+ *        same sizing on the odds a bettor actually receives (fee on the stake).
  *   B. Calibration              murphyDecomposition, betaBinomialBaseRate, shinDeVig
  *        Brier is already in bayesian-conviction.ts. These say WHY a forecaster
  *        scores as they do, replace the fixed 0.4 prior with a learned base
@@ -39,25 +39,33 @@ const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.m
 /**
  * Fractional Kelly on odds net of the platform fee.
  *
- * `price` is the YES price in (0,1). A winning share pays 1 for `price`, so the
- * gross net-odds are (1 − price) / price. The fee is taken off winnings, so the
- * net odds are that times (1 − rake). Returns a bankroll fraction in [0,1];
- * 0 when there is no edge after the fee.
+ * `price` is the YES price in (0,1). Gross net-odds on a held-to-resolution
+ * position are (1 − price) / price.
  *
- * At p = 0.60, price = 0.50, rake 188 bps, full Kelly is 19.2336% against 20%
- * gross: the fee eats about 0.77 points of a 20-point stake.
+ * feeBase "stake" (default) is how the platform charges: splitFee(spend) takes
+ * the 1.88% off the amount staked, so only (1 − φ) of the stake buys shares and
+ * the net odds are (1 − φ − price) / price. At p = 0.60, price = 0.50: 18.4372%
+ * full Kelly against 20% gross.
+ *
+ * feeBase "winnings" takes the fee off the profit instead:
+ * ((1 − price) / price) · (1 − φ). Same case: 19.2336%. Kept because an earlier
+ * audit used it; the two differ and the choice is logged as an open item.
+ *
+ * Returns a bankroll fraction in [0,1]; 0 when there is no edge after the fee.
+ * Held to resolution only: a sell pays the fee again on proceeds (lmsr-sell.ts).
  */
 export function kellyNetOfRake(
   pWin: number,
   price: number,
   scale = 0.5,
   rakeBps: number = PLATFORM.FEE_BPS,
+  feeBase: "stake" | "winnings" = "stake",
 ): number {
   const p = clamp(finite(pWin, 0), 0, 1);
   const px = finite(price, 0);
   if (px <= 0 || px >= 1) return 0;
   const rake = clamp(finite(rakeBps, 0), 0, 10_000) / 10_000;
-  const b = ((1 - px) / px) * (1 - rake);
+  const b = feeBase === "winnings" ? ((1 - px) / px) * (1 - rake) : (1 - px - rake) / px;
   if (b <= 0) return 0;
   const full = (p * b - (1 - p)) / b;
   return Math.max(0, full * clamp(finite(scale, 0), 0, 1));

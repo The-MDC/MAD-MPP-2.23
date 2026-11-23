@@ -30,23 +30,33 @@ describe("canon is untouched", () => {
 });
 
 describe("kellyNetOfRake", () => {
-  it("is smaller than gross Kelly and matches the worked case", () => {
-    const net = kellyNetOfRake(0.6, 0.5, 1);
-    expect(net).toBeCloseTo(0.192336, 5);
-    expect(net).toBeLessThan(kellyFraction(0.6, 1, 1));
+  const stake = (0.6 * 0.9624 - 0.4) / 0.9624; // fee off the stake: b = (1 - 0.5 - 0.0188) / 0.5
+  it("charges the fee on the stake by default and matches the worked case", () => {
+    expect(kellyNetOfRake(0.6, 0.5, 1)).toBeCloseTo(stake, 10);
+    expect(kellyNetOfRake(0.6, 0.5, 1)).toBeCloseTo(0.184372, 5);
+    expect(kellyNetOfRake(0.6, 0.5, 1)).toBeLessThan(kellyFraction(0.6, 1, 1));
   });
-  it("equals gross Kelly at a zero rake", () => {
+  it("keeps the fee-on-winnings variant, which is milder", () => {
+    const w = kellyNetOfRake(0.6, 0.5, 1, PLATFORM.FEE_BPS, "winnings");
+    expect(w).toBeCloseTo(0.192336, 5);
+    expect(w).toBeGreaterThan(kellyNetOfRake(0.6, 0.5, 1));
+    expect(w).toBeLessThan(kellyFraction(0.6, 1, 1));
+  });
+  it("equals gross Kelly at a zero rake on either basis", () => {
     expect(kellyNetOfRake(0.6, 0.5, 1, 0)).toBeCloseTo(kellyFraction(0.6, 1, 1), 10);
+    expect(kellyNetOfRake(0.6, 0.5, 1, 0, "winnings")).toBeCloseTo(kellyFraction(0.6, 1, 1), 10);
   });
   it("defaults to half-Kelly", () => {
-    expect(kellyNetOfRake(0.6, 0.5)).toBeCloseTo(0.192336 / 2, 5);
+    expect(kellyNetOfRake(0.6, 0.5)).toBeCloseTo(stake / 2, 10);
   });
   it("says nothing when the fee removes the edge", () => {
-    // gross edge exists at p 0.503 / price 0.5 (break-even after the fee is about 0.5048)
+    // break-even after the fee is about 0.5096 on the stake basis and 0.5048 on winnings
     expect(kellyFraction(0.503, 1, 1)).toBeGreaterThan(0);
     expect(kellyNetOfRake(0.503, 0.5, 1)).toBe(0);
+    expect(kellyNetOfRake(0.503, 0.5, 1, PLATFORM.FEE_BPS, "winnings")).toBe(0);
   });
-  it("returns 0 for prices outside (0,1) and non-finite input", () => {
+  it("returns 0 when the fee alone swallows the payout, for prices outside (0,1) and for non-finite input", () => {
+    expect(kellyNetOfRake(0.99, 0.99)).toBe(0); // 1 - 0.99 - 0.0188 < 0
     expect(kellyNetOfRake(0.9, 0)).toBe(0);
     expect(kellyNetOfRake(0.9, 1)).toBe(0);
     expect(kellyNetOfRake(Number.NaN, 0.5)).toBe(0);
