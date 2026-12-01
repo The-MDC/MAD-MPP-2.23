@@ -164,10 +164,11 @@ contract MADUpgradeTimelockTest is Test {
         vm.prank(safe);
         tl.emergencyUnfreeze();
         assertEq(tl.frozenUntil(), 0);
+        uint256 allowedAt = tl.nextFreezeAllowedAt(); // read first: a view call in the arguments would consume the prank
         vm.prank(safe);
-        vm.expectRevert(abi.encodeWithSelector(MADUpgradeTimelock.FreezeCoolingDown.selector, tl.nextFreezeAllowedAt()));
+        vm.expectRevert(abi.encodeWithSelector(MADUpgradeTimelock.FreezeCoolingDown.selector, allowedAt));
         tl.emergencyFreeze();
-        vm.warp(tl.nextFreezeAllowedAt());
+        vm.warp(allowedAt);
         vm.prank(safe);
         tl.emergencyFreeze();
         assertGt(tl.frozenUntil(), block.timestamp);
