@@ -43,7 +43,7 @@ export async function getBountyProfile(pool: Pool, wallet: string): Promise<Boun
 export async function setBountyProfile(pool: Pool, wallet: string, p: { optedIn: boolean; hallOfFame?: boolean }): Promise<BountyProfile> {
   await pool.query(
     `INSERT INTO bounty_profiles (wallet, opted_in, hall_of_fame, policy_version, opted_in_at, updated_at)
-     VALUES ($1, $2, $3, CASE WHEN $2 THEN $4 ELSE NULL END, CASE WHEN $2 THEN now() ELSE NULL END, now())
+     VALUES ($1, $2, coalesce($3, false), CASE WHEN $2 THEN $4 ELSE NULL END, CASE WHEN $2 THEN now() ELSE NULL END, now())
      ON CONFLICT (wallet) DO UPDATE SET
        opted_in = $2,
        hall_of_fame = coalesce($3, bounty_profiles.hall_of_fame),

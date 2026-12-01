@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -296,7 +296,14 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
   describe("P2P challenges, through the one $MADx ledger", () => {
     async function market() {
       const id = `mkt_${randomUUID().slice(0, 8)}`;
-      await pool.query(`INSERT INTO markets (id, title) VALUES ($1, 'Will it?')`, [id]);
+      // 0027: a market cannot exist without a content-addressed resolution spec (id = 'rs_' + first 16 hex of its hash).
+      const hash = createHash("sha256").update(id).digest("hex");
+      const specId = `rs_${hash.slice(0, 16)}`;
+      await pool.query(
+        `INSERT INTO resolution_specs (id, family, schema_version, spec, spec_hash) VALUES ($1, 'test', 1, $2::jsonb, $3)`,
+        [specId, JSON.stringify({ test: id }), hash],
+      );
+      await pool.query(`INSERT INTO markets (id, title, resolution_spec_id) VALUES ($1, 'Will it?', $2)`, [id, specId]);
       return id;
     }
 
