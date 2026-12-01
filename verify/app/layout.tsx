@@ -12,6 +12,7 @@ import DeviceFrame from "@/components/device-frame";
 import HoldHintProvider from "@/components/hold-hint-provider";
 import MarginExplainer from "@/components/margin-explainer";
 import CaptureGuard from "@/components/capture-guard";
+import { PresenceHeartbeat } from "@/components/gambits/gambits-ui";
 
 // Display typography uses local/system fallbacks so builds do not depend on Google Fonts availability.
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="font-sans antialiased text-neutral-100 min-h-screen" style={{ backgroundColor: "var(--mg-bg, #030303)" }}>
         <LunarVars />
+        <PresenceHeartbeat />
         <ThemeProvider>
           <GlobalSkin>
           <WorkspaceProvider>

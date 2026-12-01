@@ -4,6 +4,7 @@ import { getDbPool } from "@/lib/db";
 import { hasDatabaseUrl } from "@/lib/database-url";
 import { profileStatus } from "@/lib/support/eligibility";
 import { AVATARS, avatarFor, cleanBio, cleanDisplayName, UPLOAD_MIN_COMPLETION } from "@/lib/profile";
+import { earnQuietly } from "@/lib/gambits-store";
 
 const noStore = { "cache-control": "no-store" };
 
@@ -30,15 +31,20 @@ export const PUT = withRouteGuard({ mode: "session", bucket: "profile-update", l
   if (avatar === null) return NextResponse.json({ success: false, error: "Pick one of the platform avatars." }, { status: 400 });
   const bio = "bio" in body ? cleanBio(body.bio) : undefined;
   try {
-    await getDbPool().query(
+    const pool = getDbPool();
+    const saved = await pool.query(
       `INSERT INTO user_profiles (wallet_address, display_name, avatar_url, bio) VALUES (lower($1), $2, $3, $4)
        ON CONFLICT (wallet_address) DO UPDATE SET
          display_name = coalesce($2, user_profiles.display_name),
          avatar_url   = coalesce($3, user_profiles.avatar_url),
          bio          = coalesce($4, user_profiles.bio),
-         updated_at   = now()`,
+         updated_at   = now()
+       RETURNING display_name, avatar_url, bio`,
       [owner, name ?? null, avatar ?? null, bio ?? null],
     );
+    const p = saved.rows[0];
+    // GamBits: a complete profile (name, picture and bio) pays once, ever.
+    if (p?.display_name && p?.avatar_url && p?.bio) earnQuietly(pool, { wallet: owner, rule: "profile_complete", idemKey: "once" });
     return NextResponse.json({ success: true }, { headers: noStore });
   } catch {
     return NextResponse.json({ success: false, error: "Could not save your profile." }, { status: 503 });

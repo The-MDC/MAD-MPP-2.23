@@ -31,13 +31,19 @@ const scrypt = promisify(scryptCb) as (
 export type AdminRole = "master" | "admin" | "support" | "dev" | "viewer";
 export type Perm =
   | "reports:read" | "reports:export" | "assistant:use" | "audit:read" | "admins:manage"
-  | "support:user" | "support:dev" | "beta:manage";
+  | "support:user" | "support:dev" | "beta:manage"
+  // GamBits economy (2026-12-01): the switches and price; the reserve vault itself (master only); bug bounty
+  // triage and rewards; P2P settlement.
+  | "gambits:manage" | "gambits:vault" | "bounty:triage" | "p2p:settle";
 
 const PERMS: Record<AdminRole, readonly Perm[]> = {
-  master: ["reports:read", "reports:export", "assistant:use", "audit:read", "admins:manage", "support:user", "support:dev", "beta:manage"],
-  admin: ["reports:read", "reports:export", "assistant:use", "support:user", "support:dev", "beta:manage"],
+  master: [
+    "reports:read", "reports:export", "assistant:use", "audit:read", "admins:manage", "support:user", "support:dev", "beta:manage",
+    "gambits:manage", "gambits:vault", "bounty:triage", "p2p:settle",
+  ],
+  admin: ["reports:read", "reports:export", "assistant:use", "support:user", "support:dev", "beta:manage", "gambits:manage", "bounty:triage", "p2p:settle"],
   support: ["support:user"],
-  dev: ["reports:read", "support:dev"],
+  dev: ["reports:read", "support:dev", "bounty:triage"],
   viewer: ["reports:read"],
 };
 

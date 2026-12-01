@@ -96,6 +96,6 @@ jobs:
       # lib/*.db.test.ts are skipped everywhere else (no DATABASE_URL_TEST); here they run against the real
       # database — real locks, real unique indexes, real rollbacks.
       - name: SQL tests against real Postgres
-        run: npx vitest run lib/slot-auction-store.db.test.ts
+        run: npx vitest run lib/slot-auction-store.db.test.ts lib/gambits-store.db.test.ts
         env:
           DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/madgambit

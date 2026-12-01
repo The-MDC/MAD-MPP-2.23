@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { earnQuietly } from "@/lib/gambits-store";
 import { getDbPool } from "@/lib/db";
 import { withRouteGuard } from "@/lib/with-route-guard";
 import { createMarket, listMarkets, type Market, type MarketStatus } from "@/lib/markets";
@@ -47,7 +48,7 @@ export async function GET(req: Request) {
  */
 export const POST = withRouteGuard(
   { mode: "session", bucket: "markets-create", limit: 20, windowMs: 60_000 },
-  async (req) => {
+  async (req, { owner }) => {
 
   const body = (await req.json().catch(() => null)) as CreateBody | null;
   if (!body || typeof body.title !== "string" || body.title.trim() === "") {
@@ -73,13 +74,14 @@ export const POST = withRouteGuard(
       title: body.title.trim(),
       category: typeof body.category === "string" ? body.category : "general",
       description: typeof body.description === "string" ? body.description : null,
-      creatorWallet:
-        typeof body.creatorWallet === "string" && /^0x[0-9a-fA-F]{40}$/.test(body.creatorWallet)
-          ? body.creatorWallet
-          : null,
+      // The creator is whoever is signed in. It used to be read from the request body, so any signed-in caller
+      // could credit a market to someone else's wallet: that inflates the creator ladder's traction count, which
+      // decides creator shares and (since the GamBits economy) purchase eligibility by tier.
+      creatorWallet: owner,
       yesOdds: clampOdds(body.yesOdds, 2.0),
       noOdds: clampOdds(body.noOdds, 2.0),
     });
+    earnQuietly(pool, { wallet: owner, rule: "market_created", idemKey: id });
     return NextResponse.json({ success: true, market });
   } catch (e) {
     console.error("markets POST error:", e);

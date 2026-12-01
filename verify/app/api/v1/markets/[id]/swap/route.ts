@@ -8,6 +8,7 @@ import { getPauseState } from "@/lib/registrar-queue";
 import { checkTrade, tradeRefusal } from "@/lib/trade-guard";
 import { flagAccount } from "@/lib/account-flags";
 import { poolQ } from "@/lib/admin-reports";
+import { earnQuietly } from "@/lib/gambits-store";
 
 /**
  * POST /api/v1/markets/<id>/swap  { outcome | outcomeIndex, amount }
@@ -136,6 +137,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         { status: FAILURE_STATUS[result] },
       );
     }
+
+    earnQuietly(pool, { wallet: session.address, rule: "market_trade", idemKey: String(result.betId) });
 
     return NextResponse.json({
       success: true,

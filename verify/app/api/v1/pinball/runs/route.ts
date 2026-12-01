@@ -5,7 +5,7 @@ import { getDbPool } from "@/lib/db";
 import { ENGINE_VERSION } from "@/lib/pinball/engine";
 import { isTableId } from "@/lib/pinball/tables";
 import { dailyTable } from "@/lib/pinball/daily";
-import { gamBitsLive, startRun } from "@/lib/pinball-store";
+import { earningOn, startRun } from "@/lib/pinball-store";
 
 /**
  * POST /api/v1/pinball/runs { tableId } or { daily: true } — start a GAFFE-O-MATIC run
@@ -15,7 +15,7 @@ import { gamBitsLive, startRun } from "@/lib/pinball-store";
  * Without a session or a database the game is still fully playable as practice; it
  * just records nothing (the client handles the 401 or 503).
  */
-// LEDGER-FREE: records that a pinball run started; no $MADx moves. GamBits are a separate, not-yet-live points ledger (MASTER Workstream P).
+// LEDGER-FREE: records that a pinball run started; no $MADx moves. GamBits are their own journal (lib/gambits-store.ts).
 export async function POST(req: Request) {
   const auth = requireMadxRouteAuth(req, "pinball-run-start", 20, 60_000);
   if (isAuthResponse(auth)) return auth;
@@ -32,7 +32,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    const runId = await startRun(getDbPool(), auth.owner, tableId, daily ? today.dateKey : null);
+    const pool = getDbPool();
+    const runId = await startRun(pool, auth.owner, tableId, daily ? today.dateKey : null);
     return NextResponse.json({
       success: true,
       runId,
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
       daily,
       dateKey: daily ? today.dateKey : null,
       engineVersion: ENGINE_VERSION,
-      gamBitsLive: gamBitsLive(),
+      gamBitsLive: await earningOn(pool),
     });
   } catch (e) {
     console.error("pinball/runs error:", e);

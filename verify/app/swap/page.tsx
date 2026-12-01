@@ -9,8 +9,9 @@
  */
 import React, { useEffect, useState } from "react";
 import { OMShell, Headline, Stat, GOLD, ROSSA, MUTED, LINE } from "@/components/om-ui";
+import { GamBitsSwapPanel } from "@/components/gambits/gambits-ui";
 
-type Tab = "swap" | "lend" | "p2p";
+type Tab = "swap" | "lend" | "p2p" | "gambits";
 
 /** The digital-asset twin a ticker tick opens. Backing is stated only where a 1:1 token exists. */
 const TWINS: Record<string, { name: string; twin: string; backing: string; kind: "tokenized" | "native" | "synthetic" }> = {
@@ -34,7 +35,7 @@ const TO = ["$MADx", "USDC", "USDT"];
 const REF: Record<string, number> = { ETH: 3000, ARB: 0.8, WBTC: 60000, "SOL (bridged)": 150, USDC: 1, USDT: 1 };
 
 export default function SwapPage() {
-  const [tab, setTab] = useState<Tab>("swap");
+  const [tab, setTab] = useState<Tab>("gambits");
   const [asset, setAsset] = useState<string | null>(null);
   useEffect(() => {
     const a = (new URLSearchParams(window.location.search).get("asset") || "").toUpperCase();
@@ -42,10 +43,10 @@ export default function SwapPage() {
   }, []);
   const twin = asset ? TWINS[asset] : null;
   return (
-    <OMShell title="Swap · Lend · P2P Escrow">
+    <OMShell title="Swap · GamBits · Lend · P2P">
       <section className="mg-seam">
         <Headline lead="Move it" punch="Anywhere" size={44} sub="Any crypto into stables or $MADx on Arbitrum One. Lend against it. Trade any digital asset peer-to-peer in escrow." />
-        <div style={{ marginTop: 12 }}><span className="mg-chip" style={{ color: ROSSA, borderColor: "rgba(245,36,42,.5)" }}>Preview · on-chain wiring next</span></div>
+        <div style={{ marginTop: 12 }}><span className="mg-chip" style={{ color: GOLD, borderColor: "rgba(214,157,65,.5)" }}>GamBits swap is live · crypto swaps are a preview</span></div>
       </section>
       {twin ? (
         <section className="mg-tile" style={{ padding: 16, borderColor: "rgba(214,157,65,.45)", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -62,15 +63,15 @@ export default function SwapPage() {
           <div style={{ fontSize: 12.5, color: "#d6cfbf", lineHeight: 1.5 }}>{twin.backing}</div>
         </section>
       ) : null}
-      <div role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, padding: 5, borderRadius: 18, background: "#0f1016", border: `1px solid ${LINE}` }}>
-        {([["swap", "⇄ Swap"], ["lend", "◎ Lend"], ["p2p", "🤝 P2P Escrow"]] as [Tab, string][]).map(([k, l]) => (
+      <div role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, padding: 5, borderRadius: 18, background: "#0f1016", border: `1px solid ${LINE}` }}>
+        {([["gambits", "✦ GamBits"], ["swap", "⇄ Swap"], ["lend", "◎ Lend"], ["p2p", "🤝 P2P"]] as [Tab, string][]).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
             style={{ minHeight: 46, borderRadius: 14, border: "none", cursor: "pointer", fontWeight: 900, fontSize: 12.5, background: tab === k ? "var(--mg-gold-fill)" : "transparent", color: tab === k ? "#1a1205" : "#cfc9b9" }}>
             {l}
           </button>
         ))}
       </div>
-      {tab === "swap" ? <SwapPanel /> : tab === "lend" ? <LendPanel /> : <P2PPanel />}
+      {tab === "gambits" ? <GamBitsSwapPanel /> : tab === "swap" ? <SwapPanel /> : tab === "lend" ? <LendPanel /> : <P2PPanel />}
     </OMShell>
   );
 }
@@ -163,7 +164,8 @@ function P2PPanel() {
           <span><span style={{ display: "block", fontWeight: 900 }}>{t}</span><span style={{ display: "block", fontSize: 12.5, color: "#cfc9b9", marginTop: 2, lineHeight: 1.45 }}>{b}</span></span>
         </div>
       ))}
-      <button type="button" className="mg-btn-gold" disabled style={{ width: "100%", minHeight: 52 }}>Create an escrow offer · coming next</button>
+      <a className="mg-btn-gold" href="/market-plus/p2p" style={{ width: "100%", minHeight: 52, display: "grid", placeItems: "center", textDecoration: "none" }}>P2P challenges are live in beta · open the P2P market</a>
+      <div style={{ fontSize: 10.5, color: MUTED, textAlign: "center" }}>Challenges settle in $MADx beta credits at the flat 1.88%. Token and NFT escrow comes with the contracts.</div>
     </section>
   );
 }

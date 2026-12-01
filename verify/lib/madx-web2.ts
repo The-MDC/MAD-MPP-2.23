@@ -370,6 +370,54 @@ export async function refundWithin(
   return true;
 }
 
+/**
+ * $MADx in from a GamBits swap (lib/gambits-store.ts#swapToMadx), on the caller's transaction. This is NEW $MADx:
+ * it is minted against the same beta cap as every other mint, so it can never push supply past it; returns false at
+ * the cap so the caller rolls the whole swap back (the GamBits stay in the wallet).
+ */
+export async function mintSwapWithin(c: PoolClient, owner: string, amount: number, note: string): Promise<boolean> {
+  const o = norm(owner);
+  const amt = round6(amount);
+  if (amt <= 0) return false;
+  if (!(await mintAgainstCap(c, amt))) return false;
+  await ensureRow(c, o);
+  await c.query(`UPDATE madx_accounts SET balance = balance + $2, updated_at = now() WHERE owner = $1`, [o, amt]);
+  await insertLedger(c, o, "gambits_swap", amt, null, note);
+  return true;
+}
+
+/**
+ * P2P escrow (lib/p2p-store.ts): the stake leaves the account into the challenge, on the caller's transaction.
+ * Returns false when the balance is short. Not a spend: the value is held for the challenge, not kept by the platform.
+ */
+export async function escrowWithin(c: PoolClient, owner: string, amount: number, note: string): Promise<boolean> {
+  const o = norm(owner);
+  const amt = round6(amount);
+  if (amt <= 0) return false;
+  const upd = await c.query(
+    `UPDATE madx_accounts SET balance = balance - $2, updated_at = now() WHERE owner = $1 AND balance >= $2 RETURNING owner`,
+    [o, amt],
+  );
+  if ((upd.rowCount ?? 0) === 0) return false;
+  await insertLedger(c, o, "p2p_escrow", amt, null, note);
+  return true;
+}
+
+/**
+ * P2P release: escrowed value back out to a player (a winner's payout, or a refund), on the caller's transaction.
+ * Never mints. THE CALLER OWNS "was this escrowed?": lib/p2p-store.ts releases only against an offer row it holds
+ * FOR UPDATE, whose stakes it escrowed.
+ */
+export async function releaseWithin(c: PoolClient, owner: string, amount: number, note: string): Promise<boolean> {
+  const o = norm(owner);
+  const amt = round6(amount);
+  if (amt <= 0) return false;
+  await ensureRow(c, o);
+  await c.query(`UPDATE madx_accounts SET balance = balance + $2, updated_at = now() WHERE owner = $1`, [o, amt]);
+  await insertLedger(c, o, "p2p_payout", amt, null, note);
+  return true;
+}
+
 export async function getSupply(pool: Pool): Promise<{ minted: number; cap: number; remaining: number }> {
   const res = await pool.query(`SELECT total_minted FROM madx_supply WHERE id = 1`);
   const minted = Number(res.rows[0]?.total_minted ?? 0);
