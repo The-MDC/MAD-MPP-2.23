@@ -1,14 +1,14 @@
-# Thread close-out — 2026-11-20 (handoff to Hermes)
+# Thread close-out — 2026-11-20, revised 2026-11-30 (handoff to the next Claude Code session)
 
-**Source of truth is `docs/MAD_GAMBIT_MASTER.md`.** This file is transient: what happened this session, what is broken, and what to do next. It is overwritten every close-out and is the one handoff file; do not create a second. Durable items from this session were folded into MASTER first: one PART 0 §3 decision row (card art), a "Card art — what is left" paragraph in Workstream E, one PART 0 §7 trap, and a PART I line. The 2026-11-19 close-out (the maths thread) is carried forward below, not kept.
+**Source of truth is `docs/MAD_GAMBIT_MASTER.md`.** This file is transient: what happened this session, what is broken, and what to do next. It is overwritten every close-out and is the one handoff file; do not create a second. Durable items from this session were folded into MASTER first: one PART 0 §3 decision row (card art), a "Card art — what is left" paragraph in Workstream E, one PART 0 §7 trap, and a PART I line. The 2026-11-19 close-out (the maths thread) is carried forward below, not kept. **Revised 2026-11-30:** the founder dropped the Hermes agent and continues purely in Claude Code. Hermes-specific instructions were removed; the MADHAT'r concierge material (`.agents/skills/mad-gambit-concierge`, the in-app concierge, `AGENTS.md`) stays.
 
 Repo `The-MDC/MAD-MPP-2.23` (private) · branch `claude/hermes-handoff` cut from `main` @ `dfab90c` (#240, 2026-11-20 05:02 UTC) · no PR opened for this branch · no other PR open on the repo when this was written · CI on `dfab90c`: Verify, Unit tests (vitest), Postgres, guard and deploy all green (the Vercel statuses are not code, see §4).
 
-## 0 · How to use this file (Hermes)
+## 0 · How to use this file (next Claude Code session)
 
 1. Read `docs/MAD_GAMBIT_MASTER.md` PART 0 (§1 to §7), then this file, then the skills in §7 for the item you pick up.
 2. MASTER wins over this file. If they disagree, fix the one that is wrong and say so in the PR.
-3. The author did not know Hermes' tool set. Every command here uses `gh api` or plain git; none needs a Claude-specific tool. Read the `.agents/skills/*` and `.claude/skills/*` files as plain Markdown if Hermes cannot load them as skills.
+3. Claude Code loads `.claude/skills/*` by itself. The `.agents/skills/*` files, including the MADHAT'r concierge skill (`mad-gambit-concierge`), are plain Markdown: read the one an item needs before starting it. Every command here uses `gh api` or plain git.
 4. Rules that apply to every step (MASTER Workstream S): a step is done when `tsc`, `type-check:tests`, lint, `vitest` and `check-gates` pass **and** a named test fails without the change. The founder merges; agents are refused. No canonical constant changes without the founder.
 
 ## 1 · Start the next chat with this
@@ -148,7 +148,7 @@ Older workstreams (TD, D, E, C, CF, G) are in PART 0 §5 and were not touched by
 - **Applying M1, M2, M4, M5, M6 or M7** without the founder's sign-off.
 - **A PR that already merged does not take later pushes;** branch from `main` again.
 
-## 7 · Skills Hermes needs
+## 7 · Skills the next session needs
 
 Repo skills are Markdown files with frontmatter. Paths were checked against the tree on 2026-11-20.
 
@@ -163,12 +163,12 @@ Repo skills are Markdown files with frontmatter. Paths were checked against the 
 | Concierge and AI features | `.agents/skills/mad-gambit-concierge/SKILL.md`; `.claude/skills/ai-sdk/SKILL.md`; `.claude/skills/vercel-ai-gateway-anthropic/SKILL.md` | The MADHAT'r persona is product behaviour, not operating instructions for you (`AGENTS.md`). |
 | Database | `.claude/skills/neon-db`, `neon-vercel-integration`, `neon-branchable-backend` | Neon and Vercel patterns; the Supabase move is S4. |
 | Pitch and decks | `.agents/skills/whitepaper-pr-gtm/SKILL.md` | Deck claims must match the ledger and the code. |
-| Parallel work | `.agents/skills/multi-agent-swarm/SKILL.md` | If Hermes splits work. |
+| Parallel work | `.agents/skills/multi-agent-swarm/SKILL.md` | If the work is split across sessions or subagents. |
 | Closing a thread | `.claude/skills/close-thread/SKILL.md` | MASTER first, then this file, overwritten. |
 
 Competencies the queue needs: TypeScript and `vitest` (invariant-first tests with a control that must fail); Python and `pytest`; Foundry; the GitHub contents API (and its large-payload retry); careful editing of a templated HTML page; Windows and Git Bash quirks (quote every Windows path).
 
-**If Hermes runs on the founder's laptop**, his standing rules apply: write only inside the repo the task belongs to; commit work on a branch and push it, never leave loose files or uncommitted changes; temporary files only in a scratchpad, deleted before the turn ends; commit and PR text inline, never saved as files; no `npm install` or `pip install` outside a repo; no backups, mirrors, bundles or second clones; no extra worktree without asking; no model, dataset or installer download without asking first and stating the size; say at the end exactly what was left on disk.
+**On the founder's laptop** these standing rules apply (they are also in the user-level `CLAUDE.md`): write only inside the repo the task belongs to; commit work on a branch and push it, never leave loose files or uncommitted changes; temporary files only in a scratchpad, deleted before the turn ends; commit and PR text inline, never saved as files; no `npm install` or `pip install` outside a repo; no backups, mirrors, bundles or second clones; no extra worktree without asking; no model, dataset or installer download without asking first and stating the size; say at the end exactly what was left on disk.
 
 ## Appendix · Verified facts used above (2026-11-20)
 
