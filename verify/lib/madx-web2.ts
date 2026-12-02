@@ -194,6 +194,11 @@ export async function onboard(pool: Pool, owner: string): Promise<MadxAccount> {
   const o = norm(owner);
   return withTx(pool, async (c) => {
     await ensureRow(c, o);
+    // Lock the account row BEFORE asking "was a welcome grant ever paid?". Without
+    // it, two concurrent onboard calls both read "no" under READ COMMITTED and both
+    // pay the grant. With it, the second call waits for the first to commit, and its
+    // ledger read below (a fresh snapshot) then sees the first call's 'welcome' row.
+    await c.query(`SELECT 1 FROM madx_accounts WHERE owner = $1 FOR UPDATE`, [o]);
     const prior = await c.query(`SELECT 1 FROM madx_ledger WHERE owner = $1 AND kind = 'welcome' LIMIT 1`, [o]);
     if ((prior.rowCount ?? 0) === 0 && (await mintAgainstCap(c, MADX_BETA.welcomeGrant))) {
       await c.query(`UPDATE madx_accounts SET balance = balance + $2, updated_at = now() WHERE owner = $1`, [
@@ -222,12 +227,23 @@ export async function buy(pool: Pool, owner: string, amount: number): Promise<{ 
   });
 }
 
+/** A wallet address as the ledger stores it: lower-cased `0x` + 40 hex. */
+export const isLedgerWallet = (owner: string): boolean => /^0x[0-9a-f]{40}$/.test(norm(owner));
+
 export async function transfer(pool: Pool, from: string, to: string, amount: number): Promise<boolean> {
   const f = norm(from);
   const t = norm(to);
   const amt = round6(amount);
-  if (amt <= 0 || f === t || !t) return false;
+  // A recipient that is not a wallet address would get a fresh account row that no
+  // one can ever sign in as, so the credits would be gone. Refuse it instead.
+  if (!(amt > 0) || f === t || !isLedgerWallet(t)) return false;
   return withTx(pool, async (c) => {
+    // Lock both existing rows in one global order. Two opposite transfers (A to B
+    // and B to A) that each locked their own row first would deadlock, and Postgres
+    // would abort one of them as a 500.
+    for (const owner of [f, t].sort()) {
+      await c.query(`SELECT 1 FROM madx_accounts WHERE owner = $1 FOR UPDATE`, [owner]);
+    }
     const debit = await c.query(
       `UPDATE madx_accounts SET balance = balance - $2, updated_at = now() WHERE owner = $1 AND balance >= $2 RETURNING owner`,
       [f, amt],

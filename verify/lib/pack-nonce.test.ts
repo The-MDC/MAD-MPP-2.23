@@ -1,9 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { derivePackNonce } from "@/lib/pack-nonce";
 
 const OWNER = "0x1234567890123456789012345678901234567890";
 
-describe("derivePackNonce", () => {
+// The nonce is keyed by PACK_NONCE_SECRET, then SESSION_SECRET. Other test files set
+// SESSION_SECRET on process.env directly, so every case here pins both explicitly
+// rather than inheriting whatever an earlier file left behind.
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("derivePackNonce (no secret: tests and local dev only)", () => {
+  beforeEach(() => {
+    vi.stubEnv("PACK_NONCE_SECRET", "");
+    vi.stubEnv("SESSION_SECRET", "");
+  });
+
   it("is pinned to known values — sha256(`<owner lower-cased>:<count>`), first four bytes, big-endian", () => {
     // Literals, computed once outside this repo. `expect(f(x)).toBe(f(x))` passes for ANY
     // deterministic function — including one that reads the clock on every call and
@@ -42,5 +54,45 @@ describe("derivePackNonce", () => {
   it("does not collide across wallets at the same counter value", () => {
     const other = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
     expect(derivePackNonce(OWNER, 1)).not.toBe(derivePackNonce(other, 1));
+  });
+});
+
+describe("derivePackNonce (keyed: production, where sign-in exists)", () => {
+  beforeEach(() => {
+    vi.stubEnv("PACK_NONCE_SECRET", "");
+    vi.stubEnv("SESSION_SECRET", "");
+  });
+
+  it("is HMAC-SHA256(secret, `<owner>:<count>`), pinned, so a player cannot compute it", () => {
+    // Literals computed outside this repo with Node's crypto.createHmac.
+    vi.stubEnv("PACK_NONCE_SECRET", "test-pack-secret");
+    expect(derivePackNonce(OWNER, 1)).toBe(719330553);
+    expect(derivePackNonce(OWNER, 2)).toBe(698163713);
+    // The unkeyed value for the same input is 435005797: the one anyone could compute.
+    expect(derivePackNonce(OWNER, 1)).not.toBe(435005797);
+  });
+
+  it("changes with the secret", () => {
+    vi.stubEnv("PACK_NONCE_SECRET", "other-secret");
+    expect(derivePackNonce(OWNER, 1)).toBe(2624329614);
+  });
+
+  it("falls back to SESSION_SECRET, which is set wherever a user can sign in", () => {
+    vi.stubEnv("SESSION_SECRET", "test-pack-secret");
+    expect(derivePackNonce(OWNER, 1)).toBe(719330553);
+  });
+
+  it("prefers PACK_NONCE_SECRET over SESSION_SECRET", () => {
+    vi.stubEnv("SESSION_SECRET", "other-secret");
+    vi.stubEnv("PACK_NONCE_SECRET", "test-pack-secret");
+    expect(derivePackNonce(OWNER, 1)).toBe(719330553);
+  });
+
+  it("keeps the no-reroll and case-insensitivity properties when keyed", () => {
+    vi.stubEnv("PACK_NONCE_SECRET", "test-pack-secret");
+    const nonces = new Set([1, 2, 3, 4, 5].map((count) => derivePackNonce(OWNER, count)));
+    expect(nonces.size).toBe(5);
+    const mixed = "0xAbCdEfAbCdEfAbCdEfAbCdEfAbCdEfAbCdEfAbCd";
+    expect(derivePackNonce(mixed, 1)).toBe(derivePackNonce(mixed.toLowerCase(), 1));
   });
 });
