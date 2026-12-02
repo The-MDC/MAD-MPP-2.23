@@ -117,6 +117,7 @@ export default function OpenMarketsHub() {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <a href="/open-markets/create" className="mg-btn-gold" style={{ flex: "1 1 150px", fontSize: 14 }}>+ Create a market</a>
           <a href="/open-markets" className="mg-btn-ghost" style={{ flex: "1 1 130px", fontSize: 13 }}>All open markets ›</a>
+          <a href="/pinball" className="mg-btn-ghost" style={{ flex: "1 1 130px", fontSize: 13 }}>Play GAFFE-O-MATIC ›</a>
         </div>
         <Chips label="Filter open markets" value={openF} onChange={setOpenF} options={[
           { id: "all", label: "All" }, { id: "prediction", label: "Prediction" }, { id: "forward", label: "Conviction · Forward" },

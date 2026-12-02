@@ -31,6 +31,7 @@ the build or the demo.
 | `0014_slot_auction.sql` | `slot_auctions`, `slot_nominations`, `slot_bids` — ZEITGEIST sealed-bid slot auction with a Dutch reserve clock |
 | `0015_pack_open_counter.sql` | `customer_accounts.pack_open_count` — per-wallet monotonic counter, closes the open-pack grindable-nonce bug |
 | `0016_market_book.sql` | `market_book` (DL-LMSR share vector + liquidity + GARCH state), `market_prices` (append-only price tape), and the priced-fill columns on `bets` |
+| `0030_pinball.sql` | `pinball_runs`, `gambits_ledger` — GAFFE-O-MATIC runs scored by server replay, and the append-only GamBits ledger (credits off unless `PINBALL_GAMBITS_LIVE`) |
 
 ## One migration owns each table
 
