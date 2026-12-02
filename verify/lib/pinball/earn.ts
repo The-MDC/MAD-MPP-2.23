@@ -1,30 +1,21 @@
 /**
- * GamBits: what a GAFFE-O-MATIC run earns, and the rules that bound it.
+ * GamBits from a GAFFE-O-MATIC run: the earn curve and the 4.5-hour paid clock.
  *
- * NOT LIVE. Nothing is credited unless the server sets PINBALL_GAMBITS_LIVE=true
- * AND a daily budget, and neither should happen before the founder decisions in
- * MASTER PART 0 §3 (Workstream P): where the MADx for payouts come from, the payout
- * model, legal review of the token, the trade-in and the age rules, and the rename
- * (in this repo "gambits" already means the strategy-deck cards).
+ * Crediting is the GamBits economy's job (lib/gambits-store.ts and lib/gambits/earn-rules.ts): every GamBit comes
+ * from the 10,000,000,000 reserve vault, through the journal, while the admin has earning switched on.
  *
- * Decided (founder, 2026-11-12): 100,000 GamBits = 10 MADx, so 10,000 GamBits = 1 MADx.
- * Specified (founder, 2026-11-12): about 4.5 paid hours in any rolling 24 hours, a
- * default cap of about $35, higher levels about $55 and a rare $85, plus or minus $5.
- * The caps below are those dollars at an ILLUSTRATIVE $1 per MADx; the MADx price is
- * not established anywhere, and the design's advice is to cap in GamBits, not
- * dollars, so a falling token price cannot force more issuance.
- *
- * Guardrails kept here, in code: one ledger row per run (enforced by the table),
- * rounding always down, a paid clock that stops paying (play continues), a
- * per-player cap, a global budget, and a cooling period before any trade-in.
+ * Rate (founder, 2026-12-01, superseding "100,000 = 10 MADx" of 2026-11-12): 100,000 GamBits = $10 worth of $MADx,
+ * so 10,000 GamBits = $1 (GAMBITS_PER_USD in lib/gambits/economy.ts).
+ * Caps (founder, 2026-11-12): about 4.5 paid hours in any rolling 24 hours; a default day of about $35, higher
+ * levels of about $55 and a rare $85, plus or minus $5. At $0.0001 a GamBit those are the L1 / L2 / L3 below.
  */
 
-export const GAMBITS_PER_MADX = 10_000;
+/** The founder's lot: 100,000 GamBits swap for $10 worth of $MADx. */
 export const TRADE_IN_LOT = 100_000;
+export const TRADE_IN_LOT_USD = 10;
 export const RUN_EARN_CAP = 30_000;
 export const WINDOW_SECONDS = 24 * 60 * 60;
 export const PAID_SECONDS_PER_WINDOW = 4.5 * 60 * 60;
-export const COOLING_DAYS = 7;
 /** A run shorter than this is not a human game; it earns nothing. */
 export const MIN_RUN_SECONDS = 30;
 
@@ -107,19 +98,8 @@ export function creditable(i: CreditInput): CreditResult {
   return { credit: Math.floor(Math.min(byClock, capLeft, budget)), paidSeconds, reason: "ok" };
 }
 
-/** MADx for a GamBits amount, rounded down to the ledger's 6 decimals: never in the player's favour. */
-export function gamBitsToMadx(gamBits: number): number {
+/** Dollars of $MADx a GamBits amount swaps for (100,000 = $10), rounded down to the cent. */
+export function gamBitsToUsd(gamBits: number): number {
   if (!Number.isFinite(gamBits) || gamBits <= 0) return 0;
-  return Math.floor((gamBits / GAMBITS_PER_MADX) * 1e6) / 1e6;
-}
-
-/** Whole trade-in lots of 100,000 GamBits in a settled (past the cooling period) balance. */
-export function tradeInLots(settledGamBits: number): number {
-  if (!Number.isFinite(settledGamBits) || settledGamBits <= 0) return 0;
-  return Math.floor(settledGamBits / TRADE_IN_LOT);
-}
-
-/** When GamBits credited at `creditedAt` may be traded in. */
-export function settlesAt(creditedAt: Date): Date {
-  return new Date(creditedAt.getTime() + COOLING_DAYS * 24 * 60 * 60 * 1000);
+  return Math.floor((gamBits / 10_000) * 100) / 100;
 }

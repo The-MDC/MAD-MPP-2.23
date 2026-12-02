@@ -2,18 +2,16 @@ import { describe, expect, it } from "vitest";
 import { HEATS, MAX_ROAST_CHARS, ROASTS, roastEventFor, roastFor, type RoastEvent } from "@/lib/pinball/roasts";
 import {
   CAP_BAND_USD,
-  GAMBITS_PER_MADX,
   MIN_RUN_SECONDS,
   PAID_SECONDS_PER_WINDOW,
   PROPOSED_DAILY_CAP,
   RUN_EARN_CAP,
   TRADE_IN_LOT,
+  TRADE_IN_LOT_USD,
   capLevel,
   creditable,
-  gamBitsToMadx,
+  gamBitsToUsd,
   runEarn,
-  settlesAt,
-  tradeInLots,
 } from "@/lib/pinball/earn";
 import { brier, dailyCalibrationEarn, meanBrier, questionEarn } from "@/lib/pinball/calibration";
 import { DAILY_ROTATION, dailyTable } from "@/lib/pinball/daily";
@@ -61,13 +59,12 @@ describe("roast lines", () => {
 });
 
 describe("GamBits earn rules", () => {
-  it("uses the decided rate: 100,000 GamBits = 10 MADx", () => {
-    expect(GAMBITS_PER_MADX).toBe(10_000);
-    expect(gamBitsToMadx(TRADE_IN_LOT)).toBe(10);
-    expect(gamBitsToMadx(12_345)).toBe(1.2345);
-    expect(gamBitsToMadx(1)).toBe(0.0001);
-    expect(gamBitsToMadx(0.009)).toBe(0); // 0.0000009 MADx rounds down to nothing: never in the player's favour
-    expect(tradeInLots(299_999)).toBe(2);
+  it("uses the founder's rate: 100,000 GamBits = $10 worth of $MADx", () => {
+    expect(TRADE_IN_LOT).toBe(100_000);
+    expect(TRADE_IN_LOT_USD).toBe(10);
+    expect(gamBitsToUsd(TRADE_IN_LOT)).toBe(10);
+    expect(gamBitsToUsd(12_345)).toBe(1.23);
+    expect(gamBitsToUsd(99)).toBe(0); // under a cent rounds down to nothing: never in the player's favour
   });
 
   it("earns with diminishing returns and a cap (the design's rescaled curve)", () => {
@@ -102,10 +99,6 @@ describe("GamBits earn rules", () => {
     expect(creditable({ ...base, earned: 0 }).reason).toBe("nothing-earned");
   });
 
-  it("settles after the 7-day cooling period", () => {
-    const at = new Date("2026-12-01T00:00:00Z");
-    expect(settlesAt(at).toISOString()).toBe("2026-12-08T00:00:00.000Z");
-  });
 });
 
 describe("Calibration Arena", () => {

@@ -3,12 +3,10 @@
 --   1. `pinball_runs`: one row per started game. The browser sends only its input log; the server replays it
 --      through the same deterministic engine (lib/pinball/replay.ts) and writes the score itself. A score the
 --      browser claims is kept beside it for comparison and never used.
---   2. `gambits_ledger`: append-only. At most one 'run' row per run (a unique index), so a replayed finish can
---      never credit twice. Credits settle after a cooling period (`settles_at`) so a flagged run can be reversed
---      (a new 'reversal' row, never an edit) before any value leaves. Nothing is written here unless the server
---      runs with PINBALL_GAMBITS_LIVE=true and a daily budget, which waits on the founder decisions in §3.
+--   2. GamBits for a run are credited through the economy's double-entry journal (0031, `gambits_journal`), once per
+--      run (idempotent on the run id), and only while the admin has earning switched on.
 --
--- Additive and idempotent. Depends on `forbid_mutation()` from 0027. Same stance as 0027 and 0029: RLS on, no
+-- Additive and idempotent. Same stance as 0027 and 0029: RLS on, no
 -- policies, nothing for the API roles; the app reaches these tables through its own server connection only.
 
 CREATE TABLE IF NOT EXISTS pinball_runs (
@@ -35,26 +33,8 @@ CREATE TABLE IF NOT EXISTS pinball_runs (
 CREATE INDEX IF NOT EXISTS idx_pinball_runs_wallet ON pinball_runs (wallet, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_pinball_runs_daily ON pinball_runs (daily_key, score DESC) WHERE status = 'finished';
 
-CREATE TABLE IF NOT EXISTS gambits_ledger (
-  id          BIGSERIAL PRIMARY KEY,
-  wallet      TEXT NOT NULL CHECK (wallet ~ '^0x[0-9a-f]{40}$'),
-  run_id      UUID REFERENCES pinball_runs (id),
-  kind        TEXT NOT NULL CHECK (kind IN ('run', 'mastery', 'reversal', 'trade_in')),
-  amount      INT  NOT NULL CHECK (amount <> 0),
-  settles_at  TIMESTAMPTZ NOT NULL,
-  note        TEXT CHECK (note IS NULL OR length(note) <= 500),
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_gambits_ledger_run_credit ON gambits_ledger (run_id) WHERE kind = 'run';
-CREATE INDEX IF NOT EXISTS idx_gambits_ledger_wallet ON gambits_ledger (wallet, created_at DESC);
-
 DO $$
 BEGIN
-  EXECUTE 'DROP TRIGGER IF EXISTS gambits_ledger_append_only ON gambits_ledger';
-  EXECUTE 'CREATE TRIGGER gambits_ledger_append_only BEFORE UPDATE OR DELETE ON gambits_ledger FOR EACH ROW EXECUTE FUNCTION forbid_mutation()';
-  EXECUTE 'DROP TRIGGER IF EXISTS gambits_ledger_no_truncate ON gambits_ledger';
-  EXECUTE 'CREATE TRIGGER gambits_ledger_no_truncate BEFORE TRUNCATE ON gambits_ledger FOR EACH STATEMENT EXECUTE FUNCTION forbid_mutation()';
-  EXECUTE 'ALTER TABLE gambits_ledger ENABLE ROW LEVEL SECURITY';
   EXECUTE 'ALTER TABLE pinball_runs ENABLE ROW LEVEL SECURITY';
 END $$;
 
@@ -63,12 +43,8 @@ DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
     EXECUTE 'REVOKE ALL ON pinball_runs FROM anon';
-    EXECUTE 'REVOKE ALL ON gambits_ledger FROM anon';
-    EXECUTE 'REVOKE ALL ON SEQUENCE gambits_ledger_id_seq FROM anon';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
     EXECUTE 'REVOKE ALL ON pinball_runs FROM authenticated';
-    EXECUTE 'REVOKE ALL ON gambits_ledger FROM authenticated';
-    EXECUTE 'REVOKE ALL ON SEQUENCE gambits_ledger_id_seq FROM authenticated';
   END IF;
 END $$;

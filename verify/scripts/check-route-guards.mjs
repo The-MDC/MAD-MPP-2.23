@@ -194,7 +194,12 @@ function exportsMutatingMethod(source) {
  * point — registering it is the moment someone decides which routes must use it.
  */
 const LEDGER_ENTRYPOINTS = {
-  "madx-web2": ["onboard", "buy", "transfer", "stake", "unstake", "claim", "spend", "spendWithin", "refundWithin"],
+  "madx-web2": [
+    "onboard", "buy", "transfer", "stake", "unstake", "claim", "spend", "spendWithin", "refundWithin",
+    "mintSwapWithin", "escrowWithin", "releaseWithin",
+  ],
+  "gambits-store": ["swapToMadx"],
+  "p2p-store": ["createOffer", "acceptOffer", "cancelOffer", "expireOffers", "settleOffer"],
   "market-book": ["fill"],
   "perp-store": ["stakeConviction"],
   shield: ["chargeAndInsertShieldPosition"],
@@ -220,6 +225,11 @@ const PINNED_LEDGER_ROUTES = new Set([
   "app/api/v1/faces/stake/route.ts",
   "app/api/v1/shield/opt-in/route.ts",
   "app/api/v1/zeitgeist/auction/route.ts",
+  "app/api/v1/gambits/swap/route.ts",
+  "app/api/v1/p2p/offers/route.ts",
+  "app/api/v1/p2p/offers/[id]/route.ts",
+  "app/api/admin/p2p/route.ts",
+  "app/api/admin/p2p/[id]/route.ts",
 ]);
 
 /**

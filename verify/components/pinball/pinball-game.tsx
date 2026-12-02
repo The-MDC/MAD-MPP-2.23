@@ -11,7 +11,7 @@
  * Guardrails carried into the UI (design Part 2 §6 and Part 3 §9): roasts never touch
  * a score; a no-roast mode; captions for every line; reduced flashing; a visible
  * session clock and a "you've played a while" note; earnings are never flashed and
- * never put on the share card; GamBits are labelled "not live" and "not wages".
+ * never put on the share card; GamBits are labelled "not wages" and the earn switch is the platform's.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
@@ -34,7 +34,7 @@ import { CAST, PLAYFIELD, TABLES, TABLE_ORDER, type TableDef, type TableId } fro
 import { dailyTable, type DailyTable } from "@/lib/pinball/daily";
 import { InputRecorder } from "@/lib/pinball/replay";
 import { HEATS, roastEventFor, roastFor, roastPriority, type Heat, type RoastEvent } from "@/lib/pinball/roasts";
-import { GAMBITS_PER_MADX, TRADE_IN_LOT } from "@/lib/pinball/earn";
+import { TRADE_IN_LOT, TRADE_IN_LOT_USD } from "@/lib/pinball/earn";
 
 const W = PLAYFIELD.width;
 const H = PLAYFIELD.height;
@@ -923,8 +923,9 @@ export default function PinballGame() {
               <li>Scoring: bumper 500, target 100, set 2,500, sequence 25,000 x completions this ball (up to x5), underworld 10,000, escape 25,000, loop 1,000, trick shot 5,000. Every award is times the multiplier.</li>
               <li>Honest physics: the ball is never steered and drains are never rigged. The roasts never change your score.</li>
               <li>
-                <strong>GamBits are not live.</strong> When they launch, {fmt(TRADE_IN_LOT)} GamBits trade in for {TRADE_IN_LOT / GAMBITS_PER_MADX} MADx. GamBits are not wages, and MADx
-                has a price that can fall.
+                <strong>GamBits.</strong> Finished games earn GamBits when the platform has earning switched on (your
+                balance is on <a href="/gambits" style={{ color: GOLD }}>your GamBits page</a>): {fmt(TRADE_IN_LOT)} GamBits swap for ${TRADE_IN_LOT_USD} worth of
+                $MADx. GamBits are not wages, cannot be transferred, and $MADx has a price that can fall.
               </li>
               <li>Keys: arrows or A/D flip, space launches, up/W/N nudges (Q and E nudge sideways), P pauses, R restarts after a game.</li>
             </ul>

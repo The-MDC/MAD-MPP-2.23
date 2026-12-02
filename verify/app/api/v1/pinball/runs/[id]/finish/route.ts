@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
  * `withRouteGuard` does not thread Next's dynamic `params`, so the guard is called
  * directly here, as in markets/[id]/swap (rate limit, then session).
  */
-// LEDGER-FREE: scores a pinball run; no $MADx moves. Any GamBits credit is off unless PINBALL_GAMBITS_LIVE is set (MASTER Workstream P).
+// LEDGER-FREE: scores a pinball run; no $MADx moves. GamBits are credited through their own journal (lib/gambits-store.ts) while the admin has earning on.
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = requireMadxRouteAuth(req, "pinball-run-finish", 20, 60_000);
   if (isAuthResponse(auth)) return auth;

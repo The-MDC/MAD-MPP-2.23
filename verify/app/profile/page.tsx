@@ -9,6 +9,7 @@ import { OMShell, Headline, SectionTitle, Stat, GOLD, ROSSA, MUTED, LINE } from 
 import MadxWalletPanel from "@/components/madx-wallet-panel";
 import PersonalAssistantCard from "@/components/personal-assistant-card";
 import ProfileCompletionCard from "@/components/profile-completion-card";
+import { ProfileGamBits } from "@/components/gambits/gambits-ui";
 import { TierBadge, TierLadder } from "@/components/brand-symbol";
 import { TIERS, tierFor } from "@/lib/brand-symbols";
 import { resetDemo, sellPosition, topUp, useOpenMarkets } from "@/lib/open-markets-store";
@@ -162,6 +163,8 @@ function ProfileInner() {
       </section>
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <ProfileGamBits />
+
         <SectionTitle>Beta wallet</SectionTitle>
         <div style={{ fontSize: 11.5, color: MUTED, marginTop: -4 }}>Signed-in wallets hold beta $MADx on the server ledger. Separate from the demo balance above.</div>
         <MadxWalletPanel />

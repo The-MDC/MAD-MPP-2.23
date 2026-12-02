@@ -93,6 +93,10 @@ const PUBLIC_PATHS = new Set([
   // route is guest-facing by design (its own PUBLIC-ROUTE note) and rate-limited
   // at 20/min per IP.
   "/api/concierge/chat",
+  // The payment provider confirms a GamBits purchase here. It has no beta pass and no browser; the route guards
+  // itself with an HMAC signature over the raw body, a 5-minute replay window and a unique payment reference
+  // (its own PUBLIC-ROUTE note), and is rate-limited.
+  "/api/v1/gambits/purchases/webhook",
 ]);
 
 /** Public brand assets the /beta page renders (logo, mascot, self-hosted fonts). */

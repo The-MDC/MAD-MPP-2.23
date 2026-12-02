@@ -4,6 +4,7 @@ import { withRouteGuard } from "@/lib/with-route-guard";
 import { getDbPool } from "@/lib/db";
 import { hasDatabaseUrl } from "@/lib/database-url";
 import { CODE_MAX_ATTEMPTS, hashEmailCode } from "@/lib/profile";
+import { earnQuietly } from "@/lib/gambits-store";
 
 /** POST /api/v1/profile/email/verify — { code }. Five attempts per code, fifteen minutes; then the address is verified. */
 export const POST = withRouteGuard({ mode: "session", bucket: "profile-email-verify", limit: 10, windowMs: 10 * 60_000 }, async (req, { owner }) => {
@@ -26,6 +27,7 @@ export const POST = withRouteGuard({ mode: "session", bucket: "profile-email-ver
       [owner, row.email],
     );
     await pool.query("DELETE FROM email_verifications WHERE wallet_address = lower($1)", [owner]);
+    earnQuietly(pool, { wallet: owner, rule: "email_verified", idemKey: "once" });
     return NextResponse.json({ success: true }, { headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ success: false, error: "Could not verify right now." }, { status: 503 });
