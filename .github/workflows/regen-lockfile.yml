@@ -24,8 +24,10 @@ jobs:
         run: npm ls minimatch zod --all --package-lock-only || true
       - name: Apply the overrides to the lockfile
         run: npm install --package-lock-only --ignore-scripts
-      - name: Move the lint tool chain to releases that use minimatch 11, inside the existing ranges
-        run: npm update eslint @eslint/config-array typescript-eslint @typescript-eslint/typescript-estree --package-lock-only --ignore-scripts --no-save
+      - name: Move eslint to a release that uses minimatch 11 (inside its ^10.13.0 range)
+        run: npm install eslint@10.16.0 --package-lock-only --ignore-scripts --no-save
+      - name: Why is eslint where it is
+        run: npm explain eslint --package-lock-only || true
       - name: After
         run: npm ls minimatch zod --all --package-lock-only || true
       - name: Commit the lockfile
