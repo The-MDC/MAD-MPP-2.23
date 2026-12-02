@@ -1,0 +1,36 @@
+# TEMPORARY: regenerates verify/package-lock.json for the ws and cross-spawn advisories, then is deleted by the next commit.
+name: Regenerate lockfile (temporary)
+
+on:
+  push:
+    branches: ["claude/dependabot-fixes"]
+    paths: [".github/workflows/regen-lockfile.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Apply the ws override to the lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Move cross-spawn to 7.1.x (inside every parent's ^7 range)
+        run: npm update cross-spawn --package-lock-only --ignore-scripts
+      - name: After
+        run: npm ls cross-spawn ws minimatch zod --all --package-lock-only || true
+      - name: Commit the lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then echo "lockfile unchanged"; exit 1; fi
+          git commit -m "Regenerate package-lock.json for the ws and cross-spawn advisories"
+          git push
