@@ -25,7 +25,7 @@ jobs:
       - name: Apply the overrides to the lockfile
         run: npm install --package-lock-only --ignore-scripts
       - name: Move eslint to a release that uses minimatch 11 (inside its ^10.13.0 range)
-        run: npm install eslint@10.16.0 --package-lock-only --ignore-scripts --no-save
+        run: npm install eslint@10.16.0 --package-lock-only --ignore-scripts
       - name: Why is eslint where it is
         run: npm explain eslint --package-lock-only || true
       - name: After
@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
+          git add package.json package-lock.json
           if git diff --cached --quiet; then echo "lockfile unchanged"; exit 1; fi
           git commit -m "Regenerate package-lock.json for the zod and minimatch advisories"
           git push
