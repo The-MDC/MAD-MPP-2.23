@@ -9,6 +9,20 @@
  */
 const windows = new Map<string, { count: number; resetAt: number }>();
 
+// Every distinct IP and bucket adds a key, and nothing ever removed one, so a warm
+// instance's map only grew. Once it passes this size, expired windows are swept
+// (at most once a second). Live windows are kept, so no limit is weakened.
+const SWEEP_AT = 10_000;
+let lastSweep = 0;
+
+function sweepExpired(now: number): void {
+  if (windows.size < SWEEP_AT || now - lastSweep < 1_000) return;
+  lastSweep = now;
+  for (const [key, rec] of windows) {
+    if (now > rec.resetAt) windows.delete(key);
+  }
+}
+
 export interface RateLimitResult {
   ok: boolean;
   remaining: number;
@@ -17,6 +31,7 @@ export interface RateLimitResult {
 
 export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
+  sweepExpired(now);
   const rec = windows.get(key);
   if (!rec || now > rec.resetAt) {
     const resetAt = now + windowMs;
@@ -28,6 +43,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   }
   rec.count += 1;
   return { ok: true, remaining: limit - rec.count, resetAt: rec.resetAt };
+}
+
+/** How many windows this instance is tracking. For tests and monitoring. */
+export function trackedWindowCount(): number {
+  return windows.size;
 }
 
 /** Best-effort client IP from proxy headers (Vercel sets x-forwarded-for). */

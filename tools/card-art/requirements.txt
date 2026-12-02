@@ -1,0 +1,17 @@
+# Card-art generator (tools/card-art/generate_card.py). Needs a GPU for any real speed.
+# NOT needed for the tests: test_generate_card.py uses the standard library only.
+#
+# Floors carried from the prototype (MADdegen/MAD-Card-Art-Generator, requirements.txt).
+# They are minimums, not pins: pin with `pip freeze > requirements.lock` after the first
+# successful GPU run, and commit that lock.
+diffusers>=0.28.0
+torch>=2.0.0
+transformers>=4.40.0
+accelerate>=0.28.0
+safetensors>=0.4.0
+Pillow>=10.0.0
+# Added for this script (not in the prototype): diffusers' load_lora_weights needs the
+# PEFT backend, and FLUX's T5 text encoder tokenizer needs sentencepiece and protobuf.
+peft>=0.10.0
+sentencepiece>=0.2.0
+protobuf>=4.25.0

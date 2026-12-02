@@ -22,7 +22,7 @@
  */
 import type { Pool, PoolClient } from "pg";
 import { PLATFORM, garchSigma } from "@/lib/gambit-game-math";
-import { spendWithin } from "@/lib/madx-web2";
+import { round6, spendWithin } from "@/lib/madx-web2";
 import {
   bookPrices,
   isUsableBook,
@@ -210,7 +210,13 @@ export interface FillInput {
  */
 export async function fill(pool: Pool, input: FillInput): Promise<FillResult | FillFailure> {
   const wallet = input.walletAddress.trim().toLowerCase();
-  if (!Number.isFinite(input.spend) || input.spend <= 0) return "bad-amount";
+  // Round once, the ledger's way (`round6`), before anything is priced. `spendWithin`
+  // debits round6(spend); pricing, `bets.amount`, `cum_volume` and `markets.volume`
+  // must all see that same number, or every fill leaves a residue between the
+  // ledger and the book. A dust amount that rounds to zero is a bad amount, not a
+  // short balance.
+  const spend = round6(input.spend);
+  if (!Number.isFinite(spend) || spend <= 0) return "bad-amount";
 
   const client: PoolClient = await pool.connect();
   try {
@@ -229,7 +235,7 @@ export async function fill(pool: Pool, input: FillInput): Promise<FillResult | F
       return "unusable-book";
     }
 
-    const q = quote(book, input.outcomeIndex, input.spend, input.creatorShareBps ?? 0);
+    const q = quote(book, input.outcomeIndex, spend, input.creatorShareBps ?? 0);
     if (!q) {
       await client.query("ROLLBACK");
       return "bad-outcome";
@@ -238,7 +244,7 @@ export async function fill(pool: Pool, input: FillInput): Promise<FillResult | F
     const paid = await spendWithin(
       client,
       wallet,
-      input.spend,
+      spend,
       `swap ${input.marketId} ${q.outcome}`,
     );
     if (!paid) {
@@ -247,7 +253,7 @@ export async function fill(pool: Pool, input: FillInput): Promise<FillResult | F
     }
 
     const openInterest = q.qAfter.reduce((s, n) => s + n, 0);
-    const cumVolume = book.cumVolume + input.spend;
+    const cumVolume = book.cumVolume + spend;
 
     // GARCH σ advances on the realised price move, so volatility reflects what
     // the book actually did rather than restarting from the floor each trade.
@@ -274,7 +280,7 @@ export async function fill(pool: Pool, input: FillInput): Promise<FillResult | F
         input.marketId,
         wallet,
         q.outcome,
-        input.spend,
+        spend,
         oddsFromPrice(q.priceBefore),
         q.shares,
         q.netIn,
@@ -312,7 +318,7 @@ export async function fill(pool: Pool, input: FillInput): Promise<FillResult | F
           input.marketId,
           oddsFromPrice(q.pricesAfter[0]),
           oddsFromPrice(q.pricesAfter[1]),
-          input.spend,
+          spend,
         ],
       );
     }

@@ -114,7 +114,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     let outcomeIndex = -1;
     if (typeof body.outcome === "string") {
       outcomeIndex = book.outcomes.indexOf(body.outcome);
-    } else if (Number.isInteger(Number(body.outcomeIndex))) {
+    } else if (typeof body.outcomeIndex === "number" && Number.isInteger(body.outcomeIndex)) {
+      // Only a real integer. Number(null), Number("") and Number(false) are all 0,
+      // so the old coercion silently bought the first outcome for a missing index.
+      outcomeIndex = body.outcomeIndex;
+    } else if (typeof body.outcomeIndex === "string" && /^\d+$/.test(body.outcomeIndex)) {
       outcomeIndex = Number(body.outcomeIndex);
     }
     if (outcomeIndex < 0 || outcomeIndex >= book.outcomes.length) {

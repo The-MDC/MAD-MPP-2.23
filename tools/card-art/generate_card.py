@@ -10,7 +10,7 @@ Absorbed from the MADdegen/MAD-Card-Art-Generator prototype and rebuilt on the p
 
 Needs a GPU for any real speed. It is a tool, not part of the web app: nothing in verify/ imports it.
 
-    pip install diffusers torch transformers accelerate
+    pip install -r requirements.txt
     python generate_card.py --faction disruptors --rarity Rare \
         --prompt "a founder in a hoodie with a unicorn horn growing from their head"
 """
@@ -96,7 +96,9 @@ if __name__ == "__main__":
     ap.add_argument("--prompt", required=True)
     ap.add_argument("--faction", required=True, choices=sorted(FACTIONS))
     ap.add_argument("--rarity", default="Common", choices=list(RARITY_FRAME))
-    ap.add_argument("--out", default="output")
+    # Always under this folder, which .gitignore covers, wherever the script is run from:
+    # a relative "output" used to land in the caller's working directory, ready to be committed.
+    ap.add_argument("--out", default=str(HERE / "output"))
     ap.add_argument("--seed", type=int)
     a = ap.parse_args()
     print(generate(a.prompt, a.faction, a.rarity, Path(a.out), a.seed))

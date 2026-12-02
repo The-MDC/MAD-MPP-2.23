@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
-import { transfer } from "@/lib/madx-web2";
+import { isLedgerWallet, transfer } from "@/lib/madx-web2";
 import { isAuthResponse, requireMadxRouteAuth } from "@/lib/madx-route-auth";
 import { hasDatabaseUrl } from "@/lib/database-url";
 
@@ -18,6 +18,12 @@ export async function POST(req: Request) {
     const amount = Number(body.amount);
     if (!to.trim() || !Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json({ success: false, error: "to + positive amount required" }, { status: 400 });
+    }
+    if (!isLedgerWallet(to)) {
+      return NextResponse.json(
+        { success: false, error: "to must be a wallet address (0x followed by 40 hex characters)" },
+        { status: 400 },
+      );
     }
     const ok = await transfer(getDbPool(), auth.owner, to, amount);
     if (!ok) return NextResponse.json({ success: false, error: "insufficient balance or invalid recipient" }, { status: 400 });
