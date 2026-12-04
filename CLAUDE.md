@@ -55,6 +55,18 @@ Never let the close-out become the record while MASTER goes stale. MASTER first,
   shell globs; `*` already crosses `/` and `**` matches a literal path component). Check the
   **file count** a filter yields, not just its exit code.
 
+## Terminal commands you hand the user — verify first (founder, 2026-12-04)
+
+**Never give a terminal command from memory.** Before any command the user will run (or that you
+tell an agent to run), check it against the installed CLI (`<tool> --help`, `--version`), the
+tool's own shipped docs or skill guides, or a current docs source (the product's MCP server, or a
+web/docs search) — in that order — and say what you checked. Match the user's shell: they are on
+**Windows PowerShell**. No bare `<placeholder>` in a runnable line; say who runs it and from which
+directory. If you could not verify it, say "untested" and give the `--help` check first. Rule:
+`.claude/rules/common-cli-verification.md`; procedure: `.claude/skills/verify-cli-commands/SKILL.md`.
+The incident that earned it: an unverified `orca orchestration worker-start … <slug>` failed twice
+in PowerShell, and was an agent-only form handed to a human.
+
 ## Repo shape
 
 **One repo (founder decision, 2026-11-09).** `The-MDC/MAD-MPP-2.23` is the only code repo: all work

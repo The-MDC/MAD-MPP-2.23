@@ -1,0 +1,27 @@
+# Founder corrections worth carrying between sessions.
+# Same schema as ecc-instincts.yaml. The rule and CLAUDE.md are what bind a session automatically;
+# this file is the memory-style record and is only loaded when imported with /instinct-import.
+
+---
+id: verify-cli-before-giving-commands
+trigger: "when about to give the user a terminal command"
+confidence: 0.95
+domain: workflow
+source: founder-correction-2026-12-04
+source_repo: The-MDC/MAD-MPP-2.23
+---
+
+# Verify the CLI before giving a command
+
+## Action
+
+Check the command against the installed CLI (`--help`), the tool's shipped docs, or a current docs
+source (the product's MCP server, or a docs search) before giving it. The user is on Windows
+PowerShell. No bare `<placeholder>` in a runnable line, say who runs it and from where, and say
+what was checked or mark it untested.
+
+## Evidence
+
+- 2026-12-04: an unverified `orca orchestration worker-start ... --name <slug>` failed twice with
+  "The '<' operator is reserved for future use", and was an agent-only form given to a human.
+- Procedure: `.claude/skills/verify-cli-commands/SKILL.md`. Rule: `.claude/rules/common-cli-verification.md`.
