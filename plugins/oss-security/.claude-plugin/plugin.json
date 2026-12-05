@@ -1,0 +1,5 @@
+{
+  "name": "oss-security",
+  "version": "0.1.0",
+  "description": "Open-source security scanning in one pass: Gitleaks (secrets), Trivy and OSV-Scanner (dependencies), Checkov and Trivy (IaC), Opengrep (code). Merged, de-duplicated, and honest about what was not scanned."
+}
