@@ -67,6 +67,13 @@ directory. If you could not verify it, say "untested" and give the `--help` chec
 The incident that earned it: an unverified `orca orchestration worker-start … <slug>` failed twice
 in PowerShell, and was an agent-only form handed to a human.
 
+## Pull requests — always attach the link (founder, 2026-12-05)
+
+**Whenever you mention a pull request — in chat, in a PR comment, in MASTER, in a close-out — give
+its full URL, not just `#N`.** Form: `https://github.com/The-MDC/MAD-MPP-2.23/pull/<number>`
+(for another repo, that repo's `/pull/<number>`). This applies every time, including when the
+number is only being referred back to, and including lists of merged PRs.
+
 ## Repo shape
 
 **One repo (founder decision, 2026-11-09).** `The-MDC/MAD-MPP-2.23` is the only code repo: all work
