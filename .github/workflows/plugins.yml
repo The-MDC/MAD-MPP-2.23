@@ -1,0 +1,45 @@
+name: Plugin tests
+
+# plugins/ holds the repo's agent plugins (today: oss-security). Its tests use node:test and have no
+# dependencies, so there is nothing to install. Until this workflow existed, a change under plugins/
+# triggered no CI at all (the dark-code gate in verify/scripts/check-gates.mjs caught it after
+# https://github.com/The-MDC/MAD-MPP-2.23/pull/250 added the first files).
+#
+# The paths below are exactly what the test reads: the plugin's own scripts, plus this file. They are
+# duplicated across the two triggers on purpose, because GitHub Actions does not reliably support YAML
+# anchors.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "plugins/**"
+      - ".github/workflows/plugins.yml"
+  push:
+    branches: [ main ]
+    paths:
+      - "plugins/**"
+      - ".github/workflows/plugins.yml"
+
+concurrency:
+  group: plugins-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege, as in the other workflows.
+permissions:
+  contents: read
+
+jobs:
+  oss-security:
+    name: Plugin tests (oss-security)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # A quoted glob, not a directory: since Node 22 `node --test <dir>` treats the argument as a
+      # module path and fails ("Cannot find module"), while the glob finds every *.test.mjs under
+      # plugins/. The tests use canned scanner output, so they prove the plumbing (parsing, merging,
+      # coverage, exit codes, path confinement) and need none of the scanners installed.
+      - name: Run plugin tests
+        run: node --test "plugins/**/*.test.mjs"
