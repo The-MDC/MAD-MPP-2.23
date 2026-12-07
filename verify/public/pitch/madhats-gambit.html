@@ -4044,9 +4044,6 @@ document.querySelectorAll('.market-card').forEach(function(card) {
       btn.classList.remove('dim');
       btn.classList.add(isYes ? 'selected-yes' : 'selected-no');
       btn.style.transform = 'scale(1.06)';
-      // Get the question text for the toast
-      var q = card.querySelector('.market-question');
-      var qText = q ? q.textContent.trim().slice(0, 48) + '…' : 'Market';
       var side = isYes ? '✅ YES' : '❌ NO';
       var odds = btn.querySelector('.odds-val');
       var oddsText = odds ? ' @ ' + odds.textContent : '';

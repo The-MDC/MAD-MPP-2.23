@@ -21,7 +21,7 @@ const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /* ── Markdown ───────────────────────────────────────────────────────── */
 
-const mdCell = (c: Cell) => oneLine(show(c)).replace(/\|/g, "\\|");
+const mdCell = (c: Cell) => oneLine(show(c)).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 
 export function toMarkdown(r: Report): string {
   const out: string[] = [`# ${r.title}`, "", `_Generated ${r.generatedAt} · data source: ${r.source}_`, ""];

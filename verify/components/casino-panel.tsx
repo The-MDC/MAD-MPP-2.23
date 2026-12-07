@@ -16,7 +16,7 @@
 import React, { useState, useRef } from "react";
 import { INK } from "@/lib/gambit-design-tokens";
 import { useGame } from "@/context/game-context";
-import { RARITY_TABLE, isVrsTrigger } from "@/lib/gambit-game-math";
+import { isVrsTrigger } from "@/lib/gambit-game-math";
 import { nextVrsTrigger } from "@/lib/session-vrs";
 import { Lock, Zap, Crown, TrendingUp, TrendingDown } from "lucide-react";
 

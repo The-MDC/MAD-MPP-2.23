@@ -14,7 +14,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Share2, Copy, CheckCheck, Flame, X } from "lucide-react";
+import { Copy, CheckCheck, Flame, X } from "lucide-react";
 
 /** The X (Twitter) mark. lucide-react 1.x dropped every brand icon, so the glyph lives here. */
 function XMark({ className }: { className?: string }) {

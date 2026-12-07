@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Scale, Users, TrendingUp, CheckCircle2 } from "lucide-react";
+import { Scale, TrendingUp, CheckCircle2 } from "lucide-react";
 
 interface Proposal {
   id: string;

@@ -5,15 +5,16 @@ import {
   Rarity, RARITY_TABLE, RARITY_ORDER, streakReward, nextEvolution, EVOLUTION_BURN_COSTS,
   isVrsTrigger, prizeForRank, calculateVictoryProbability, mmrDelta,
   zLiarMeter, ZLiarReading, Combatant, PLATFORM,
-  OVDeck, OV_DECKS, calculateDeltaLimit, DEFAULT_SCENARIOS,
-  shieldPhiRatio,
+  OVDeck, calculateDeltaLimit, DEFAULT_SCENARIOS,
   ShieldStakeInfo, ShieldTier,
-  createShieldOptIn, requestShieldUnstake,
-  isShieldUnstakeComplete, shieldReturnCountdown,
+  requestShieldUnstake,
+  shieldReturnCountdown,
   calculateShieldPayoutFull, calculateShieldPremium,
-  WhaleEligibilityInput,
 } from "../lib/gambit-game-math";
 import { cardRowsToNft, persistableCards, reconcileOwnedCards } from "../lib/card-view";
+
+/** Uniform [0, 1) from the platform's secure generator, so duel rolls cannot be predicted. */
+const secureRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 
 /* ─── Types ─────────────────────────────────────────────────────── */
 
@@ -400,10 +401,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (!card) return null;
     const tier = RARITY_TABLE[card.rarity];
     const user: Combatant = { powerLevel: tier.powerScore, stage: card.stage, durability: card.durability, cloutMultiplier: tier.cloutMultiplier };
-    const oppName = OPPONENTS[Math.floor(Math.random() * OPPONENTS.length)];
-    const opp: Combatant = { powerLevel: 500 + Math.random() * 8000, stage: 1 + Math.floor(Math.random() * 6), durability: 0.6 + Math.random() * 0.4, cloutMultiplier: 1 + Math.random() * 6 };
+    const oppName = OPPONENTS[Math.floor(secureRandom() * OPPONENTS.length)];
+    const opp: Combatant = { powerLevel: 500 + secureRandom() * 8000, stage: 1 + Math.floor(secureRandom() * 6), durability: 0.6 + secureRandom() * 0.4, cloutMultiplier: 1 + secureRandom() * 6 };
     const pWin = calculateVictoryProbability(user, opp);
-    const won = Math.random() < pWin;
+    const won = secureRandom() < pWin;
     const delta = Math.round(mmrDelta(won, pWin, user));
     setUserMmr(m => Math.max(0, m + delta));
     setLadder(prev => { const next = prev.map(e => e.isUser ? { ...e, mmr: Math.max(0, e.mmr + delta) } : e); next.sort((a, b) => b.mmr - a.mmr); return next.map((e, i) => ({ ...e, rank: i + 1 })); });

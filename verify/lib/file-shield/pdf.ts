@@ -55,7 +55,7 @@ function hexString(h: string): string {
 export function textFromContent(content: string): string {
   if (!/\bBT\b/.test(content)) return "";
   const out: string[] = [];
-  const re = /\((?:\\.|[^\\)])*\)\s*(?:Tj|'|")|\[((?:\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>|[^\]])*)\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj|(T\*|\b(?:Td|TD|Tm|ET)\b)/g;
+  const re = /\((?:\\.|[^\\)])*\)\s*(?:Tj|'|")|\[((?:\((?:\\.|[^\\)])*\)|<[0-9A-Fa-f\s]*>|[^\]()<])*)\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj|(T\*|\b(?:Td|TD|Tm|ET)\b)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(content))) {
     const whole = m[0];

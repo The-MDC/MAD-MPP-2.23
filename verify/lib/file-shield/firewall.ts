@@ -42,8 +42,13 @@ export function firewallText(input: string, opts: { redactPersonal?: boolean } =
   // scripts and active HTML first (with their contents), then any remaining tag
   t = t.replace(/<\s*(script|style|iframe|object|embed|svg|math|template|noscript)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, () => { removed.scripts++; return " [active content removed] "; });
   t = t.replace(/<\s*(script|iframe|object|embed|svg|link|meta|base|form|input)\b[^>]*>/gi, () => { removed.scripts++; return " [active content removed] "; });
-  t = t.replace(/\bon[a-z]{3,20}\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, () => { removed.scripts++; return ""; });
-  t = t.replace(/<\/?[a-z][a-z0-9-]*\b[^>]{0,500}>/gi, () => { removed.html++; return ""; });
+  // repeat until stable, so removing one match cannot assemble another
+  let before: string;
+  do {
+    before = t;
+    t = t.replace(/\bon[a-z]{3,20}\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, () => { removed.scripts++; return ""; });
+    t = t.replace(/<\/?[a-z][a-z0-9-]*\b[^>]{0,500}>/gi, () => { removed.html++; return ""; });
+  } while (t !== before);
 
   // links: images out, dangerous schemes out, the rest defanged so nothing is clickable or fetched
   t = t.replace(/!\[[^\]]{0,300}\]\([^)]{0,2000}\)/g, () => { removed.images++; return "[image removed]"; });

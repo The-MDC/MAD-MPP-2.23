@@ -27,7 +27,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useGame } from "@/context/game-context";
-import { PLATFORM, STAKING_TIERS, getStakingTier } from "@/lib/gambit-game-math";
+import { PLATFORM, getStakingTier } from "@/lib/gambit-game-math";
 import GambitInstrumentCluster from "@/components/gambit-instrument-cluster";
 import PlatformCarousel from "@/components/platform-carousel";
 import UnpackedCardsCarousel from "@/components/unpacked-cards-carousel";

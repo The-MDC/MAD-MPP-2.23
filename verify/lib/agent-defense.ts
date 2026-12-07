@@ -81,15 +81,23 @@ export function sanitizeHistory(raw: unknown): { role: "user" | "assistant"; con
 
 /* ── output hygiene ─────────────────────────────────────────────────── */
 
+/** Strips tags until none are left, so a nested one cannot rebuild itself. */
+function stripHtml(s: string): string {
+  let before: string;
+  do { before = s; s = s.replace(/<\/?[a-z][^>]*>/gi, ""); } while (s !== before);
+  return s;
+}
+
 export function cleanModelOutput(raw: string, max = 700): { text: string; leaked: boolean } {
   const leaked = raw.includes(CANARY);
-  const text = raw
+  const unlinked = raw
     .replace(new RegExp(CANARY, "g"), "")
+    .replace(ZERO_WIDTH, "")                           // first, so it cannot hide a tag or link
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")              // markdown images: the classic exfiltration channel
-    .replace(/\[([^\]]*)\]\((?:https?:)?\/\/[^)]*\)/g, "$1") // external markdown links keep only their text
-    .replace(/<\/?[a-z][^>]*>/gi, "")                  // any HTML
+    .replace(/\[([^\]]*)\]\((?:https?:)?\/\/[^)]*\)/g, "$1"); // external markdown links keep only their text
+  const text = stripHtml(unlinked)
     .replace(/https?:\/\/\S+/gi, "")                   // bare URLs
-    .replace(ZERO_WIDTH, "").replace(CONTROL, "")
+    .replace(CONTROL, "")
     .replace(/\s+/g, " ").trim()
     .slice(0, max);
   return { text, leaked };

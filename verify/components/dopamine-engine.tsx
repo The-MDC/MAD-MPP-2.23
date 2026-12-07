@@ -19,7 +19,7 @@ import { VRS_TRIGGERS, LOSS_AVERSION, streakReward } from "@/lib/gambit-game-mat
 import { Flame, Zap, TrendingUp, TrendingDown, Sparkles } from "lucide-react";
 
 export default function DopamineEngine() {
-  const { streak, recordPick, vrsFlash, chaosMeter, madCredits, adjustCredits, cards } = useGame();
+  const { streak, recordPick, vrsFlash, chaosMeter, madCredits, adjustCredits } = useGame();
   const [lastResult, setLastResult] = useState<{ won: boolean; vrs: boolean; perk: string; mult: number } | null>(null);
   const [nearMiss, setNearMiss] = useState(false);
 

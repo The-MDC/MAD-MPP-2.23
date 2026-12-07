@@ -18,7 +18,6 @@
  * Exit code 0 only when, after the copy, no table has more rows on Neon than on Supabase.
  */
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 
 const apply = process.argv.includes("--apply");
 const BATCH = 500;
@@ -29,8 +28,10 @@ function fail(msg) {
   process.exit(1);
 }
 
-const neonUrl = process.env.NEON_URL || fail("NEON_URL is not set");
-const supaUrl = process.env.SUPABASE_URL || fail("SUPABASE_URL is not set");
+const neonUrl = process.env.NEON_URL;
+const supaUrl = process.env.SUPABASE_URL;
+if (!neonUrl) fail("NEON_URL is not set");
+if (!supaUrl) fail("SUPABASE_URL is not set");
 if (!/^postgres(ql)?:\/\//.test(neonUrl)) fail("NEON_URL is not a postgres URL");
 if (!/^postgres(ql)?:\/\//.test(supaUrl)) fail("SUPABASE_URL is not a postgres URL");
 if (neonUrl === supaUrl) fail("NEON_URL and SUPABASE_URL are the same database");

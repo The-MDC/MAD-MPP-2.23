@@ -56,8 +56,8 @@ const gh = (a, input) => execFileSync("gh", a, { encoding: "utf8", input });
 const top = git("rev-parse", "--show-toplevel");
 const repo =
   opts.repo ||
-  (git("remote", "get-url", "origin").match(/github\.com[:/](.+?)(?:\.git)?$/) ?? [])[1] ||
-  fail("could not work out owner/name from the origin remote; pass --repo");
+  (git("remote", "get-url", "origin").match(/github\.com[:/](.+?)(?:\.git)?$/) ?? [])[1];
+if (!repo) fail("could not work out owner/name from the origin remote; pass --repo");
 
 const toRepoPath = (p) => path.relative(top, path.resolve(p)).split(path.sep).join("/");
 /**

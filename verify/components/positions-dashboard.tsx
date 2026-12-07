@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from "react";
 import { INK } from "@/lib/gambit-design-tokens";
 import { useGame } from "@/context/game-context";
-import { shieldPhiRatio, garchUpdate, PHI, PLATFORM, shieldReturnCountdown } from "@/lib/gambit-game-math";
+import { shieldPhiRatio, garchUpdate, PLATFORM, shieldReturnCountdown } from "@/lib/gambit-game-math";
 import { Shield, ShieldOff, ShieldCheck, TrendingUp, TrendingDown, Clock, Zap, Timer, Radar, Brain, Loader2 } from "lucide-react";
 import WalletGateway from "./wallet-gateway";
 
@@ -34,7 +34,7 @@ function elapsed(ms: number): string {
 }
 
 export default function PositionsDashboard() {
-  const { positions, resolvePosition, shieldTogglePosition, requestShieldUnstake, madCredits } = useGame();
+  const { positions, resolvePosition, shieldTogglePosition, requestShieldUnstake } = useGame();
   // Deterministic first paint (the page is prerendered): a clock-derived σ²
   // in initial state differs between build time and hydration (React #418).
   // The live reading lands on mount, then every 3 s.

@@ -166,7 +166,7 @@ export async function scanFeeds(f: Fetch, feeds: string[], now = Date.now()): Pr
       out.push({
         source: /releases\.atom$/.test(s.value.url) ? "release-feed" : "feed",
         title: e.title || "(untitled)", why: `Maintainers flagged security content${e.text ? `: ${e.text.slice(0, 160)}` : ""}`,
-        link, affectsUs: /next\.js|react|node-postgres|nodejs/i.test(`${s.value.url} ${e.title}`), date: e.date.slice(0, 10), rank: 40 + (host.endsWith("nodejs.org") ? 10 : 0),
+        link, affectsUs: /next\.js|react|node-postgres|nodejs/i.test(`${s.value.url} ${e.title}`), date: e.date.slice(0, 10), rank: 40 + (host === "nodejs.org" || host.endsWith(".nodejs.org") ? 10 : 0),
       });
     }
   }

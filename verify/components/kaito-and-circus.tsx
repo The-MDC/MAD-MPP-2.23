@@ -142,7 +142,7 @@ export function KaitoPriceTicker({ deck, stake = 500 }: { deck?: OVDeck; stake?:
 import { DEFAULT_SCENARIOS, OV_DECKS, OVDeck } from "@/lib/gambit-game-math";
 import { ZapIcon, TrendingUp, TrendingDown, RefreshCcw, Loader2 } from "lucide-react";
 import { useGame } from "@/context/game-context";
-import { calculateDeltaLimit, resolveScenarioPick } from "@/lib/gambit-game-math";
+import { calculateDeltaLimit } from "@/lib/gambit-game-math";
 import AuthModal from "./auth-modal";
 
 // Type for the LLM generated scenario

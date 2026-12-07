@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import ConvictionCharts from "@/components/conviction-charts";
 import WhitepaperSheet from "@/components/whitepaper-sheet";
-import { Sparkles, HelpCircle, Shield, Globe, Compass, ExternalLink, RotateCcw } from "lucide-react";
+import { Sparkles, HelpCircle, Shield, RotateCcw } from "lucide-react";
 import { useMpp } from "@/context/mpp-context";
 
 export default function WorkbenchPage() {

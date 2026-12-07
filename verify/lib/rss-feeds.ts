@@ -145,8 +145,9 @@ function matchTag(block: string, tag: string): string {
 
 function decodeXml(s: string): string {
   return s
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'");
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&"); // last, so "&amp;lt;" stays "&lt;"
 }
 
 export async function fetchFeed(source: FeedSource, timeoutMs = 6000): Promise<FeedItem[]> {

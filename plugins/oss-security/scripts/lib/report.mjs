@@ -15,7 +15,7 @@ const VERDICT_TEXT = {
   "no-coverage": "NOTHING WAS SCANNED. No scanner ran successfully, so there is no evidence either way.",
 };
 
-const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+const cell = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 
 function installHint(i) {
   if (!i) return "";

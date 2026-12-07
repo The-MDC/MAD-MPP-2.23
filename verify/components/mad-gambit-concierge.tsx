@@ -135,8 +135,6 @@ function riskLabel(v: number): string {
   return "MAX DEGEN";
 }
 
-const BACKEND_URL = "";
-
 const RAPPORT_KEY = "mg_rapport";
 function loadRapport(): Rapport {
   return sanitizeRapport(JSON.parse(localStorage.getItem(RAPPORT_KEY) || "null")) ?? emptyRapport();

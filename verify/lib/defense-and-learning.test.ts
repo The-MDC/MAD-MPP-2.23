@@ -237,7 +237,7 @@ describe("security intel", () => {
     const fake = (async (url: string) => {
       if (url.includes("querybatch")) return new Response(JSON.stringify({ results: [{ vulns: [{ id: "GHSA-aaaa-bbbb-cccc" }] }] }));
       if (url.includes("/v1/vulns/")) return new Response(JSON.stringify({ summary: "Bad <b>bug</b>", published: "2026-10-30T00:00:00Z", database_specific: { severity: "HIGH" }, affected: [{ ranges: [{ events: [{ introduced: "0" }, { fixed: "16.4.0" }] }] }] }));
-      if (url.includes("cisa.gov")) return new Response(JSON.stringify({ vulnerabilities: [{ cveID: "CVE-2026-9", vendorProject: "Node.js", product: "Node.js", vulnerabilityName: "Exploited thing", dateAdded: "2026-10-25", requiredAction: "Apply updates." }, { cveID: "CVE-2026-8", vendorProject: "Acme", product: "Toaster", vulnerabilityName: "n/a", dateAdded: "2026-10-25", requiredAction: "x" }] }));
+      if (url.startsWith("https://www.cisa.gov/")) return new Response(JSON.stringify({ vulnerabilities: [{ cveID: "CVE-2026-9", vendorProject: "Node.js", product: "Node.js", vulnerabilityName: "Exploited thing", dateAdded: "2026-10-25", requiredAction: "Apply updates." }, { cveID: "CVE-2026-8", vendorProject: "Acme", product: "Toaster", vulnerabilityName: "n/a", dateAdded: "2026-10-25", requiredAction: "x" }] }));
       if (url.includes("vulnerability.xml")) return new Response(`<rss><channel><item><title>Security releases for Node</title><link>https://nodejs.org/en/blog/vulnerability/x</link><pubDate>Fri, 30 Oct 2026 00:00:00 GMT</pubDate><description>CVE-2026-7 fixed</description></item></channel></rss>`);
       throw new Error("offline");
     }) as unknown as typeof fetch;

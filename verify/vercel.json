@@ -30,6 +30,7 @@
       ]
     }
   ],
+  "rewrites": [{ "source": "/favicon.ico", "destination": "/icon.png" }],
   "git": {
     "deploymentEnabled": {
       "main": false

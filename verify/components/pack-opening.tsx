@@ -10,7 +10,7 @@
 import React, { useState, useCallback } from "react";
 import { useGame } from "@/context/game-context";
 import {
-  openCardPack, PLATFORM, RARITY_TABLE, type Rarity,
+  openCardPack, PLATFORM, type Rarity,
 } from "@/lib/gambit-game-math";
 import { NftCardView } from "@/components/nft-card";
 import { Gift, Sparkles, Lock, ChevronRight } from "lucide-react";
@@ -28,7 +28,7 @@ const RARITY_ANIMATION: Record<Rarity, string> = {
 };
 
 export default function PackOpening() {
-  const { madCredits, adjustCredits, cards, setCards } = useGame();
+  const { madCredits, adjustCredits, setCards } = useGame();
   const [phase, setPhase] = useState<"idle" | "opening" | "revealed">("idle");
   const [revealedCards, setRevealedCards] = useState<RevealedCard[]>([]);
   const [revealIndex, setRevealIndex] = useState(-1); // which slot is flipping
@@ -133,7 +133,6 @@ export default function PackOpening() {
             {Array.from({ length: PLATFORM.CARD_PACK_SIZE }).map((_, slot) => {
               const card = revealedCards[slot];
               const revealed = slot <= revealIndex;
-              const tier = card ? RARITY_TABLE[card.rarity] : null;
               const anim = card ? RARITY_ANIMATION[card.rarity] : "";
 
               return (
