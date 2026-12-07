@@ -1,6 +1,6 @@
 ---
 name: neon-vercel-integration
-description: Understand and operate Neon Postgres + Vercel integration patterns — the Vercel-Managed (native) integration, the Neon-Managed (connectable account) integration, and a fully custom GitHub-Actions branch-per-PR setup like this repo's neon-pr-branch.yml. Use when diagnosing a broken Neon preview-branch workflow, deciding whether to migrate off a custom Actions-based setup, wiring migrations-as-code into preview deployments, tracking down orphaned/archived Neon branches, or explaining DATABASE_URL / preview-branch environment variable behavior on Vercel. Triggers on "Neon", "DATABASE_URL", "preview branch", "NEON_API_KEY", "neon-pr-branch", "Vercel Postgres", "branch-per-PR", "Neon migration".
+description: Understand and operate Neon Postgres + Vercel integration patterns — the Vercel-Managed (native) integration, the Neon-Managed (connectable account) integration, and a fully custom GitHub-Actions branch-per-PR setup (this repo's former neon-pr-branch.yml, since removed; the repo is migrating to Supabase, see the status note in the body). Use when diagnosing a broken Neon preview-branch workflow, deciding whether to migrate off a custom Actions-based setup, wiring migrations-as-code into preview deployments, tracking down orphaned/archived Neon branches, or explaining DATABASE_URL / preview-branch environment variable behavior on Vercel. Triggers on "Neon", "DATABASE_URL", "preview branch", "NEON_API_KEY", "neon-pr-branch", "Vercel Postgres", "branch-per-PR", "Neon migration".
 ---
 
 # Neon + Vercel Integration Patterns
@@ -15,7 +15,7 @@ Three distinct ways a Vercel project gets a per-preview-deployment Neon Postgres
 | Vercel project → **Storage** tab shows a Neon database, org named `Vercel: <name>` in the Neon Console, env vars auto-injected with no visible connection string in your own env var settings | **A — Vercel-Managed** (aka Neon Postgres Native Integration) |
 | A Neon project you already owned, connected to Vercel via the "Connectable Account" flow, billed directly by Neon | **B — Neon-Managed** |
 
-MAD-MPP-2.23 runs **Path C** (`.github/workflows/neon-pr-branch.yml`) — a hand-rolled version of what Path A gives you for free. This is why the NEON_API_KEY 401 problem blocks *branch creation for every PR*, not just one project: in Path C, that key is a single point of failure you own; in Path A, Vercel manages the credential lifecycle for you.
+**Status, verified 2026-12-05: this repo is moving off Neon.** It used to run **Path C** (`.github/workflows/neon-pr-branch.yml`), but that workflow no longer exists and no workflow reads `NEON_API_KEY` or `NEON_PROJECT_ID`. The target database is Supabase (project `MADGambit-MMP`, migrations 0001–0031 applied and checked live), and production is still believed to be on the **Vercel-managed Neon database (Path A)** until the cutover in `docs/MAD_GAMBIT_MASTER.md` PART 0 §4 is finished. So: use the Path A section for the live Neon database, treat the Path C sections as history (they explain the old 401/422 failures), and for the migration itself follow MASTER §4 with `verify/scripts/neon-to-supabase.mjs` and `verify/scripts/vercel-db-env.mjs`. Do not recreate a Neon branch workflow. After cutover, remove the Neon-era fallbacks in `verify/lib/database-url.ts` (see MASTER §4), and this skill can be retired.
 
 ## Path A — Vercel-Managed Integration (the native one)
 
@@ -55,7 +55,7 @@ Source: https://neon.com/docs/guides/neon-managed-vercel-integration (not fetche
 
 Use when the team already has a Neon account/project and wants to keep Neon as the billing relationship, just linking it to Vercel for env var injection. Branch cleanup here is **git-branch-deletion-driven**, not deployment-deletion-driven — the opposite of Path A, and arguably the more intuitive behavior for a `create-on-PR-open, delete-on-PR-close` mental model.
 
-## Path C — Custom GitHub Actions (what this repo runs today)
+## Path C — Custom GitHub Actions (this repo's former setup; the workflow has been removed)
 
 `.github/workflows/neon-pr-branch.yml` calls `neondatabase/create-branch-action` on `pull_request: opened/reopened` and `neondatabase/delete-branch-action` on `closed`, authenticated with a `NEON_API_KEY` repo secret and a `NEON_PROJECT_ID` repo variable. This gives full control (e.g. running migrations as an explicit workflow step) at the cost of owning the whole lifecycle yourself — including credential rotation.
 
