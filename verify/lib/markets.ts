@@ -1,7 +1,7 @@
 /**
  * MAD Gambit — Prediction-market ledger (Part W).
  *
- * Neon data access for markets / bets / audit_log (sql/0007_markets.sql). Raw
+ * Postgres data access for markets / bets / audit_log (sql/0007_markets.sql). Raw
  * pg + typed mappers (no ORM). Fee/creator splits stay in gambit-game-math
  * (splitFee) — this module is the persistence + query layer.
  */

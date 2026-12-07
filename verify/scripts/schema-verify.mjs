@@ -15,10 +15,11 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { tlsFor } from "../lib/db-tls.ts";
 import { evaluateSchema, schemaInventory } from "./lib/schema-inventory.mjs";
 
 const { Client } = pg;
-const FALLBACK_DATABASE_URL_KEYS = ["NEON_SKY_PARK_DATABASE_URL", "NEO_DATABASE_URL"];
+const FALLBACK_DATABASE_URL_KEYS = ["POSTGRES_URL_NON_POOLING", "POSTGRES_URL"];
 const SQL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "sql");
 
 const connectionString = process.env.DATABASE_URL
@@ -40,7 +41,7 @@ if (inventory.migrations.length === 0 || inventory.tables.length === 0) {
   process.exit(1);
 }
 
-const client = new Client({ connectionString });
+const client = new Client(tlsFor(connectionString));
 try {
   await client.connect();
   const [{ rows: migrations }, { rows: extensions }, { rows: tables }] = await Promise.all([

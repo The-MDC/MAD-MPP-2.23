@@ -6,7 +6,7 @@
  * Next renders this instantly on navigation while a server segment resolves.
  * Without it the previous route stays frozen on screen with no acknowledgement
  * of the click — the single most common cause of "it feels slow" on an app
- * whose routes hit Neon before they can paint.
+ * whose routes hit Postgres before they can paint.
  *
  * This is a SKELETON, not a spinner, and that is deliberate: it reserves the
  * same boxes the real instrument panels occupy, so the layout doesn't jump when

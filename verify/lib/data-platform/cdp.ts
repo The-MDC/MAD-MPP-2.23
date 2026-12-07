@@ -1,6 +1,6 @@
 /**
  * MAD Gambit — Data Platform: CDP profiles (V1)
- * A wallet's rolling profile, upserted on each event. Raw `pg` over Neon.
+ * A wallet's rolling profile, upserted on each event. Raw `pg` over Postgres.
  */
 import type { Pool } from "pg";
 import type { CdpProfile, PlatformEvent } from "./types";

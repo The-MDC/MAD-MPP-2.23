@@ -3,7 +3,7 @@
 /**
  * MAD Gambit — Markets Panel (Part W)
  * The real prediction-market surface: lists markets from /api/v1/markets, lets
- * you spin up a new one, and shows YES/NO odds + volume. Live against Neon when
+ * you spin up a new one, and shows YES/NO odds + volume. Live against the database when
  * configured; clean empty state otherwise. Skin-aware design system (no external assets).
  */
 import React, { useEffect, useState } from "react";
@@ -122,7 +122,7 @@ export default function MarketsPanel() {
       </div>
 
       <div style={{ fontSize: 7, color: skin.muted, marginTop: 12, lineHeight: 1.5 }}>
-        Live against Neon when configured. Betting settles on-chain (Phase 3) — POST /api/v1/bets records the wager.
+        Live against the database when configured. Betting settles on-chain (Phase 3) — POST /api/v1/bets records the wager.
       </div>
     </div>
   );

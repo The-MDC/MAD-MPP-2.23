@@ -3,13 +3,14 @@
  *
  * Proves the real backend path end-to-end against DATABASE_URL: it writes and
  * reads a row in every core table the API depends on, then ROLLS BACK so no test
- * data persists. If this passes in CI (against the ephemeral Neon branch), the
+ * data persists. If this passes in CI (against CI's throwaway Postgres), the
  * schema is genuinely applied and the app's live read/write path works — this is
  * the check that separates a real backend from a demo-only facade.
  *
  *   DATABASE_URL=postgres://... node scripts/db-smoke.mjs
  */
 import pg from "pg";
+import { tlsFor } from "../lib/db-tls.ts";
 
 const { Client } = pg;
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -23,13 +24,13 @@ function assert(cond, msg) {
 }
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL ?? process.env.NEON_SKY_PARK_DATABASE_URL ?? process.env.NEO_DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.POSTGRES_URL;
   if (!connectionString) {
     console.error("❌ DATABASE_URL not set — cannot smoke-test.");
     process.exit(1);
   }
 
-  const client = new Client({ connectionString });
+  const client = new Client(tlsFor(connectionString));
   await client.connect();
   await client.query("BEGIN");
   try {

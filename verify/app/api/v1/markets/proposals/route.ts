@@ -11,7 +11,7 @@ import { hasDatabaseUrl } from "@/lib/database-url";
 /**
  * GET /api/v1/markets/proposals — auto-generated, classified market proposals
  * ("Markets for Today") from recent scandal signals. Reads gdelt_signals from
- * Neon when configured; otherwise runs a few demo headlines through the SAME real
+ * Postgres when configured; otherwise runs a few demo headlines through the SAME real
  * classifier so the surface always renders (demo DATA, real math).
  *
  * Each proposal is typed progression / saga / zliar / perp and ranked by score.

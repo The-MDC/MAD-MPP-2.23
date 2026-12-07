@@ -11,7 +11,7 @@
  *   sweepDue                    the cron entry: closes markets whose time has passed and cancels (refunds) the ones
  *                               nobody resolved before deadline + fallback_after. Idempotent.
  *
- * Not wired into a route yet. Production still runs the Neon database, which has no 0027, so nothing imports this
+ * Not wired into a route yet. Production's database has 0027 since the move to Supabase, but nothing imports this
  * until the Supabase cutover. SERVER ONLY.
  */
 import type { Pool, PoolClient } from "pg";

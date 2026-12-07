@@ -26,7 +26,7 @@ const DEMO: DopamineMetrics = {
 };
 
 /**
- * GET /api/v1/dopamine/metrics — real platform pulse aggregated from Neon:
+ * GET /api/v1/dopamine/metrics — real platform pulse aggregated from Postgres:
  * open markets, pending bets, 24h volume, a Chaos Meter from recent GCAM scandal
  * velocity (gdelt_signals), 24h event count, and the hottest scandal signals.
  * Degrades to a zeroed "demo" object so the carousel always renders.

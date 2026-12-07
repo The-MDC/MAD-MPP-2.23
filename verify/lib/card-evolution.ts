@@ -3,7 +3,7 @@
  *
  * Living MADCards: virtual off-chain stats that evolve through battles /
  * predictions / saga contributions, only minted on-chain at max level (L3+).
- * Faithful TS port of the Card-Evolution + VRF handoff's math, plus Neon
+ * Faithful TS port of the Card-Evolution + VRF handoff's math, plus Postgres
  * persistence (raw pg + typed mappers — no ORM).
  *
  * The on-chain VRF mint (EvolutionVRFConsumer.sol) is the gated final step; this
@@ -122,7 +122,7 @@ export function evolve(stats: CardStats, ownerMADConv: number, now: number = Dat
   };
 }
 
-/* ── Neon persistence (untyped query + typed mapper) ─────────────────── */
+/* ── Postgres persistence (untyped query + typed mapper) ─────────────────── */
 
 interface RawCardStatsRow {
   id: string;

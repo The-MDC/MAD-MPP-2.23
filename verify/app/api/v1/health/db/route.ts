@@ -3,7 +3,7 @@ import { checkDatabaseHealth } from "@/lib/storage-health";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/v1/health/db — safe Neon/Postgres readiness signal. */
+/** GET /api/v1/health/db — safe Postgres readiness signal. */
 export async function GET() {
   const database = await checkDatabaseHealth();
   if (!database.configured) {

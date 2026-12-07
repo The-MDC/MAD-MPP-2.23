@@ -3,7 +3,7 @@
 /**
  * MAD Gambit — $MADx (Beta) Wallet.
  * The web2 onboarding token surface: mirrors the on-chain $MADx (balance, mint-to-
- * cap onboard/buy, staking into STAKING_TIERS with APY, claim) against the Neon
+ * cap onboard/buy, staking into STAKING_TIERS with APY, claim) against the Postgres
  * credit engine (/api/v1/madx/*). Clearly labelled BETA. Skin-aware, degrade-safe.
  */
 import React, { useCallback, useEffect, useState } from "react";

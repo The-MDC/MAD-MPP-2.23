@@ -27,7 +27,7 @@ export async function GET() {
 /**
  * POST /api/v1/gdelt/whitelist — add/update a celebrity (Part S). This is the
  * serverless-native "hot reload": the write busts the in-memory cache so the
- * next read re-queries Neon — no file watcher, no eBPF, no kernel probe.
+ * next read re-queries Postgres — no file watcher, no eBPF, no kernel probe.
  */
 /**
  * OPERATOR ONLY (CRON_SECRET) for writes. The whitelist decides which subjects

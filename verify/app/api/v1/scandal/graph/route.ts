@@ -6,7 +6,7 @@ import { hasDatabaseUrl } from "@/lib/database-url";
 /**
  * GET /api/v1/scandal/graph — the scandal co-occurrence graph (in-app GraphRAG
  * analog): who showed up together in scandals, weighted by frequency + heat, with
- * the marquee cross-faction rivalry surfaced. Neon-backed when configured; demo
+ * the marquee cross-faction rivalry surfaced. Postgres-backed when configured; demo
  * rows through the SAME real graph builder otherwise.
  */
 export const dynamic = "force-dynamic";

@@ -6,7 +6,7 @@
  *
  * Serverless-native by design: there is NO file watcher / eBPF / bpftrace /
  * chokidar here — those cannot run on Vercel (ephemeral, sandboxed, no kernel
- * access). The celebrity whitelist lives in Neon (lib/whitelist.ts) and is read
+ * access). The celebrity whitelist lives in Postgres (lib/whitelist.ts) and is read
  * per-request with a short cache, not hot-reloaded from disk via a kernel probe.
  */
 

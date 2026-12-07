@@ -30,7 +30,7 @@
  * ── Storage: logs, deliberately, not Postgres ─────────────────────────
  * Reports land in `console.warn` with a stable `[csp-report]` prefix, which
  * makes them greppable in Vercel runtime logs — the channel this project
- * already uses to read production behaviour. They are NOT written to Neon,
+ * already uses to read production behaviour. They are NOT written to Postgres,
  * and that is a decision rather than an omission: this endpoint is
  * necessarily unauthenticated (see below), and an unauthenticated endpoint
  * that writes a row per request is an abuse amplifier pointed at the

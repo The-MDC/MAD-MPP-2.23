@@ -46,7 +46,7 @@ Never let the close-out become the record while MASTER goes stale. MASTER first,
   is still no `npm install`, but the local type-check, lint, gates and tests do run through a temporary junction to a checkout
   that has `node_modules` (MASTER PART 0 §7); CI is the verification of record. **Never
   hand-edit `package-lock.json`** — every CI job runs `npm ci`.
-- **`*.neon.tech` and TCP 5432 are blocked.** No agent can inspect or migrate the database.
+- **The database is Supabase** (project MADGambit-MMP). A cloud agent container may not reach TCP 5432 or 6543.
 - **Cross-org `add_repo` is refused** — this session is scoped to owner `maddegen`.
 - **A green gate is not evidence until you confirm it is looking at something.** Three
   separate gates in this repo have silently scanned nothing: `contracts/script/**` outside
@@ -96,5 +96,5 @@ the Vercel Hobby plan cannot deploy it until the team is on Pro. Check material 
 were explicitly evaluated and rejected. Marked *"Settled. Do not reopen without a new ADR
 superseding this one."*
 
-**Hosting: staying on Vercel + Neon** (decided 2026-08-18). MASTER Part VIII is the migration
+**Hosting: Vercel + Supabase** (database moved off Neon 2026-12-07). MASTER Part VIII is the migration
 audit, retained as a **contingency with named reopen triggers** — not a pending proposal.

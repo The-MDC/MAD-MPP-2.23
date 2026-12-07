@@ -1,5 +1,5 @@
 /**
- * MAD Shield — Neon data access (Part P, P-2).
+ * MAD Shield — Postgres data access (Part P, P-2).
  *
  * Thin persistence layer over `shield_positions` (sql/0002_shield.sql). The
  * Shield economics live in `gambit-game-math.ts`; this module only records and
