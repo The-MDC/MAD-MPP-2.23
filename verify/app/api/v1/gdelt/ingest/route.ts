@@ -33,8 +33,8 @@ function asEmotions(v: unknown): EmotionScores {
 
 /**
  * POST /api/v1/gdelt/ingest — ingest one GDELT record: parse → filter by the
- * Neon celebrity whitelist → score → persist to gdelt_signals (Part S). No file
- * watcher / eBPF anywhere; the whitelist is read from Neon. Degrades to a
+ * Postgres celebrity whitelist → score → persist to gdelt_signals (Part S). No file
+ * watcher / eBPF anywhere; the whitelist is read from Postgres. Degrades to a
  * non-persisted score when DATABASE_URL is absent.
  */
 /**

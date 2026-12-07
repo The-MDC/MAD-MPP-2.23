@@ -7,7 +7,7 @@ import { hasDatabaseUrl } from "@/lib/database-url";
  * GET /api/v1/scandal/decide — runs the Scandal Scraper 5-gate decision tree over
  * recent gdelt_signals and returns the triggers (chaos_fusion / crossover /
  * scandal_pack / live_ticker_only / ignore), with Chaos Fusion metadata attached
- * to the chaos hits. Reads Neon when configured; otherwise runs the SAME real
+ * to the chaos hits. Reads Postgres when configured; otherwise runs the SAME real
  * decision tree over demo rows so the surface always renders (demo DATA, real math).
  */
 export const dynamic = "force-dynamic";

@@ -2,7 +2,7 @@
  * MAD Gambit — celebrity whitelist (Part S build).
  *
  * The serverless-native replacement for the eBPF/chokidar "hot-reload a JSON
- * file" pattern (which cannot run on Vercel). The whitelist lives in Neon and is
+ * file" pattern (which cannot run on Vercel). The whitelist lives in Postgres and is
  * read per-request with a short per-instance TTL cache; writes bust the cache,
  * so the next read re-queries — an effective "hot reload" with no kernel probe,
  * no long-running watcher process, and correct behaviour across serverless

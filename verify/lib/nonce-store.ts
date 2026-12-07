@@ -3,7 +3,7 @@
  *
  * The previous store was a per-process `Map`, so a nonce issued by one Vercel
  * instance was unknown to the next → sign-in fails intermittently, and replay
- * protection is only as wide as one instance. This backs nonces with Neon
+ * protection is only as wide as one instance. This backs nonces with Postgres
  * Postgres instead (our stack — no Redis dependency), falling back to an
  * in-memory Map only when DATABASE_URL is unset (local/demo, single instance).
  *

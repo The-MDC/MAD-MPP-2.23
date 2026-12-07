@@ -17,6 +17,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import pg from "pg";
+import { tlsFor } from "../lib/db-tls.ts";
 
 const { Client } = pg;
 const SQL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "sql");
@@ -28,19 +29,18 @@ async function main() {
     return;
   }
 
-  const connectionString = process.env.DATABASE_URL ?? process.env.NEON_SKY_PARK_DATABASE_URL ?? process.env.NEO_DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.POSTGRES_URL;
   if (!connectionString) {
     console.error("❌ DATABASE_URL not set — nothing to migrate against.");
     process.exit(1);
   }
 
-  const client = new Client({ connectionString });
+  const client = new Client(tlsFor(connectionString));
   try {
     await client.connect();
   } catch (err) {
     console.error(`❌ could not connect to Postgres: ${err.message}`);
-    console.error("   Hint: on Neon, a quota-suspended compute drops connections until the");
-    console.error("   quota resets or the plan is upgraded — check the project's Usage page.");
+    console.error("   Hint: a paused Supabase project refuses connections until it is restored.");
     console.error("   To ship a build anyway (deliberately), set SKIP_MIGRATIONS=1.");
     process.exit(1);
   }

@@ -3,7 +3,7 @@
 /**
  * MAD Gambit — Dopamine Metrics Carousel (Part Y). The live platform pulse,
  * wired to REAL data (/api/v1/dopamine/metrics → markets/bets/gdelt_signals/
- * events_stream on Neon): Active Bets, a Chaos Meter from GCAM scandal velocity,
+ * events_stream on Postgres): Active Bets, a Chaos Meter from GCAM scandal velocity,
  * Markets, 24h Volume, and the hottest scandal. Skin-aware; reduced-motion safe.
  */
 import React, { useEffect, useState } from "react";

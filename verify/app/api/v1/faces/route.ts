@@ -9,7 +9,7 @@ import { legCountdown } from "@/lib/lunar-legs";
 /**
  * GET /api/v1/faces?limit=&mode= — the FIVE FACES book.
  *
- * Live from Neon when configured; otherwise demo subjects through the real
+ * Live from Postgres when configured; otherwise demo subjects through the real
  * decomposition (demo DATA, real math). Both paths return the same shape,
  * including the Codex definition bound to every price.
  */

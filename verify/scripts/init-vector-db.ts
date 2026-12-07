@@ -1,15 +1,14 @@
 import { Client } from 'pg';
 import dotenv from 'dotenv';
 import path from 'path';
+import { tlsFor } from '../lib/db-tls';
 
 // Load the local environment variables from .env.local
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 
 async function initDB() {
   console.log("Connecting to Postgres...");
-  const client = new Client({
-    connectionString: process.env.DATABASE_URL ?? process.env.NEON_SKY_PARK_DATABASE_URL ?? process.env.NEO_DATABASE_URL,
-  });
+  const client = new Client(tlsFor((process.env.DATABASE_URL ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.POSTGRES_URL) ?? ''));
 
   try {
     await client.connect();

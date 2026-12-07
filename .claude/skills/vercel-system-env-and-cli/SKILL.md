@@ -10,7 +10,7 @@ drive that from the terminal instead of the dashboard.
 
 **Scope.** Sibling skills own adjacent ground — `vercel-git-deploys` for
 git-driven deploys and why a push didn't build, `vercel-for-github` for Actions
-pipelines, `neon-vercel-integration` for how `DATABASE_URL` reaches a preview.
+pipelines.
 This skill owns **the variables themselves** and **the CLI**.
 
 ---

@@ -6,7 +6,7 @@ import { hasDatabaseUrl } from "@/lib/database-url";
 /**
  * GET /api/v1/madhatr/satire — ranks recent headlines by satire metrics
  * (Z-Liar Meter + lexicon sentiment composition). Powers the Neon Noir Tabloid /
- * Scandal Sheet feed ordering + roast-severity throttle. Neon-backed when
+ * Scandal Sheet feed ordering + roast-severity throttle. Postgres-backed when
  * configured; demo headlines through the SAME real scorer otherwise.
  *
  * Optional query: ?throttle=0..1 to preview roast-severity throttling.

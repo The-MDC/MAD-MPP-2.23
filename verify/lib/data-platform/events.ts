@@ -1,6 +1,6 @@
 /**
  * MAD Gambit — Data Platform: event stream (V1)
- * Raw `pg` over Neon. Parameterized queries only.
+ * Raw `pg` over Postgres. Parameterized queries only.
  */
 import type { Pool } from "pg";
 import type { PlatformEvent, StoredEvent, EventRow } from "./types";

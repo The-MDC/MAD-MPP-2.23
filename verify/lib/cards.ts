@@ -1,5 +1,5 @@
 /**
- * Card lifecycle — Neon data access (Part Q).
+ * Card lifecycle — Postgres data access (Part Q).
  *
  * Ownership ledger over the `cards` table (sql/0003_cards.sql). Card economics
  * (rarity, wear, evolution) live in `gambit-game-math.ts`; this module only
