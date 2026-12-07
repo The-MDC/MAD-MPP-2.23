@@ -1,13 +1,16 @@
 /**
  * MAD Gambit — Live RSS Feed Engine
  * ------------------------------------------------------------------
- * Server-side fetch + parse of REAL RSS feeds: CoinDesk, CoinTelegraph,
- * CNBC, BBC, Yahoo Finance, Outlier Ventures, Jamie Burke.
- * Runs in Next.js server runtime (route handler). No API key required.
+ * Server-side fetch + parse of live RSS feeds across crypto, news,
+ * entertainment, celebrity, political, tabloid and viral outlets, plus two
+ * satire outlets (The Onion, Babylon Bee: `satire_flag: true`). See
+ * FEED_SOURCES for the list. Runs in the Next.js server runtime (route
+ * handler). No API key required.
  *
- * Expansion targets (Top-10 news/entertainment/exchanges, influencer
- * social feeds, Jamie Burke Twitter/LinkedIn) are PLACEHOLDER-listed in
- * docs/BACKEND_PLACEHOLDERS.md → FEED_EXPANSION.
+ * Known dead feed (checked 2026-12-05): the Reuters entry returns 404.
+ * Candidate additions for prediction-market, regulator and Arbitrum news are
+ * recorded in docs/MAD_GAMBIT_MASTER.md (PART 0 §5, item CF12), not here:
+ * every source in this list also feeds the satirical news hub.
  */
 
 export interface FeedSource {
