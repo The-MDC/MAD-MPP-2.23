@@ -60,6 +60,7 @@
   },
   "overrides": {
     "@vercel/cli-config": "0.3.8",
+    "eslint-config-next": { "typescript": "$typescript" },
     "typescript-eslint": "^8.74.0",
     "ws": "^8.23.0"
   },
