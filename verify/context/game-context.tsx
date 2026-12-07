@@ -13,8 +13,8 @@ import {
 } from "../lib/gambit-game-math";
 import { cardRowsToNft, persistableCards, reconcileOwnedCards } from "../lib/card-view";
 
-/** Uniform [0, 1) from the platform's secure generator, so duel rolls cannot be predicted. */
-const secureRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+/** Uniform [0, 1) from the platform's secure generator, so duel rolls cannot be predicted. Keeps the top 24 bits. */
+const secureRandom = () => (crypto.getRandomValues(new Uint32Array(1))[0] >>> 8) / 16777216;
 
 /* ─── Types ─────────────────────────────────────────────────────── */
 
