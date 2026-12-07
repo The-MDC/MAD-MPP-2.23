@@ -148,6 +148,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, data: finalState });
   } catch (error: any) {
     console.error("Scraper Agent Error:", error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "The scraper agent failed." }, { status: 500 });
   }
 }
