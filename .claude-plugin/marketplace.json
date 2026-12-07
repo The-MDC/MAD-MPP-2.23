@@ -1,0 +1,11 @@
+{
+  "name": "mad-gambit-tools",
+  "owner": { "name": "MAD Gambit" },
+  "plugins": [
+    {
+      "name": "oss-security",
+      "source": "./plugins/oss-security",
+      "description": "Gitleaks, Trivy, OSV-Scanner, Opengrep and Checkov in one scan with an honest coverage report."
+    }
+  ]
+}

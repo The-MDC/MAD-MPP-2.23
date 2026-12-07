@@ -1,0 +1,48 @@
+# Founder corrections worth carrying between sessions.
+# Same schema as ecc-instincts.yaml. The rule and CLAUDE.md are what bind a session automatically;
+# this file is the memory-style record and is only loaded when imported with /instinct-import.
+
+---
+id: verify-cli-before-giving-commands
+trigger: "when about to give the user a terminal command"
+confidence: 0.95
+domain: workflow
+source: founder-correction-2026-12-04
+source_repo: The-MDC/MAD-MPP-2.23
+---
+
+# Verify the CLI before giving a command
+
+## Action
+
+Check the command against the installed CLI (`--help`), the tool's shipped docs, or a current docs
+source (the product's MCP server, or a docs search) before giving it. The user is on Windows
+PowerShell. No bare `<placeholder>` in a runnable line, say who runs it and from where, and say
+what was checked or mark it untested.
+
+## Evidence
+
+- 2026-12-04: an unverified `orca orchestration worker-start ... --name <slug>` failed twice with
+  "The '<' operator is reserved for future use", and was an agent-only form given to a human.
+- Procedure: `.claude/skills/verify-cli-commands/SKILL.md`. Rule: `.claude/rules/common-cli-verification.md`.
+
+---
+id: always-attach-pr-links
+trigger: "when mentioning or listing a pull request"
+confidence: 0.95
+domain: communication
+source: founder-correction-2026-12-05
+source_repo: The-MDC/MAD-MPP-2.23
+---
+
+# Always attach the PR link
+
+## Action
+
+Give the full URL every time a pull request is mentioned, not just `#N`:
+`https://github.com/The-MDC/MAD-MPP-2.23/pull/<number>` (that repo's `/pull/<number>` for any other repo).
+Applies to chat replies, PR comments, MASTER entries, close-outs, and lists of merged PRs.
+
+## Evidence
+
+- 2026-12-05: the founder asked that PR references always carry their link. Rule lives in `CLAUDE.md`.
