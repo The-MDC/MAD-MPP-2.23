@@ -415,7 +415,6 @@ async function main() {
     else fail("migrations", `migration numbering jumps from ${prev.label} to ${cur.label}`);
   });
   if (seq.length && !(seq[0].n === 1 && seq[0].s === "")) fail("migrations", `migrations start at ${seq[0].label}, not 0001`);
-  const nums = seq.map((x) => x.n);
   let nonIdempotent = 0;
   for (const f of sqlFiles) {
     const sql = (await readFile(path.join(VERIFY, "sql", f), "utf8")).replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, " ");

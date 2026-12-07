@@ -12,7 +12,7 @@
 import React, { useState } from "react";
 import { useGame } from "@/context/game-context";
 import NftCardView from "@/components/nft-card";
-import { RARITY_TABLE, RARITY_ORDER, EVOLUTION_LADDER, nextEvolution } from "@/lib/gambit-game-math";
+import { RARITY_TABLE, RARITY_ORDER, nextEvolution } from "@/lib/gambit-game-math";
 import { Layers, ChevronRight, Flame, Lock, CheckCircle2, Sparkles } from "lucide-react";
 
 // PLACEHOLDER saga content — prod pulls live chained markets from the

@@ -1,5 +1,4 @@
 import fs from 'fs';
-import path from 'path';
 
 function walkDir(dir) {
     let results = [];
@@ -29,7 +28,6 @@ files.forEach(file => {
 
     // Also do the header fonts as requested previously to AllertaStencilFamily
     let lines = content.split('\n');
-    let changed = false;
     for (let i = 0; i < lines.length; i++) {
         let line = lines[i];
         if (line.includes('ArialNarrowFamily')) {

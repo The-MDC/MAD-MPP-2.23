@@ -57,7 +57,7 @@ export function ViralityBadge({ scenarioId, convictionAvg = 0.5, cardMultiplier 
 /* ── EigenTrust Score Widget ─────────────────────────────────────── */
 
 export function EigenTrustWidget() {
-  const { socialAccounts, socialAmplification, setEigenTrustScore } = useGame();
+  const { socialAccounts, setEigenTrustScore } = useGame();
 
   const engagements = [
     // Base wallet contribution (always present, low trust)

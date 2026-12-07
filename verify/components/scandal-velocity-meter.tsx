@@ -19,7 +19,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { garchUpdate, getLunarPhaseMultiplier, PLATFORM } from "@/lib/gambit-game-math";
 import { scandalBand, scandalBandFraction } from "@/lib/scandal-bands";
 import { Activity, Wifi } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 // Seeded pseudo-random GARCH series (deterministic, consistent across renders)
 function generateSeries(length: number): number[] {
@@ -41,7 +41,6 @@ export default function ScandalVelocityMeter() {
   const [epoch, setEpoch] = useState(100);
   const [sigma2, setSigma2] = useState(BASE_SERIES[100]);
   const [history, setHistory] = useState<number[]>(BASE_SERIES.slice(60, 100));
-  const rafRef = useRef<number>(0);
   const tickRef = useRef<NodeJS.Timeout | null>(null);
   const lunarMult = getLunarPhaseMultiplier();
 

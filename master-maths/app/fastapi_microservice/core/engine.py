@@ -1,6 +1,5 @@
 import random
 import math
-from datetime import datetime
 from google import genai
 from pydantic import BaseModel
 import feedparser
@@ -90,7 +89,7 @@ class MADHATFullEngine:
                 ).text
             else:
                 raise Exception("No client")
-        except:
+        except Exception:
             intensity = "nuclear" if roast_severity > 75 else "savage"
             full_roast = f"High-severity {intensity} roast fallback activated. This completely imploded their credibility."
 

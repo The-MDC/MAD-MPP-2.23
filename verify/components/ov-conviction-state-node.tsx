@@ -31,7 +31,7 @@
 import React, { useEffect, useState } from "react";
 import { useSkin } from "@/components/skin-provider";
 import { INSTRUMENT_FONT } from "@/lib/gambit-design-tokens";
-import { NODE_REGISTRY, NODE_IDS, type NodeId } from "@/lib/node-registry";
+import { NODE_REGISTRY, type NodeId } from "@/lib/node-registry";
 import OctavianCreature from "@/components/octavian-creature";
 
 // Platform-wide state and stats — aggregate numbers, not any one market's,

@@ -34,6 +34,16 @@ export function defangUrl(u: string): string {
   return u.replace(/^http/i, "hxxp").replace(/\./g, "[.]");
 }
 
+/** Applies one removal until nothing changes, so a removed match cannot assemble another. */
+function removeAll(text: string, pattern: RegExp, onRemove: () => void): string {
+  let before: string;
+  do {
+    before = text;
+    text = text.replace(pattern, () => { onRemove(); return ""; });
+  } while (text !== before);
+  return text;
+}
+
 export function firewallText(input: string, opts: { redactPersonal?: boolean } = {}): FirewallResult {
   const removed = { controls: 0, html: 0, scripts: 0, links: 0, images: 0, injectionLines: 0 };
   let t = input.normalize("NFKC").replace(/\r\n?/g, "\n");
@@ -42,8 +52,13 @@ export function firewallText(input: string, opts: { redactPersonal?: boolean } =
   // scripts and active HTML first (with their contents), then any remaining tag
   t = t.replace(/<\s*(script|style|iframe|object|embed|svg|math|template|noscript)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, () => { removed.scripts++; return " [active content removed] "; });
   t = t.replace(/<\s*(script|iframe|object|embed|svg|link|meta|base|form|input)\b[^>]*>/gi, () => { removed.scripts++; return " [active content removed] "; });
-  t = t.replace(/\bon[a-z]{3,20}\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, () => { removed.scripts++; return ""; });
-  t = t.replace(/<\/?[a-z][a-z0-9-]*\b[^>]{0,500}>/gi, () => { removed.html++; return ""; });
+  // the outer loop covers a removed tag assembling a handler, and the reverse
+  let before: string;
+  do {
+    before = t;
+    t = removeAll(t, /\bon[a-z]{3,20}\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, () => { removed.scripts++; });
+    t = removeAll(t, /<\/?[a-z][a-z0-9-]*\b[^>]{0,500}>/gi, () => { removed.html++; });
+  } while (t !== before);
 
   // links: images out, dangerous schemes out, the rest defanged so nothing is clickable or fetched
   t = t.replace(/!\[[^\]]{0,300}\]\([^)]{0,2000}\)/g, () => { removed.images++; return "[image removed]"; });

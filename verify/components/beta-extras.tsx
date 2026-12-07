@@ -19,6 +19,13 @@ async function shieldedPost(url: string, body: object): Promise<{ ok: boolean; d
   return { ok: res.ok, data: await res.json().catch(() => ({})) };
 }
 
+/** `next` comes from the address bar, so only ever navigate within this site. */
+function goTo(next: string) {
+  const url = new URL(next, window.location.origin);
+  const here = url.origin === window.location.origin;
+  window.location.assign(here ? window.location.origin + url.pathname + url.search + url.hash : "/");
+}
+
 export default function BetaExtras({ next }: { next: string }) {
   const [phase, setPhase] = useState<{ phase: string; phaseName: string; howToJoin: string; issues: { title: string; status: string }[] } | null>(null);
   const [code, setCode] = useState("");
@@ -33,13 +40,13 @@ export default function BetaExtras({ next }: { next: string }) {
   async function redeem(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("Checking your code…");
     const r = await shieldedPost("/api/v1/beta/redeem", { code, website: trap });
-    if (r.ok && r.data.success) { window.location.assign(next || r.data.next || "/"); return; }
+    if (r.ok && r.data.success) { goTo(next || r.data.next || "/"); return; }
     setMsg(r.data.error || "That didn't work."); setBusy(false);
   }
   async function join(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg("Getting you in…");
     const r = await shieldedPost("/api/v1/beta/join", { email, website: trap });
-    if (r.ok && r.data.success) { window.location.assign(next || "/"); return; }
+    if (r.ok && r.data.success) { goTo(next || "/"); return; }
     setMsg(r.data.error || "That didn't work."); setBusy(false);
   }
 

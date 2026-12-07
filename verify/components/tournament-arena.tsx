@@ -13,7 +13,7 @@ import React, { useState } from "react";
 import { useGame } from "@/context/game-context";
 import { PRIZE_BANDS, prizeForRank, RARITY_TABLE } from "@/lib/gambit-game-math";
 import { Trophy, Swords, Crown, ChevronUp, ChevronDown, Clock, Star } from "lucide-react";
-import { useState as useStateTimer, useEffect } from "react";
+import { useEffect } from "react";
 
 // Named active tournaments from Gen 2 GambitViewModel.activeTournaments (exact copy)
 const ACTIVE_TOURNAMENTS = [
@@ -21,19 +21,6 @@ const ACTIVE_TOURNAMENTS = [
   { id:"t2", name:"MADHAT Genesis Cup",       prizePool:2000,  status:"completed", winner:"YOU", wonAmount:2000 },
   { id:"t3", name:"Scandal Velocity Stakes",  prizePool:12000, status:"live",      endsInMs:4*3600000 },
 ];
-
-function useCountdown(ms: number): string {
-  const [remaining, setRemaining] = useStateTimer(ms);
-  useEffect(() => {
-    const t = setInterval(() => setRemaining(r => Math.max(0, r - 1000)), 1000);
-    return () => clearInterval(t);
-  }, [setRemaining]);
-  const h = Math.floor(remaining / 3600000);
-  const m = Math.floor((remaining % 3600000) / 60000);
-  const s = Math.floor((remaining % 60000) / 1000);
-  return `${h}h ${m}m ${s}s`;
-}
-
 
 export default function TournamentArena() {
   const { ladder, tournamentPool, userMmr, cards, runPvpMatch } = useGame();

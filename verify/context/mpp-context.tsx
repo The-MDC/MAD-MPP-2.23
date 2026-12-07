@@ -107,7 +107,7 @@ export function MppProvider({ children }: { children: React.ReactNode }) {
 
   // Telemetry indicators
   const [loading, setLoading] = useState<boolean>(false);
-  const [serverOnline, setServerOnline] = useState<boolean>(true);
+  const [serverOnline] = useState<boolean>(true);
 
   // Initialize and load profiles from localStorage if available
   const refetchProfiles = useCallback(async () => {

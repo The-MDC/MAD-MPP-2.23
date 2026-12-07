@@ -16,7 +16,6 @@ import { PLATFORM, RARITY_ORDER, RARITY_TABLE, type Rarity } from "@/lib/gambit-
 import { madx } from "@/lib/open-markets";
 
 const MONO = "ui-monospace, 'JetBrains Mono', monospace";
-const LINE = "rgba(214,157,65,.16)";
 const MUTED = "#8e8a80";
 const PACK = PLATFORM.CARD_PACK_COST; // 4.88 $MADx
 const SIZE = PLATFORM.CARD_PACK_SIZE; // 5 cards

@@ -32,7 +32,7 @@ describe("MADHAT'r knowledge base", () => {
     expect(payGradeReply([bot(kb.ladder[0])], kb)).toBe(kb.ladder[1]);
     expect(payGradeReply([bot(kb.ladder[0]), bot(kb.ladder[1])], kb)).toBe(kb.ladder[2]);
     const all = kb.ladder.map((l) => bot(l));
-    expect(payGradeReply(all, kb)).toBe(kb.ladder[2 + ((kb.ladder.length - 2) % (kb.ladder.length - 2))]);
+    expect(payGradeReply(all, kb)).toBe(kb.ladder[2]); // a full lap of the rotating lines starts again
   });
 
   it("answers from the file and falls through when it has nothing", () => {

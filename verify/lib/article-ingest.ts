@@ -46,7 +46,6 @@ const IMAGE_DENY = /(?:sprite|logo|avatar|icon|favicon|pixel|1x1|blank|spacer|pl
 function decodeEntities(s: string): string {
   return s
     .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"')
@@ -59,7 +58,8 @@ function decodeEntities(s: string): string {
     .replace(/&#(\d+);/g, (_m, d) => {
       const n = parseInt(d, 10);
       return Number.isFinite(n) && n > 31 && n < 0x10ffff ? String.fromCharCode(n) : " ";
-    });
+    })
+    .replace(/&amp;/gi, "&"); // last, so "&amp;lt;" stays "&lt;"
 }
 
 /** Reduce raw HTML to readable plain text. */

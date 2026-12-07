@@ -54,9 +54,16 @@ export function cleanDisplayName(v: unknown): string | null {
   return s.length >= 2 && s.length <= 40 ? s : null;
 }
 
+/** Strips tags until none are left, so a nested one cannot rebuild itself. */
+function stripTags(s: string): string {
+  let before: string;
+  do { before = s; s = s.replace(/<[^>]*>/g, ""); } while (s !== before);
+  return s;
+}
+
 export function cleanBio(v: unknown): string | null {
   if (typeof v !== "string") return null;
-  const s = v.normalize("NFKC").replace(CTRL, "").replace(/<[^>]*>/g, "").replace(/https?:\/\/\S+/gi, "").replace(/\s+/g, " ").trim();
+  const s = stripTags(v.normalize("NFKC").replace(CTRL, "")).replace(/https?:\/\/\S+/gi, "").replace(/\s+/g, " ").trim();
   return s.length <= 280 ? s : s.slice(0, 280);
 }
 

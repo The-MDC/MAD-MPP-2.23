@@ -2,44 +2,25 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { 
-  TrendingUp, 
-  Zap, 
-  Layers, 
-  Flame, 
   Coins, 
-  Cpu, 
-  ShieldAlert, 
   X, 
   Sparkles, 
-  RotateCcw,
-  Sliders,
-  DollarSign,
   TrendingDown,
-  Info,
-  Code,
-  ArrowRight,
   FileText,
   Battery,
   BatteryCharging,
   Wifi,
   Signal,
   CheckCircle2,
-  AlertCircle,
   Plus,
   Trash2,
-  Clock,
   Terminal,
   Power,
-  Volume2,
-  ChevronRight,
-  RefreshCw,
   SlidersHorizontal,
-  Smartphone,
   Copy,
   Download,
   Check
 } from "lucide-react";
-import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { useMpp } from "@/context/mpp-context";
 import { useWorkspace } from "@/context/workspace-context";
@@ -73,7 +54,6 @@ export default function ConvictionCharts() {
     bondingPriceFloor,
     setBondingPriceFloor,
     elasticity,
-    setElasticity,
     activeCodeSample,
     setActiveCodeSample,
     theme,
@@ -81,9 +61,6 @@ export default function ConvictionCharts() {
     activeGambit,
     convictionData,
     maxMppPrice,
-    triggerEpoch,
-    loading,
-    serverOnline,
     ingestProfile,
     resetServerProfiles
   } = useMpp();
@@ -105,7 +82,7 @@ export default function ConvictionCharts() {
   const [batteryLevel, setBatteryLevel] = useState<number>(94);
   const [isCharging, setIsCharging] = useState<boolean>(false);
   const [hapticFlash, setHapticFlash] = useState<boolean>(false);
-  const [volumeLevel, setVolumeLevel] = useState<number>(3); // 1-5 scale
+  const [, setVolumeLevel] = useState<number>(3); // 1-5 scale
   const [showPromptModal, setShowPromptModal] = useState<boolean>(false);
   const [promptCopied, setPromptCopied] = useState<boolean>(false);
   
