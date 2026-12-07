@@ -1,4 +1,4 @@
-// Run: node --test plugins/oss-security/scripts/
+// Run: node --test "plugins/**/*.test.mjs"   (a directory argument fails on Node 22+; CI: .github/workflows/plugins.yml)
 // These tests use canned scanner output. They prove the plumbing (parse, merge, coverage, exit codes,
 // path confinement). They do NOT prove the parsers match every real scanner version; run the real
 // scanners once on this repo to confirm that.
