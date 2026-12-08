@@ -12,6 +12,7 @@ import DeviceFrame from "@/components/device-frame";
 import HoldHintProvider from "@/components/hold-hint-provider";
 import MarginExplainer from "@/components/margin-explainer";
 import CaptureGuard from "@/components/capture-guard";
+import WebMcpTools from "@/components/webmcp-tools";
 import { PresenceHeartbeat } from "@/components/gambits/gambits-ui";
 
 // Display typography uses local/system fallbacks so builds do not depend on Google Fonts availability.
@@ -53,6 +54,11 @@ export default function RootLayout({
       <body className="font-sans antialiased text-neutral-100 min-h-screen" style={{ backgroundColor: "var(--mg-bg, #030303)" }}>
         <LunarVars />
         <PresenceHeartbeat />
+        {/* WebMCP is an origin trial in Chrome: the token is public by design and React moves the tag to <head>. */}
+        {process.env.WEBMCP_ORIGIN_TRIAL_TOKEN ? (
+          <meta httpEquiv="origin-trial" content={process.env.WEBMCP_ORIGIN_TRIAL_TOKEN} />
+        ) : null}
+        <WebMcpTools />
         <ThemeProvider>
           <GlobalSkin>
           <WorkspaceProvider>
