@@ -13,7 +13,7 @@ import {
 import { SEED_SLATE, corporaOf } from "@/lib/trend-slate";
 import { vintageAt } from "@/lib/lunar-legs";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { isAuthResponse, requireMadxRouteAuth } from "@/lib/madx-route-auth";
+import { requireBearerSecret } from "@/lib/bearer-secret";
 
 /**
  * GET  /api/v1/zeitgeist/succession?from=&to= — the stored matrix for a Turning.
@@ -96,8 +96,9 @@ export async function POST(req: Request) {
 
     let persisted = 0;
     if (body.persist) {
-      const auth = requireMadxRouteAuth(req, "zeitgeist-succession-persist", 10, 60_000);
-      if (isAuthResponse(auth)) return auth;
+      // The record is platform-wide and the votes and corpora come from the caller: an operator action only.
+      const denied = requireBearerSecret(req, "CRON_SECRET");
+      if (denied) return denied;
       if (!hasDatabaseUrl()) {
         return NextResponse.json({ success: false, error: "persistence needs DATABASE_URL" }, { status: 503 });
       }

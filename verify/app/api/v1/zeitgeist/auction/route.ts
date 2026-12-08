@@ -33,7 +33,6 @@ interface Body {
   trendKey?: string;
   trendName?: string;
   corpus?: string[];
-  engagements?: Engagement[];
   commitment?: string;
   amount?: number;
   salt?: string;
@@ -41,6 +40,9 @@ interface Body {
   /** `clear` only: settle this auction rather than the oldest one that is due. */
   vintage?: number;
 }
+
+/** One wallet, one unit of weight: calculateEigenTrustScore sums impact × ln(1 + trust), which is 1 here. */
+const ONE_VOTE: Engagement[] = [{ impact: 1, trustScore: Math.E - 1 }];
 
 const DEFAULT_START = 25_000;
 const DEFAULT_RESERVE = 2_500;
@@ -219,12 +221,14 @@ export async function POST(req: Request) {
       if (!trendKey || !trendName) {
         return NextResponse.json({ success: false, error: "trendKey and trendName required" }, { status: 400 });
       }
-      const weight = calculateEigenTrustScore(body.engagements ?? []);
+      // Engagement is not measured on the server. It used to come from the request, so a nominator could give a
+      // trend any weight they typed.
+      const weight = calculateEigenTrustScore(ONE_VOTE);
       const nomination: Nomination = {
         trendKey,
         trendName,
         nominator: auth.owner,
-        engagements: body.engagements,
+        engagements: ONE_VOTE,
         corpus: body.corpus,
       };
 
