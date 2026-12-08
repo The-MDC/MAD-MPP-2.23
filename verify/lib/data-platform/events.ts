@@ -32,6 +32,8 @@ export interface QueryOpts {
   sinceId?: number;
   type?: string;
   limit?: number;
+  /** Only this wallet's events. */
+  wallet?: string;
 }
 
 /** Read events with id greater than `sinceId` (cursor tailing), ascending. */
@@ -41,6 +43,10 @@ export async function queryEvents(pool: Pool, opts: QueryOpts = {}): Promise<Sto
   const params: unknown[] = [sinceId];
   let sql = `SELECT id, event_type, wallet_address, session_id, payload, created_at
              FROM events_stream WHERE id > $1`;
+  if (opts.wallet) {
+    params.push(opts.wallet.toLowerCase());
+    sql += ` AND wallet_address = $${params.length}`;
+  }
   if (opts.type) {
     params.push(opts.type);
     sql += ` AND event_type = $${params.length}`;
