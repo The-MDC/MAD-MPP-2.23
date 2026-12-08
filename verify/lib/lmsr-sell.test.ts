@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculateVolumeScalingAlpha } from "./gambit-game-math";
 import { quote, type BookState } from "./lmsr-book";
-import { bookAfterSell, sellQuote } from "./lmsr-sell";
+import { bookAfterSell, premiumHeld, sellQuote } from "./lmsr-sell";
 
 /**
  * The sell path's invariants. The one that matters most: you can never make money by buying and immediately selling
@@ -22,7 +22,7 @@ describe("a sale uses the same cost function as the entry", () => {
     const buy = quote(b0, 0, 1000)!;
     // The book as the buy left it, but WITHOUT the volume bump, so α is unchanged: this isolates the cost function.
     const afterBuy = { ...b0, q: buy.qAfter };
-    const sell = sellQuote(afterBuy, 0, buy.shares, { entryAlpha: buy.alpha })!;
+    const sell = sellQuote(afterBuy, 0, buy.shares, { entryAlpha: buy.alpha, premiumHeld: buy.netIn - buy.netIn / buy.alpha })!;
     expect(sell.grossProceeds).toBeCloseTo(buy.netIn, 7);
     expect(sell.netProceeds).toBeLessThan(buy.netIn); // and the fee comes off the way out too
     for (let i = 0; i < 2; i++) expect(sell.qAfter[i]).toBeCloseTo(b0.q[i], 7); // the book is back where it started
@@ -89,7 +89,8 @@ describe("no free option: buy then sell never profits", () => {
       // the book as fill() leaves it: shares added AND turnover raised by the spend (so α rises)
       const afterBuy: BookState = { ...start, q: buy.qAfter, cumVolume: V + spend };
       if (calculateVolumeScalingAlpha(V + spend) > calculateVolumeScalingAlpha(V) * 1.05) alphaJumped++;
-      const sell = sellQuote(afterBuy, idx, buy.shares, { entryAlpha: buy.alpha });
+      // even with other traders' premium sitting in the book, a seller gets back no more than they paid
+      const sell = sellQuote(afterBuy, idx, buy.shares, { entryAlpha: buy.alpha, premiumHeld: 1e12 });
       expect(sell).not.toBeNull();
       // never more than the position cost the book, and (with both fees) strictly less than the money put in
       expect(sell!.grossProceeds).toBeLessThanOrEqual(buy.netIn * (1 + 1e-9));
@@ -116,8 +117,8 @@ describe("no free option: buy then sell never profits", () => {
 
   it("a position with no known entry α is sold at α = 1: never better for the seller", () => {
     const b0 = book([600, 400], 1000, 1e6);
-    const known = sellQuote(b0, 0, 100, { entryAlpha: calculateVolumeScalingAlpha(1e6) })!;
-    const unknown = sellQuote(b0, 0, 100)!;
+    const known = sellQuote(b0, 0, 100, { entryAlpha: calculateVolumeScalingAlpha(1e6), premiumHeld: 1e9 })!;
+    const unknown = sellQuote(b0, 0, 100, { premiumHeld: 1e9 })!;
     expect(unknown.alpha).toBe(calculateVolumeScalingAlpha(0));
     expect(unknown.grossProceeds).toBeLessThan(known.grossProceeds);
   });
@@ -125,6 +126,66 @@ describe("no free option: buy then sell never profits", () => {
   it("the α used never exceeds the book's current α", () => {
     const b0 = book([600, 400], 1000, 10);
     expect(sellQuote(b0, 0, 50, { entryAlpha: 9 })!.alpha).toBeLessThanOrEqual(calculateVolumeScalingAlpha(10));
+  });
+});
+
+describe("no set of trades can take out more than was put in", () => {
+  /** Buy NO, buy YES, sell NO, sell YES on a fresh book. Returns what the one trader netted. */
+  function attack(trustPremium: boolean) {
+    const empty = book([0, 0], 1200, 0);
+    const no = quote(empty, 1, 2400)!;
+    const afterNo = { ...empty, q: no.qAfter, cumVolume: 2400 };
+    const yes = quote(afterNo, 0, 900)!;
+    const both = { ...afterNo, q: yes.qAfter, cumVolume: 3300 };
+    const collected = no.netIn + yes.netIn;
+    const held = (b: BookState, cash: number) => (trustPremium ? premiumHeld(b, cash) : 1e12); // 1e12: no cap
+    const first = sellQuote(both, 1, no.shares, { entryAlpha: no.alpha, premiumHeld: held(both, collected) })!;
+    const mid = bookAfterSell(both, first);
+    const second = sellQuote(mid, 0, yes.shares, { entryAlpha: yes.alpha, premiumHeld: held(mid, collected - first.grossProceeds) })!;
+    return first.netProceeds + second.netProceeds - 3300;
+  }
+
+  it("buying both sides of a fresh book and selling both back loses money", () => {
+    expect(attack(true)).toBeLessThan(0);
+  });
+
+  it("WITHOUT the held-premium cap the same four trades profit (so the cap is doing real work)", () => {
+    expect(attack(false)).toBeGreaterThan(100);
+  });
+
+  it("over 1,000 random sessions the traders never net a gain and the maker's loss stays within b ln 2", () => {
+    for (let seed = 1; seed <= 1000; seed++) {
+      const r = rng(seed);
+      let state: BookState = book([0, 0], 1200, 0);
+      let netCollected = 0;
+      let tradersNet = 0;
+      const open: { side: number; shares: number; alpha: number }[] = [];
+      const sell = (at: number) => {
+        const p = open.splice(at, 1)[0]!;
+        const s = sellQuote(state, p.side, Math.min(p.shares, state.q[p.side]!), {
+          entryAlpha: p.alpha,
+          premiumHeld: premiumHeld(state, netCollected),
+        })!;
+        netCollected -= s.grossProceeds;
+        tradersNet += s.netProceeds;
+        state = bookAfterSell(state, s);
+      };
+      for (let t = 0; t < 30; t++) {
+        if (open.length > 0 && r() < 0.4) sell(Math.floor(r() * open.length));
+        else {
+          const spend = 10 + r() * 3000;
+          const side = r() < 0.5 ? 0 : 1;
+          const buy = quote(state, side, spend)!;
+          netCollected += buy.netIn;
+          tradersNet -= spend;
+          open.push({ side, shares: buy.shares, alpha: buy.alpha });
+          state = { ...state, q: buy.qAfter, cumVolume: state.cumVolume + spend };
+        }
+        expect(Math.max(...state.q) - netCollected).toBeLessThanOrEqual(1200 * Math.LN2 + 1e-6);
+      }
+      while (open.length > 0) sell(open.length - 1);
+      expect(tradersNet).toBeLessThan(0);
+    }
   });
 });
 
