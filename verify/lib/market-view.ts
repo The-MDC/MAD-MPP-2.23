@@ -15,7 +15,7 @@
  *
  * WHAT IS REAL AND WHAT IS DERIVED. The platform has no price series — no AMM,
  * no market_prices table, no odds history, and until this file no odds→
- * probability helper at all. `createMarket` defaults odds to 2.0 and nothing
+ * probability helper at all. A new market's odds default to 2.0 and nothing
  * ever recomputes them. So `series` here is DERIVED, deterministically, from
  * the market's own real signals (perpProbability, zliarScore, convictionPrior)
  * plus a seeded drift — exactly the way the perp deck draws its tapes.
