@@ -8,6 +8,7 @@ import {
   type Feedback, type History, type Skill,
 } from "@/lib/insights";
 import { topicsIn } from "@/lib/concierge-personality";
+import { describeArm, loadStats, pruneVotes, weakArms } from "@/lib/concierge-bandit";
 import { nimChat } from "@/lib/nim-chat";
 import { looksLikeLeak } from "@/lib/madhatr-guard";
 import type { Report } from "@/lib/report-render";
@@ -91,6 +92,7 @@ export async function runDaily(q: Q): Promise<{ metrics: number; acquired: strin
   const metrics = await collectToday(q);
   await recordMetrics(q, metrics);
   const acquired = await acquireSkills(q);
+  try { await pruneVotes(q); } catch { /* table missing */ }
   return { metrics: Object.keys(metrics).length, acquired: acquired.map((s) => s.id) };
 }
 
@@ -131,7 +133,12 @@ export async function buildWeekly(q: Q, now = new Date(), ask: typeof nimChat = 
   const secRecs = (intel ?? []).filter((t) => t.affectsUs && t.source !== "feed").slice(0, 5).map((t) => ({
     rule: "security-upgrade", priority: t.severity === "critical" ? 20 : t.severity === "high" ? 14 : 9, text: `Security: ${t.title}. ${t.why}`,
   }));
-  const recs = [...secRecs, ...recommend(anomalies, feedback), ...standingAdvice({ markets_open: today["m:markets_open"], bets24h: today["m:bets24h"], events24h: today["m:events24h"], wallets24h: today["m:wallets24h"], gapTop }, feedback)]
+  // Replies visitors keep voting down become things to fix.
+  const voteRecs = weakArms(await loadStats(q, 7)).slice(0, 3).map((w) => ({
+    rule: "concierge-feedback", priority: Math.min(12, 3 + w.down),
+    text: `Concierge ${describeArm(w.arm)} was voted unhelpful ${w.down} of ${w.up + w.down} times this week. Rewrite or retire it.`,
+  }));
+  const recs = [...secRecs, ...voteRecs, ...recommend(anomalies, feedback), ...standingAdvice({ markets_open: today["m:markets_open"], bets24h: today["m:bets24h"], events24h: today["m:events24h"], wallets24h: today["m:wallets24h"], gapTop }, feedback)]
     .sort((a, b) => b.priority - a.priority).slice(0, 10);
 
   const weekly = ["m:events24h", "m:wallets24h", "m:bets24h", "m:wager24h", "m:profiles_new24h", "m:cards_new24h"].map((metric) => {
