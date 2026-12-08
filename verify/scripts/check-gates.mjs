@@ -73,6 +73,7 @@ const KNOWN_MASKED = new Map([
 
 /** `npm install`-style commands allowed in a workflow. Key: `<workflow file>::<step name>`. */
 const KNOWN_INSTALLS = new Map([
+  ["browser-smoke.yml::Install Playwright", "A browser driver pinned to one version (`playwright@1.65.2`), installed after the build in a job that only loads the app. Not a dependency of the app."],
   ["vercel-deploy.yml::Install the Vercel CLI", "A global CLI, pinned to a major (`vercel@65`) — not a dependency of the app."],
 ]);
 

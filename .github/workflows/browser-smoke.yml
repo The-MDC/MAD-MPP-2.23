@@ -1,0 +1,56 @@
+name: Browser smoke
+
+# Builds the app and loads it in a real browser with no database and no secrets.
+on:
+  pull_request:
+    paths:
+      - "verify/**"
+      - ".github/workflows/browser-smoke.yml"
+  push:
+    branches: [main]
+    paths:
+      - "verify/**"
+      - ".github/workflows/browser-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Playwright (pages load, no uncaught errors)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: verify
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: verify/package-lock.json
+      - name: Install dependencies (locked)
+        run: npm ci
+      - name: Build
+        run: npm run build
+      # Installed for this job only: no entry in package.json, so the app ships without a browser driver.
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.2
+          npx playwright install --with-deps chromium
+      - name: Start the app and load it
+        run: |
+          set -euo pipefail
+          cp -r public .next/standalone/
+          cp -r .next/static .next/standalone/.next/
+          # A guest that exists only inside this job, to get past the private-beta gate on localhost.
+          login="ci:$(openssl rand -hex 12)"
+          GUEST_LOGINS="$login" PORT=3100 HOSTNAME=127.0.0.1 node .next/standalone/server.js > "$RUNNER_TEMP/app.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -s -o /dev/null -A "Mozilla/5.0" http://127.0.0.1:3100/beta && break
+            sleep 2
+          done
+          SMOKE_LOGIN="$login" node scripts/browser-smoke.mjs || { tail -n 60 "$RUNNER_TEMP/app.log"; exit 1; }
