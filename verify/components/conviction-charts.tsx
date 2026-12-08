@@ -330,41 +330,47 @@ export default function ConvictionCharts() {
   const codeSamples = useMemo(() => {
     return {
       pricing: {
-        title: "Exponential Curve Pricing with elastic temporal penalty",
+        title: "Bonding-curve price with elastic temporal penalty",
         desc: "Computes native continuous bonding curves matching Android Room layouts.",
         kotlin: `// Kotlin (MAD-MPP-2.23 Android App SDK)
-fun calculateMppPrice(
+// The price depends on the book's state only, never on who is asking.
+fun calculateBookPrice(
     baseFloor: Double,
     conviction: Double,
     slope: Double,
-    multiplier: Double,
     elasticity: Double,
     epoch: Int,
     maxEpochs: Int
 ): Double {
     val logScale = Math.log1p(conviction)
-    val multiplierFactor = Math.pow(multiplier, 2.23)
     val penaltyIndex = elasticity / 100.0
     val ratio = if (maxEpochs > 0) epoch.toDouble() / maxEpochs else 0.0
     val cushion = Math.max(0.0, 1.0 - penaltyIndex * ratio)
-    return baseFloor * (1.0 + slope * logScale) * multiplierFactor * cushion
-}`,
+    return baseFloor * (1.0 + slope * logScale) * cushion
+}
+
+// An account's multiplier belongs to its own payoff, not to the price.
+fun accountPayoutFactor(multiplier: Double): Double = Math.pow(multiplier, 2.23)`,
         typescript: `// TypeScript (Node.js Isomorphic Engine)
-export function calculateMppPrice(
+// The price depends on the book's state only, never on who is asking.
+export function calculateBookPrice(
   baseFloor: number,
   conviction: number,
   pricingSlope: number,
-  userMultiplier: number,
   elasticityPercent: number,
   epoch: number,
   maxEpochs: number
 ): number {
   const logScale = Math.log1p(conviction);
-  const multiplierFactor = Math.pow(userMultiplier, 2.23);
   const penaltyIndex = elasticityPercent / 100;
   const ratio = maxEpochs > 0 ? epoch / maxEpochs : 0;
   const cushion = Math.max(0, 1 - penaltyIndex * ratio);
-  return baseFloor * (1 + pricingSlope * logScale) * multiplierFactor * cushion;
+  return baseFloor * (1 + pricingSlope * logScale) * cushion;
+}
+
+// An account's multiplier belongs to its own payoff, not to the price.
+export function accountPayoutFactor(userMultiplier: number): number {
+  return Math.pow(userMultiplier, 2.23);
 }`
       },
       decay: {
