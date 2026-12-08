@@ -40,6 +40,7 @@ const FAILURE_STATUS: Record<FillFailure, number> = {
   "bad-outcome": 400,
   "bad-amount": 400,
   "insufficient-balance": 402,
+  "market-closed": 409,
 };
 
 const FAILURE_MESSAGE: Record<FillFailure, string> = {
@@ -48,6 +49,7 @@ const FAILURE_MESSAGE: Record<FillFailure, string> = {
   "bad-outcome": "unknown outcome",
   "bad-amount": "amount must be positive",
   "insufficient-balance": "insufficient $MADx balance",
+  "market-closed": "trading on this market has closed",
 };
 
 interface SwapBody {

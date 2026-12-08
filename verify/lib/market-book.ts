@@ -57,7 +57,8 @@ export type FillFailure =
   | "unusable-book"
   | "bad-outcome"
   | "bad-amount"
-  | "insufficient-balance";
+  | "insufficient-balance"
+  | "market-closed";
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -233,6 +234,17 @@ export async function fill(pool: Pool, input: FillInput): Promise<FillResult | F
     if (!isUsableBook(book)) {
       await client.query("ROLLBACK");
       return "unusable-book";
+    }
+
+    // A market past its close, or already settled, takes no more money. FOR SHARE makes a settlement in flight
+    // finish first, so no bet can land after its refund run. A book with no markets row (a perp) has no close.
+    const market = await client.query(
+      `SELECT status <> 'open' OR closes_at <= now() AS shut FROM markets WHERE id = $1 FOR SHARE`,
+      [input.marketId],
+    );
+    if ((market.rows[0] as { shut: boolean | null } | undefined)?.shut) {
+      await client.query("ROLLBACK");
+      return "market-closed";
     }
 
     const q = quote(book, input.outcomeIndex, spend, input.creatorShareBps ?? 0);

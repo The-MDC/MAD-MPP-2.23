@@ -151,6 +151,33 @@ describe("transition", () => {
   });
 });
 
+describe("refunds on cancel", () => {
+  const cancel = (s: ResolutionState) => ({ ok: true as const, state: { ...s, phase: "cancelled" as const } });
+  const bets: Row[] = [
+    { wallet_address: "0xAAA", amount: "25", shares: "40" },
+    { wallet_address: "0xbbb", amount: "9", shares: null }, // recorded without a debit
+  ];
+  const script: Array<[string, Row[]]> = [
+    ["FOR UPDATE OF m", [{ state: initialState(), spec }]],
+    ["UPDATE bets", bets],
+  ];
+
+  it("returns what was debited, and nothing for a bet that never moved money, before committing", async () => {
+    const f = fakePool(script);
+    await transition(f.pool, "m1", "sweep", "cron", {}, cancel, NOW);
+    const credits = f.calls.filter((c) => c.sql.startsWith("UPDATE madx_accounts"));
+    expect(credits.map((c) => c.params)).toEqual([["0xaaa", 25]]);
+    expect(f.verbs().at(-1)).toBe("COMMIT");
+    expect(f.calls.find((c) => c.sql.startsWith("UPDATE bets"))?.sql).toContain("status = 'pending'");
+  });
+
+  it("touches no bet when the market does not cancel", async () => {
+    const f = fakePool(script);
+    await transition(f.pool, "m1", "sweep", "cron", {}, (s) => ({ ok: true, state: { ...s, phase: "closed" } }), NOW);
+    expect(f.calls.some((c) => c.sql.startsWith("UPDATE bets"))).toBe(false);
+  });
+});
+
 describe("sweepDue", () => {
   it("closes an open market past its close and leaves one that is not due", async () => {
     const f = fakePool([

@@ -204,6 +204,7 @@ const LEDGER_ENTRYPOINTS = {
   "perp-store": ["stakeConviction"],
   shield: ["chargeAndInsertShieldPosition"],
   "slot-auction-store": ["commitSealedBid", "clearAndSettle"],
+  "resolution-store": ["transition", "sweepDue"],
 };
 const LEDGER_MODULE = "madx-web2";
 
@@ -226,6 +227,7 @@ const PINNED_LEDGER_ROUTES = new Set([
   "app/api/v1/shield/opt-in/route.ts",
   "app/api/v1/zeitgeist/auction/route.ts",
   "app/api/v1/gambits/swap/route.ts",
+  "app/api/v1/cron/resolution-sweep/route.ts",
   "app/api/v1/p2p/offers/route.ts",
   "app/api/v1/p2p/offers/[id]/route.ts",
   "app/api/admin/p2p/route.ts",

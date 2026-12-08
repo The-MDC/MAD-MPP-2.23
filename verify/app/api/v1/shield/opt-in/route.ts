@@ -5,7 +5,6 @@ import {
   createShieldOptIn,
   calculateShieldReturnWindow,
   type ShieldTier,
-  type WhaleEligibilityInput,
 } from "@/lib/gambit-game-math";
 import { chargeAndInsertShieldPosition } from "@/lib/shield";
 import { hasDatabaseUrl } from "@/lib/database-url";
@@ -16,8 +15,10 @@ interface OptInBody {
   premiumTier?: unknown;
   requestWhaleTier?: unknown;
   positionRef?: unknown;
-  eligibility?: Record<string, unknown>;
 }
+
+/** What the server knows about a wallet's whale eligibility today: nothing. */
+const UNMEASURED = { lifetimeVolume: 0, accountAgeDays: 0, trustScore: 0, goldenHandCardsStaked: 0 };
 
 /**
  * POST /api/v1/shield/opt-in — open a Shield position (Part P, P-3).
@@ -58,24 +59,17 @@ export const POST = withRouteGuard(
     );
   }
 
-  const tierRaw = body.tier;
-  const tier: ShieldTier =
-    tierRaw === "shielded" || tierRaw === "whale" ? tierRaw : "standard";
+  // The whale tier needs lifetime volume, account age, a trust score and staked cards, and nothing on the server
+  // measures all four. They used to be read from the request, so any caller could grant themself the tier.
+  if (body.tier === "whale" || body.requestWhaleTier) {
+    return NextResponse.json({ success: false, error: "the whale tier is not open yet" }, { status: 403 });
+  }
+  const tier: ShieldTier = body.tier === "shielded" ? "shielded" : "standard";
   const premiumTier = Math.min(1, Math.max(0, Number(body.premiumTier) || 0));
-  const requestWhaleTier = Boolean(body.requestWhaleTier);
-  const eligibility: WhaleEligibilityInput = {
-    lifetimeVolume: Number(body.eligibility?.lifetimeVolume) || 0,
-    accountAgeDays: Number(body.eligibility?.accountAgeDays) || 0,
-    trustScore: Number(body.eligibility?.trustScore) || 0,
-    goldenHandCardsStaked: Number(body.eligibility?.goldenHandCardsStaked) || 0,
-  };
 
-  const info = createShieldOptIn(stake, tier, premiumTier, eligibility, requestWhaleTier);
+  const info = createShieldOptIn(stake, tier, premiumTier, UNMEASURED, false);
   if (!info) {
-    return NextResponse.json(
-      { success: false, error: "whale tier not eligible" },
-      { status: 403 },
-    );
+    return NextResponse.json({ success: false, error: "opt-in refused" }, { status: 403 });
   }
 
   if (!hasDatabaseUrl()) {

@@ -45,6 +45,7 @@
     { "path": "/api/v1/cron/weekly-report", "schedule": "0 13 * * 1" },
     { "path": "/api/v1/cron/memory", "schedule": "45 2 * * *" },
     { "path": "/api/v1/cron/memory-weekly", "schedule": "30 3 * * 1" },
-    { "path": "/api/v1/cron/daily-log", "schedule": "20 0 * * *" }
+    { "path": "/api/v1/cron/daily-log", "schedule": "20 0 * * *" },
+    { "path": "/api/v1/cron/resolution-sweep", "schedule": "50 0 * * *" }
   ]
 }
