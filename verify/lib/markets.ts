@@ -7,7 +7,7 @@
  */
 import type { Pool } from "pg";
 
-export type MarketStatus = "open" | "resolving" | "resolved" | "disputed";
+export type MarketStatus = "open" | "resolving" | "resolved" | "disputed" | "cancelled";
 export type BetSide = "YES" | "NO";
 export type BetStatus = "pending" | "won" | "lost" | "cancelled";
 
@@ -99,43 +99,6 @@ function mapBet(r: RawBetRow): Bet {
   };
 }
 
-export interface CreateMarketInput {
-  id: string;
-  title: string;
-  category?: string;
-  description?: string | null;
-  creatorWallet?: string | null;
-  yesOdds?: number;
-  noOdds?: number;
-  resolutionAt?: string | null;
-}
-
-export async function createMarket(pool: Pool, input: CreateMarketInput): Promise<Market> {
-  const res = await pool.query(
-    `INSERT INTO markets (id, title, category, description, creator_wallet, yes_odds, no_odds, resolution_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-     ON CONFLICT (id) DO NOTHING
-     RETURNING *`,
-    [
-      input.id,
-      input.title,
-      input.category ?? "general",
-      input.description ?? null,
-      input.creatorWallet ? input.creatorWallet.toLowerCase() : null,
-      input.yesOdds ?? 2.0,
-      input.noOdds ?? 2.0,
-      input.resolutionAt ?? null,
-    ],
-  );
-  if (res.rows[0]) {
-    await logAudit(pool, "market", input.id, "create", { title: input.title }, input.creatorWallet ?? null);
-    return mapMarket(res.rows[0] as RawMarketRow);
-  }
-  const existing = await getMarket(pool, input.id);
-  if (existing) return existing;
-  throw new Error("market create failed");
-}
-
 export async function getMarket(pool: Pool, id: string): Promise<Market | null> {
   const res = await pool.query(`SELECT * FROM markets WHERE id = $1`, [id]);
   return res.rows[0] ? mapMarket(res.rows[0] as RawMarketRow) : null;
@@ -159,6 +122,8 @@ export interface PlaceBetInput {
 export async function placeBet(pool: Pool, input: PlaceBetInput): Promise<Bet | null> {
   const market = await getMarket(pool, input.marketId);
   if (!market || market.status !== "open") return null;
+  const shut = await pool.query(`SELECT 1 FROM markets WHERE id = $1 AND closes_at <= now()`, [input.marketId]);
+  if (shut.rows.length > 0) return null;
   const odds = input.side === "YES" ? market.yesOdds : market.noOdds;
   const res = await pool.query(
     `INSERT INTO bets (market_id, wallet_address, side, amount, odds_at_bet)

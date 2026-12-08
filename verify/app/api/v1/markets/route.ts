@@ -1,18 +1,21 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { creatorSpec } from "@/lib/creator-market";
 import { earnQuietly } from "@/lib/gambits-store";
 import { getDbPool } from "@/lib/db";
 import { withRouteGuard } from "@/lib/with-route-guard";
-import { createMarket, listMarkets, type Market, type MarketStatus } from "@/lib/markets";
+import { getMarket, listMarkets, logAudit, type Market, type MarketStatus } from "@/lib/markets";
+import { createMarketWithSpec } from "@/lib/resolution-store";
 import { hasDatabaseUrl } from "@/lib/database-url";
 
-const STATUSES: MarketStatus[] = ["open", "resolving", "resolved", "disputed"];
+const STATUSES: MarketStatus[] = ["open", "resolving", "resolved", "disputed", "cancelled"];
 
 interface CreateBody {
-  id?: unknown;
   title?: unknown;
   category?: unknown;
   description?: unknown;
-  creatorWallet?: unknown;
+  closesOn?: unknown;
+  sources?: unknown;
   yesOdds?: unknown;
   noOdds?: unknown;
 }
@@ -38,13 +41,12 @@ export async function GET(req: Request) {
   }
 }
 
-/** POST /api/v1/markets — create a prediction market (Part W). 503 without DB. */
 /**
- * Creating a market is now SIGNED-IN ONLY. It previously sat behind a rate
- * limit alone, so any anonymous caller could write rows into `markets` — and
- * those rows are not inert: /api/v1/markets/proposals and the market decks
- * read them, so an unauthenticated writer chose what the platform offered.
- * There is no client caller for this POST; markets-panel only reads.
+ * POST /api/v1/markets { title, closesOn, sources: [url, url] } — signed-in only. 503 without DB.
+ *
+ * Every market is written together with the rule that settles it (migration 0027 refuses one without).
+ * The id and the creator come from the server, never the body: a caller could otherwise collide with an
+ * existing market, or credit one to another wallet and inflate that wallet's creator ladder.
  */
 export const POST = withRouteGuard(
   { mode: "session", bucket: "markets-create", limit: 20, windowMs: 60_000 },
@@ -54,14 +56,14 @@ export const POST = withRouteGuard(
   if (!body || typeof body.title !== "string" || body.title.trim() === "") {
     return NextResponse.json({ success: false, error: "title required" }, { status: 400 });
   }
+  const title = body.title.trim();
+  const rule = creatorSpec({ question: title, closesOn: body.closesOn, sources: body.sources });
+  if (!rule.ok) return NextResponse.json({ success: false, error: rule.error }, { status: 400 });
   if (!hasDatabaseUrl()) {
     return NextResponse.json({ success: false, error: "markets need DATABASE_URL" }, { status: 503 });
   }
 
-  const id =
-    typeof body.id === "string" && body.id.trim()
-      ? body.id.trim()
-      : `mkt_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+  const id = `mkt_${randomUUID()}`;
   const clampOdds = (v: unknown, d: number) => {
     const n = Number(v);
     return Number.isFinite(n) && n > 1 ? Math.min(100, n) : d;
@@ -69,20 +71,19 @@ export const POST = withRouteGuard(
 
   try {
     const pool = getDbPool();
-    const market = await createMarket(pool, {
+    await createMarketWithSpec(pool, {
       id,
-      title: body.title.trim(),
-      category: typeof body.category === "string" ? body.category : "general",
-      description: typeof body.description === "string" ? body.description : null,
-      // The creator is whoever is signed in. It used to be read from the request body, so any signed-in caller
-      // could credit a market to someone else's wallet: that inflates the creator ladder's traction count, which
-      // decides creator shares and (since the GamBits economy) purchase eligibility by tier.
+      title,
+      category: typeof body.category === "string" ? body.category.slice(0, 40) : "general",
+      description: typeof body.description === "string" ? body.description.slice(0, 2000) : null,
       creatorWallet: owner,
       yesOdds: clampOdds(body.yesOdds, 2.0),
       noOdds: clampOdds(body.noOdds, 2.0),
+      spec: rule.spec,
     });
+    await logAudit(pool, "market", id, "create", { title }, owner);
     earnQuietly(pool, { wallet: owner, rule: "market_created", idemKey: id });
-    return NextResponse.json({ success: true, market });
+    return NextResponse.json({ success: true, market: await getMarket(pool, id) });
   } catch (e) {
     console.error("markets POST error:", e);
     return NextResponse.json({ success: false, error: "create failed" }, { status: 500 });

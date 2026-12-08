@@ -20,6 +20,8 @@ import React, { useState, useMemo } from "react";
 import { Factory, TrendingUp, Coins, ShieldCheck } from "lucide-react";
 import { INK } from "@/lib/gambit-design-tokens";
 import { useTheme } from "@/context/theme-context";
+import MarketRulesFields, { EMPTY_RULES, rulesFilled } from "@/components/market-rules-fields";
+import { CREATOR_MARKET } from "@/lib/creator-market-limits";
 import { calculateDLLMSRPrice, calculateDLLMSRCost, PLATFORM } from "@/lib/gambit-game-math";
 
 const CATEGORIES = ["Politics", "Crypto", "Sports", "Entertainment", "Technology", "Custom"] as const;
@@ -37,6 +39,7 @@ export default function MarketFactory() {
   const [category, setCategory] = useState<Category>("Crypto");
   const [liquidityB, setLiquidityB] = useState<number>(PLATFORM.LMSR_DEFAULT_B);
   const [seedYes, setSeedYes] = useState(50); // initial share skew (demo)
+  const [rules, setRules] = useState(EMPTY_RULES);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null);
 
@@ -55,7 +58,8 @@ export default function MarketFactory() {
   const grossFee = exampleVol * (PLATFORM.FEE_BPS / 10_000);
   const creatorCut = grossFee * (PLATFORM.CREATOR_SHARE_BPS / 10_000);
 
-  const valid = question.trim().length >= 8;
+  const longEnough = question.trim().length >= CREATOR_MARKET.QUESTION_MIN;
+  const valid = longEnough && rulesFilled(rules);
 
   // Interim create path: POSTs to the real, DB-backed /api/v1/markets route
   // (the same one markets-panel.tsx uses) rather than the not-yet-deployed
@@ -73,14 +77,17 @@ export default function MarketFactory() {
       body: JSON.stringify({
         title: question.trim(),
         category: category.toLowerCase(),
+        closesOn: rules.closesOn,
+        sources: rules.sources,
         yesOdds: 1 / Math.max(pYes, 0.01),
         noOdds: 1 / Math.max(pNo, 0.01),
       }),
     })
-      .then((r) => r.json())
+      .then(async (r) => (r.status === 401 ? { error: "Sign in with your wallet to create a market." } : r.json()))
       .then((d) => {
         if (d?.success) {
           setQuestion("");
+          setRules(EMPTY_RULES);
           setNote({ text: "Created — live in Prediction Markets below.", ok: true });
         } else {
           setNote({
@@ -141,6 +148,13 @@ export default function MarketFactory() {
         </div>
       </div>
 
+      <MarketRulesFields
+        value={rules}
+        onChange={setRules}
+        inputStyle={{ background: INK.bgCard, border: `1px solid ${INK.border}`, color: INK.white }}
+        labelColor={INK.muted}
+      />
+
       {/* liquidity + skew */}
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
@@ -197,7 +211,7 @@ export default function MarketFactory() {
           cursor: valid && !busy ? "pointer" : "default",
         }}
       >
-        {busy ? "Creating…" : valid ? `Create ${category} Market` : "Enter a market question (≥ 8 chars)"}
+        {busy ? "Creating…" : valid ? `Create ${category} Market` : longEnough ? "Add a close date and two sources" : `Enter a question (${CREATOR_MARKET.QUESTION_MIN}+ characters)`}
       </button>
       {note && (
         <p className="font-mono text-[9px] text-center" style={{ color: note.ok ? INK.green : INK.pink }}>
@@ -205,7 +219,7 @@ export default function MarketFactory() {
         </p>
       )}
       <p className="font-mono text-[9px] text-center" style={{ color: INK.muted }}>
-        Creates a real market row today (DB-backed, odds seeded from the preview above).
+        Creates a real beta market. Trading stops on the close date you pick.
         On-chain settlement via MADMarketFactory.sol is built and tested but not yet deployed
         or wired to this action — see the security &amp; oracle risk register.
       </p>
