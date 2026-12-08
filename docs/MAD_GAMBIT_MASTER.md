@@ -443,7 +443,7 @@ A sweep of the founder's other GitHub repos and Drive folders for value that nev
 | **L5** | **Patch, do not delete, `verify/public/pitch/ov-pitch-deck.html`.** It is 182 KB in the web app's static folder and still carries the cap table (54.09% Class A, 65.3% voting, 32.00% Class B, 11.59% DAO) and an alternative structure at "$2.88…" that disagrees with the seed ask. The repo is private (2026-11-18) but the file ships with every deployment. Strip those two blocks or move the file out of `public/`; the founder's rule is that O-V decks are never deleted. | 🟡 **OPEN — founder to approve the patch** |
 | **L6** | **Card mechanics from the NFT brief with no home in the repo.** Ten traits (Scandal Amplifier, Trait Stealer, Streak Protector …), Scandal Scraper cards (mint at 100K social signals in 24 h, burn after 90 days unevolved), event cards, a Forgiveness system. Conflicts with the brief's own staking and creator-share lines, which are superseded. Needs a founder ruling before anything enters `CARD_CANONICAL_REFERENCE.md`. | 🟡 **OPEN — founder** |
 | **L7** | **Media Station market family and the MADdApp.MVP generator.** A viral-media vertical built on attention decay, sentiment recharge and a "Station Improvement" share; and a no-code dApp generator with a fractional-dev services line. Product decisions, not engineering tasks. | 🟡 **OPEN — founder** |
-| **L8** | **Coverage not finished.** Eight private repos were not read: Agent-Q3, MANIACs, My-AI-and-Agents, Hermes-ClaudeHelp-MOE, Seven6-MOA-HermesNemo, SuperManus, AI-Database, My-Alchemy. In Drive, the MADGit and `_MΛĐHATs Gambit DEV` subfolders were listed, not read; Agent_Q, MANUS and Claude Artifacts children were only partly listed. OV-Deck-2026 was read in full. | 🟡 OPEN |
+| **L8** | **Coverage not finished.** Seven private repos were not read: MANIACs, My-AI-and-Agents, Hermes-ClaudeHelp-MOE, Seven6-MOA-HermesNemo, SuperManus, AI-Database, My-Alchemy. In Drive, the MADGit and `_MΛĐHATs Gambit DEV` subfolders were listed, not read; Agent_Q, MANUS and Claude Artifacts children were only partly listed. OV-Deck-2026 was read in full. | 🟡 OPEN |
 | **L9** | **The seed ask, again.** OV-Deck-2026 `slidesData.ts` says "$1.48M–$2.48M at $12M pre-money", the app floor is $1.48M, Engine Room §13 says $1.24M–$2.48M, and the data house says $1M–$2M. The cap-table page built 2026-11-23 shows $1.24M, $1.48M and $2.48M side by side. This is the "five versions" item in §3, now six. | 🟡 **OPEN — founder** |
 
 
@@ -1252,6 +1252,17 @@ Do not re-evaluate these without a new reason.
 | Needs an install, on request | `ocr` CLI (the local open-code-review skill cannot run without it), plannotator, codebase-memory-mcp, last30days |
 | Not adopted | SoduWork and AnyModelBot (about six weeks old); gstack, marketingskills, instagram-agent-skill (overlap installed skills); claude-bughunter, CLI-Anything, LoopForge, orca, activepieces, GrowthBook, AG-UI; mcp-shrimp-task-manager (no commit since Aug 2025); skill-distill (needs tmux); Magic UI, Excalidraw, tldraw, Penpot (use if a design calls for one; tldraw needs a production licence key); The-Adam (not identified) |
 
+
+### Agent-Q3 retired (2026-12-08)
+
+Founder decision: remove `The-MDC/Agent-Q3-c876381b`; MAD Gambit uses another LLM setup. Nothing in this app calls it.
+
+It was scanned for the MADHAT'r concierge first. It never mentions the concierge, and the app already has its own
+provider fallback, redacted expiring memory, topic retrieval and learning from votes. Nothing was ported. Do not revive
+its `market-conviction` skill: it suggests LONG or SHORT and scores conviction with formulas that are not in the maths engine.
+
+**Open:** before pointing the concierge at the new model, score both on a fixed set of visitor questions for accuracy,
+answering what was asked, safety, helpfulness and reasoning (the rubric from Agent-Q3's `rlhf-feedback` skill).
 
 ## PART I — CHRONOLOGY
 
