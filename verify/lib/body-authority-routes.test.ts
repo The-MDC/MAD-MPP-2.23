@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   session: null as null | { address: string },
   events: [] as { walletAddress: string | null }[],
+  queries: [] as unknown[],
 }));
 
 vi.mock("@/lib/session", async (original) => ({
@@ -21,9 +22,12 @@ vi.mock("@/lib/slot-auction", async (original) => ({
 vi.mock("@/lib/db", () => ({ getDbPool: () => ({}) }));
 vi.mock("@/lib/data-platform/events", () => ({
   emitEvent: async (_pool: unknown, event: { walletAddress: string | null }) => state.events.push(event),
-  queryEvents: async () => [],
+  queryEvents: async (_pool: unknown, opts: unknown) => {
+    state.queries.push(opts);
+    return [];
+  },
 }));
-vi.mock("@/lib/data-platform/cdp", () => ({ upsertProfileFromEvent: async () => {} }));
+vi.mock("@/lib/data-platform/cdp", () => ({ upsertProfileFromEvent: async () => {}, getProfile: async () => null }));
 
 const WALLET = `0x${"a".repeat(40)}`;
 const post = (body: unknown) =>
@@ -56,6 +60,21 @@ describe("authority is not read from the request body", () => {
     const { POST } = await import("@/app/api/v1/zeitgeist/succession/route");
     expect((await POST(post({}))).status).toBe(200);
     expect((await POST(post({ persist: true }))).status).toBe(401);
+  });
+
+  it("data/events returns only the signed-in wallet's events", async () => {
+    process.env.DATABASE_URL = "postgres://unused";
+    const { GET } = await import("@/app/api/v1/data/events/route");
+    await GET(new Request("http://localhost/x?since=0"));
+    expect(state.queries[state.queries.length - 1]).toMatchObject({ wallet: WALLET });
+  });
+
+  it("data/cdp refuses another wallet's profile", async () => {
+    process.env.DATABASE_URL = "postgres://unused";
+    const { GET } = await import("@/app/api/v1/data/cdp/[wallet]/route");
+    const read = (wallet: string) => GET(new Request("http://localhost/x"), { params: Promise.resolve({ wallet }) });
+    expect((await read(`0x${"b".repeat(40)}`)).status).toBe(401);
+    expect((await read(WALLET)).status).toBe(200);
   });
 
   it("data/events does not attribute an anonymous event to a wallet the caller names", async () => {

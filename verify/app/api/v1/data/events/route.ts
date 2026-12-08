@@ -9,7 +9,7 @@ import { hasDatabaseUrl } from "@/lib/database-url";
 
 /**
  * POST /api/v1/data/events  — append one event to the stream (rate-limited).
- * GET  /api/v1/data/events?since=<id>&type=&limit=  — cursor tail (auth required).
+ * GET  /api/v1/data/events?since=<id>&type=&limit=  — cursor tail of the signed-in wallet's own events.
  */
 export async function POST(req: Request) {
   const limited = enforceRateLimit(req, "data-events", 120, 60_000);
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
   const limit = Number(url.searchParams.get("limit") ?? 100);
 
   try {
-    const events = await queryEvents(getDbPool(), { sinceId, type, limit });
+    const events = await queryEvents(getDbPool(), { sinceId, type, limit, wallet: session.address });
     const cursor = events.length ? events[events.length - 1].id : sinceId;
     return NextResponse.json({ success: true, events, cursor });
   } catch (e) {
