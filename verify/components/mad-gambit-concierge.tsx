@@ -26,10 +26,8 @@
  * Click to expand into the full chat panel. Matches typical floating
  * chat-widget UX (Intercom/Drift pattern) rather than an embedded panel.
  *
- * PLACEHOLDER: local reply banks now. Prod wires GenerateContentRequest
- * to Gemini with the systemInstruction below injected verbatim — see
- * GEMINI_SYSTEM_INSTRUCTION export, which is the literal string from
- * GEMINI.md, not a paraphrase.
+ * Replies come from /api/concierge/chat. Banked lines live in lib/concierge-replies.ts, and the thumbs under a
+ * reply feed lib/concierge-bandit.ts, which learns what to say more of.
  * ══════════════════════════════════════════════════════════════════
  */
 
@@ -38,7 +36,8 @@ import { AttachButton, KnowledgePanel, SupportPanel, THREAT_STYLE, useSignupComp
 import { SKILL_CHIPS } from "@/lib/concierge-skill-chips";
 import { emptyRapport, noteVisit, sanitizeRapport, updateRapport, type Rapport } from "@/lib/concierge-personality";
 import { GOLD_CHISEL_STOPS, INSTRUMENT_FONT, INK } from "@/lib/gambit-design-tokens";
-import { Send, X, RotateCw } from "lucide-react";
+import { Send, X, RotateCw, ThumbsUp, ThumbsDown } from "lucide-react";
+import type { Tone } from "@/lib/concierge-replies";
 import RichText from "@/components/rich-text";
 
 /** Verbatim from MAD-MPP-2.23/GEMINI.md — inject directly into GenerateContentRequest.
@@ -58,13 +57,14 @@ export const GEMINI_SYSTEM_INSTRUCTION =
   "on competitors like Kalshi, PolyMarket, Limitless, and copycat prediction " +
   "markets. You are an avid follower of Outliers and Jamie Burke!";
 
-type Tone = "Satirical" | "Controversial" | "Analytical";
-
 interface ChatMsg {
   id: string;
   from: "user" | "madhatr";
   text: string;
   regenCount?: number;
+  /** What the server chose for this reply; present when it can be voted on. */
+  arm?: string;
+  vote?: 1 | -1;
 }
 
 const SEED_MESSAGE: ChatMsg = {
@@ -72,60 +72,6 @@ const SEED_MESSAGE: ChatMsg = {
   from: "madhatr",
   text: "Ayo, welcome to the floor, kid. I'm The MADHAT'r — Jersey accent, husky voice, polymath, best listener around. What are we lookin' at today?",
 };
-
-// PLACEHOLDER reply banks — tone + risk aware. Prod: Gemini call with
-// GEMINI_SYSTEM_INSTRUCTION + this conversation's history.
-const REPLIES: Record<Tone, { low: string[]; high: string[] }> = {
-  Satirical: {
-    low: [
-      "Eh, that market's got some spin on it — like meatballs, rolled just enough. Nothin' crazy though.",
-      "This one's legit, cleaner than my Sunday fedora. Volume's real, not some bot-farm nonsense.",
-      "Solid pick, kid. Won't make you a legend, but it won't embarrass you either.",
-    ],
-    high: [
-      "Now THAT'S a conviction play! Shield it though — 28.8% recovery ain't nothin' to sneeze at.",
-      "Fuhgeddaboudit. Better odds at the Sunday raffle. But hey, that's the degen life.",
-      "Cap detected on that headline. Big cap. Somethin' smells off and it ain't the cannolis — but you're already in, so let's ride it.",
-    ],
-  },
-  Controversial: {
-    low: [
-      "You want the truth? That market's a wokie fever dream dressed up as conviction. Bet small.",
-      "I've seen more reliable predictions from a Magic 8-Ball, and the 8-Ball don't lie about it.",
-    ],
-    high: [
-      "South Park meets MAD Magazine take: this one's a punchline waiting to happen. Full send anyway, kid.",
-      "This is either genius or a five-alarm dumpster fire. No in-between. MAX DEGEN it is.",
-    ],
-  },
-  Analytical: {
-    low: [
-      "Volatility index sits at moderate levels. Community pool depth supports current stake range without excess slippage.",
-      "Historical accuracy on comparable markets averages 61%. Standard shield allocation recommended.",
-    ],
-    high: [
-      "Conviction score reflects elevated variance. Volatility-adjusted stake sizing suggests reducing position by roughly a third.",
-      "Volume pattern deviates from baseline by 2.3 standard deviations. Proceed with awareness of tail risk.",
-    ],
-  },
-};
-
-const REGEN_ESCALATION = [
-  "Yeah yeah, one more time — {line}",
-  "Alright kid, you asked for it: {line} — and I ain't holdin' back this time.",
-];
-
-function pickReply(text: string, tone: Tone, risk: number, regenCount: number): string {
-  let hash = 0;
-  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i) + regenCount * 17) >>> 0;
-  const bank = risk > 0.55 ? REPLIES[tone].high : REPLIES[tone].low;
-  const base = bank[hash % bank.length];
-  if (regenCount >= 1) {
-    const escalation = REGEN_ESCALATION[Math.min(regenCount - 1, REGEN_ESCALATION.length - 1)];
-    return escalation.replace("{line}", base);
-  }
-  return base;
-}
 
 function riskLabel(v: number): string {
   if (v < 0.25) return "ANALYTICAL AND COMPLIANT";
@@ -316,7 +262,7 @@ export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string
       setTyping(false);
       setMessages(m => [...m, {
         id: `h_${Date.now()}`, from: "madhatr",
-        text: data.reply, regenCount: 0,
+        text: data.reply, regenCount: 0, arm: data.arm,
       }]);
     } catch (e) {
       setTyping(false);
@@ -355,12 +301,22 @@ export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string
       setTyping(false);
       setMessages(m => m.map(x => {
         if (x.id !== msgId) return x;
-        return { ...x, regenCount: nextCount, text: data.reply };
+        return { ...x, regenCount: nextCount, text: data.reply, arm: data.arm, vote: undefined };
       }));
     } catch (e) {
       setTyping(false);
     }
   }, [tone, risk, messages]);
+
+  const vote = useCallback((msgId: string, arm: string, value: 1 | -1) => {
+    setMessages((m) => m.map((x) => (x.id === msgId ? { ...x, vote: value } : x)));
+    // Fire and forget: a lost vote only means he learns a little slower.
+    void fetch("/api/concierge/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ arm, vote: value }),
+    }).catch(() => {});
+  }, []);
 
   return (
     <div
@@ -518,6 +474,16 @@ export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string
                   }}>
                     {m.from === "user" ? m.text : <RichText text={m.text} />}
                   </div>
+                  {m.from === "madhatr" && m.arm && (
+                    <div style={{ display: "flex", gap: "4px" }}>
+                      {([[1, ThumbsUp, "Good answer"], [-1, ThumbsDown, "Not helpful"]] as const).map(([value, Icon, label]) => (
+                        <button key={value} type="button" onClick={() => vote(m.id, m.arm!, value)} aria-label={label} aria-pressed={m.vote === value}
+                          style={{ background: m.vote === value ? "rgba(214,157,65,0.25)" : "transparent", border: `1px solid ${INK.borderGold}`, borderRadius: "4px", padding: "2px 6px", cursor: "pointer", color: INK.gold, display: "flex" }}>
+                          <Icon size={9} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {m.from === "madhatr" && m.id !== "seed" && prevUserMsg && (
                     <button
                       onClick={() => regenerate(m.id, prevUserMsg.text)}
