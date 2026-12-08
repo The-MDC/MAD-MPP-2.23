@@ -21,10 +21,18 @@
  * thin book). So a sale uses α = min(α now, the α the position was bought at). A position with no known entry α is
  * sold at α = 1, the lowest the scaling ever takes, which can only be worse for the seller, never better.
  *
+ * THE PREMIUM THE BOOK HOLDS. A per-position cap is not enough. Buy NO early at α = 1, buy YES at a higher α, sell NO
+ * (which lifts YES), then sell YES: every position respects its own entry α and the trader still takes out more than
+ * went in. So a sale is also capped by what the book has collected above its own cost function and not yet paid back
+ * (premiumHeld). Net cash in the book is then b·(ln Σ e^(q/b) − ln n) plus a premium that is never negative: with every
+ * position closed nobody is ahead, and at settlement the loss is at most b·ln n. A caller that does not pass the
+ * premium gets α = 1.
+ *
  * Pure and isomorphic, like lmsr-book: no I/O, so the server settles with the exact function the client previews with.
  */
 import { calculateDLLMSRPrice, calculateVolumeScalingAlpha, splitFee } from "@/lib/gambit-game-math";
 import { isUsableBook, type BookState } from "@/lib/lmsr-book";
+import { logSumExp } from "@/lib/path-independent-cost";
 
 export interface SellQuote {
   outcomeIndex: number;
@@ -39,8 +47,10 @@ export interface SellQuote {
   priceAfter: number;
   /** |after − before| / before. A large seller sees this large; it is information, not an error. */
   impact: number;
-  /** The α actually used (never above the α the position was bought at). */
+  /** The α actually paid (never above the α the position was bought at). */
   alpha: number;
+  /** How much of the book's held premium this sale takes. */
+  premium: number;
   qAfter: number[];
   pricesAfter: number[];
 }
@@ -48,8 +58,19 @@ export interface SellQuote {
 export interface SellOptions {
   /** The α(V) the position was bought at. Omit when unknown: the sale then uses α = 1 (never in the seller's favour). */
   entryAlpha?: number;
+  /** premiumHeld() for this book, read under the same row lock as the book. Omit when unknown: the sale uses α = 1. */
+  premiumHeld?: number;
   /** The creator's CREATOR_LADDER rung. Splits the fee; never changes what the seller receives. */
   creatorShareBps?: number;
+}
+
+/**
+ * What the book holds above its own cost function. `netCollected` is every fill's net spend (bets.cost) less every
+ * exit's gross proceeds (book_exits.gross_proceeds) for this market. Books open at q = 0.
+ */
+export function premiumHeld(book: BookState, netCollected: number): number {
+  const atCost = book.b * (logSumExp(book.q, book.b) - Math.log(book.q.length));
+  return Math.max(0, netCollected - atCost);
 }
 
 /** Price a sale of `shares` of outcome `outcomeIndex`. Null on unusable input or more shares than the book holds. */
@@ -62,7 +83,7 @@ export function sellQuote(book: BookState, outcomeIndex: number, shares: number,
   const alphaNow = calculateVolumeScalingAlpha(book.cumVolume);
   const alphaFloor = calculateVolumeScalingAlpha(0);
   const entry = opts.entryAlpha !== undefined && Number.isFinite(opts.entryAlpha) ? Math.max(alphaFloor, opts.entryAlpha) : alphaFloor;
-  const alpha = Math.min(alphaNow, entry);
+  const alphaCap = Math.min(alphaNow, entry);
   const b = book.b;
 
   // Work in LOG space. The proceeds are  α·b·(ln Σ e^(q_j/b) − ln Σ e^(q'_j/b))  with q' = q − s·eᵢ, and both sums are
@@ -77,8 +98,11 @@ export function sellQuote(book: BookState, outcomeIndex: number, shares: number,
   };
   const logsBefore = book.q.map((qi) => qi / b);
   const logsAfter = book.q.map((qi, j) => (j === outcomeIndex ? qi - shares : qi) / b);
-  const grossProceeds = alpha * b * (lse(logsBefore) - lse(logsAfter));
-  if (!Number.isFinite(grossProceeds) || grossProceeds <= 0) return null;
+  const costDrop = b * (lse(logsBefore) - lse(logsAfter));
+  if (!Number.isFinite(costDrop) || costDrop <= 0) return null;
+  const held = opts.premiumHeld !== undefined && Number.isFinite(opts.premiumHeld) ? Math.max(0, opts.premiumHeld) : 0;
+  const premium = Math.min((alphaCap - 1) * costDrop, held);
+  const grossProceeds = costDrop + premium;
 
   const fee = splitFee(grossProceeds, opts.creatorShareBps ?? 0).grossFee;
   const priceBefore = calculateDLLMSRPrice(book.q[outcomeIndex], book.q, b);
@@ -97,7 +121,8 @@ export function sellQuote(book: BookState, outcomeIndex: number, shares: number,
     priceBefore,
     priceAfter,
     impact: priceBefore > 0 ? Math.abs(priceAfter - priceBefore) / priceBefore : 0,
-    alpha,
+    alpha: grossProceeds / costDrop,
+    premium,
     qAfter,
     pricesAfter,
   };

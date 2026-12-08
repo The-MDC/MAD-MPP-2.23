@@ -93,6 +93,8 @@ const PUBLIC_PATHS = new Set([
   // route is guest-facing by design (its own PUBLIC-ROUTE note) and rate-limited
   // at 20/min per IP.
   "/api/concierge/chat",
+  // Thumbs on those replies. Same-origin, rate-limited and one vote per person per reply per day (its own note).
+  "/api/concierge/feedback",
   // The payment provider confirms a GamBits purchase here. It has no beta pass and no browser; the route guards
   // itself with an HMAC signature over the raw body, a 5-minute replay window and a unique payment reference
   // (its own PUBLIC-ROUTE note), and is rate-limited.
@@ -115,6 +117,7 @@ const BEARER_PATHS = new Set([
   "/api/v1/cron/memory",
   "/api/v1/cron/memory-weekly",
   "/api/v1/cron/daily-log",
+  "/api/v1/cron/resolution-sweep",
   "/api/v1/perps/roll",
   "/api/v1/registrar/lapse",
   "/api/v1/ingest/gdelt",

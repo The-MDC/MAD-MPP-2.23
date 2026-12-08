@@ -11,8 +11,8 @@
  *   sweepDue                    the cron entry: closes markets whose time has passed and cancels (refunds) the ones
  *                               nobody resolved before deadline + fallback_after. Idempotent.
  *
- * Not wired into a route yet. Production's database has 0027 since the move to Supabase, but nothing imports this
- * until the Supabase cutover. SERVER ONLY.
+ * A market that enters `cancelled` has its stakes returned in the same transaction, whichever path cancelled it.
+ * Paying winners is not built: nothing calls an assert or resolve transition yet. SERVER ONLY.
  */
 import type { Pool, PoolClient } from "pg";
 import {
@@ -20,6 +20,7 @@ import {
   type Phase, type ResolutionState, type Result,
 } from "./market-resolution";
 import { hashSpec, specId, validateResolutionSpec, type ResolutionSpec } from "./resolution-spec";
+import { refundWithin } from "./madx-web2";
 
 type Db = Pick<Pool, "query"> | Pick<PoolClient, "query">;
 
@@ -92,6 +93,21 @@ export async function createMarketWithSpec(pool: Pool, m: NewMarket, now: Date =
 
 export type TransitionFn = (state: ResolutionState, spec: ResolutionSpec, nowMs: number) => Result;
 
+/**
+ * Void every pending bet on a market and return what its wallet was debited. A bet with no share leg never moved
+ * money (POST /api/v1/bets records without a debit), so it is voided and credits nothing. Flipping the status in
+ * the same statement that reads the rows is what stops a second run paying twice.
+ */
+async function refundStakes(client: PoolClient, marketId: string): Promise<void> {
+  const voided = await client.query(
+    `UPDATE bets SET status = 'cancelled' WHERE market_id = $1 AND status = 'pending' RETURNING wallet_address, amount, shares`,
+    [marketId],
+  );
+  for (const bet of voided.rows as { wallet_address: string; amount: string; shares: string | null }[]) {
+    if (bet.shares != null) await refundWithin(client, bet.wallet_address, Number(bet.amount), `refund ${marketId}`);
+  }
+}
+
 export interface TransitionOutcome { ok: boolean; reason?: string; phase?: Phase; changed?: boolean }
 
 /**
@@ -124,6 +140,7 @@ export async function transition(pool: Pool, marketId: string, event: string, ac
         `INSERT INTO resolution_events (market_id, event, actor, payload, state_after) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)`,
         [marketId, event, actor, JSON.stringify(payload ?? {}), JSON.stringify(next)],
       );
+      if (next.phase === "cancelled" && before.phase !== "cancelled") await refundStakes(client, marketId);
     }
     await client.query("COMMIT");
     return { ok: true, phase: next.phase, changed };

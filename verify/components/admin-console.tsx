@@ -70,6 +70,7 @@ export default function AdminConsole({ email, role }: { email: string; role: Rol
             <a href="/dashboard" style={btn()}>Dashboard</a>
             <a href="/workbench" style={btn()}>Workbench</a>
             {role !== "viewer" && <a href="/admin/support" style={btn()}>Support and beta</a>}
+            {(role === "master" || role === "admin") && <a href="/admin/card-art" style={btn()}>Card art</a>}
             {role === "master" && <a href="/admin/admins" style={btn()}>Admins</a>}
             <button onClick={signOut} style={btn()}>Sign out</button>
           </nav>

@@ -62,31 +62,6 @@ export function accountPayoutFactor(userMultiplier: number): number {
 }
 
 /**
- * Calculates MAD-MPP-2.23 Continuous Bonding pricing.
- * Handles exponential curve scaling influenced by user multipliers and elastic temporal penalties.
- * formula: P(t) = P_floor * (1 + slope * ln(1 + conviction_t)) * Multiplier^(2.23) * slippage
- *
- * @deprecated This price depends on the caller's multiplier, so the same book quotes two accounts two prices.
- * Quote with `calculateBookPrice` and apply `accountPayoutFactor` to the account's own payoff instead. It is kept,
- * unchanged, only because the published formula and the chart copy still name it; it equals
- * `calculateBookPrice(...) * accountPayoutFactor(userMultiplier)` (pinned in lib/mpp-math.test.ts).
- */
-export function calculateMppPrice(
-  baseFloor: number,
-  conviction: number,
-  pricingSlope: number,
-  userMultiplier: number,
-  elasticityPercent: number,
-  epoch: number,
-  maxEpochs: number
-): number {
-  const logScale = Math.log1p(conviction);
-  const multiplierFactor = Math.pow(userMultiplier, 2.23);
-  const slippageCushion = calculateSlippageCushion(elasticityPercent, epoch, maxEpochs);
-  return baseFloor * (1 + pricingSlope * logScale) * multiplierFactor * slippageCushion;
-}
-
-/**
  * Computes temporal slippage protection cushion.
  * Prevents flash-loan exploits during governance windows.
  * formula: S(t) = max(0, 1 - elasticity_percent * (t / t_max))
@@ -139,11 +114,10 @@ export function generateStochasticSeries(params: {
   
   for (let t = 0; t <= params.simulatedEpochs; t++) {
     const conviction = calculateConviction(params.currentStake, params.userMultiplier, params.alpha, t);
-    const price = calculateMppPrice(
+    const price = calculateBookPrice(
       params.bondingPriceFloor,
       conviction,
       params.pricingSlope,
-      params.userMultiplier,
       params.elasticity,
       t,
       params.simulatedEpochs
