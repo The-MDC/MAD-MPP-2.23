@@ -1240,6 +1240,19 @@ all ran locally against the real lockfile. Egress policy varies by session, so t
 
 ---
 
+### Third-party agent tools reviewed (2026-12-08)
+
+Do not re-evaluate these without a new reason.
+
+| Verdict | Items |
+|---|---|
+| Added to `.claude/skills` | `unslop-anything` and `hallmark` (markdown only), `codex-review` (Claude writes, Codex reviews), `ai-feature-engineering` |
+| Already in place | shadcn/ui, Motion (`framer-motion`), Lucide, Playwright (CI smoke test), humanizer and HyperFrames (desktop app) |
+| Reference only | `caiovicentino/polymarket-mcp-server` (it can place trades; our maths engine is the source of truth), sports-skills, world-intel-mcp, claude-code-best-practice, MiniMind, `openai/codex-plugin-cc` |
+| Needs an install, on request | `ocr` CLI (the local open-code-review skill cannot run without it), plannotator, codebase-memory-mcp, last30days |
+| Not adopted | SoduWork and AnyModelBot (about six weeks old); gstack, marketingskills, instagram-agent-skill (overlap installed skills); claude-bughunter, CLI-Anything, LoopForge, orca, activepieces, GrowthBook, AG-UI; mcp-shrimp-task-manager (no commit since Aug 2025); skill-distill (needs tmux); Magic UI, Excalidraw, tldraw, Penpot (use if a design calls for one; tldraw needs a production licence key); The-Adam (not identified) |
+
+
 ## PART I — CHRONOLOGY
 
 Lightly detailed. Dates are from document headers or git history, not inferred.
