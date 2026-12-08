@@ -99,3 +99,8 @@ jobs:
         run: npx vitest run lib/slot-auction-store.db.test.ts lib/gambits-store.db.test.ts lib/resolution-lifecycle.db.test.ts
         env:
           DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/madgambit
+
+      - name: UGC submission rules against real Postgres
+        run: npx vitest run lib/ugc-schema.db.test.ts
+        env:
+          DATABASE_URL_TEST: postgres://postgres:postgres@localhost:5432/madgambit
