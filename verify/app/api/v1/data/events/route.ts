@@ -25,8 +25,8 @@ export async function POST(req: Request) {
   const session = getSessionFromRequest(req);
   const event: PlatformEvent = {
     eventType,
-    walletAddress:
-      session?.address ?? (typeof body?.walletAddress === "string" ? body.walletAddress : null),
+    // Only the session says whose event this is; a body-supplied wallet could write into anyone's profile.
+    walletAddress: session?.address ?? null,
     sessionId: typeof body?.sessionId === "string" ? body.sessionId.slice(0, 100) : null,
     payload: body?.payload && typeof body.payload === "object" ? body.payload : {},
   };

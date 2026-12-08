@@ -9,6 +9,7 @@
 import React, { useEffect, useState } from "react";
 import { INSTRUMENT_FONT } from "@/lib/gambit-design-tokens";
 import { useSkin } from "@/components/skin-provider";
+import MarketRulesFields, { EMPTY_RULES, rulesFilled } from "@/components/market-rules-fields";
 
 interface Mkt {
   id: string;
@@ -26,6 +27,7 @@ export default function MarketsPanel() {
   const { skin } = useSkin();
   const [markets, setMarkets] = useState<Mkt[] | null>(null);
   const [title, setTitle] = useState("");
+  const [rules, setRules] = useState(EMPTY_RULES);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -39,12 +41,16 @@ export default function MarketsPanel() {
 
   const create = () => {
     if (!title.trim()) return;
+    if (!rulesFilled(rules)) {
+      setNote("Add a close date and two websites that will show the result.");
+      return;
+    }
     setBusy(true);
     setNote(null);
     fetch("/api/v1/markets", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ title: title.trim() }),
+      body: JSON.stringify({ title: title.trim(), closesOn: rules.closesOn, sources: rules.sources }),
     })
       // The status is read BEFORE the body. Creating a market is signed-in only
       // now, and a 401 arrives as {success:false,error:"unauthorized"} — which
@@ -60,6 +66,7 @@ export default function MarketsPanel() {
         }
         if (d?.success) {
           setTitle("");
+          setRules(EMPTY_RULES);
           load();
           return;
         }
@@ -93,7 +100,17 @@ export default function MarketsPanel() {
           {busy ? "…" : "Create"}
         </button>
       </div>
-      {note && <div style={{ fontSize: 8, color: skin.muted, marginBottom: 10 }}>{note}</div>}
+      {title.trim() !== "" && (
+        <div style={{ marginBottom: 10 }}>
+          <MarketRulesFields
+            value={rules}
+            onChange={setRules}
+            inputStyle={{ background: skin.card, border: `1px solid ${skin.border}`, color: skin.text, fontFamily: INSTRUMENT_FONT }}
+            labelColor={skin.muted}
+          />
+        </div>
+      )}
+      {note && <div role="status" style={{ fontSize: 11, color: skin.muted, marginBottom: 10 }}>{note}</div>}
 
       {markets !== null && markets.length === 0 && (
         <div style={{ fontSize: 9, color: skin.muted }}>No markets yet — create the first one above.</div>

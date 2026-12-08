@@ -310,7 +310,7 @@ export async function GET() {
     // Last-resort guard: the route should be extremely hard to 500.
     console.error("Satire Engine Error:", error);
     return NextResponse.json(
-      { success: false, error: (error as Error).message ?? "unknown error" },
+      { success: false, error: "The satire engine failed. Try again." },
       { status: 500 },
     );
   }

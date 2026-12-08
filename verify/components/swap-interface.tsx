@@ -301,6 +301,16 @@ export default function SwapInterface({
           </div>
         )}
 
+        {/* One share pays 1 $MADx if it wins. On a busy favourite it can cost more than that. */}
+        {q && q.shares < q.spend && (
+          <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/8 px-3 py-2">
+            <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+            <p className="font-mono text-[9px] text-rose-400 font-bold">
+              Even if you are right, this pays back {q.shares.toFixed(2)} $MADx on {q.spend.toFixed(2)} spent.
+            </p>
+          </div>
+        )}
+
         {/* Why the button is disabled, if it is. Silence would read as a bug. */}
         {notice && (
           <p className="font-mono text-[9px] text-rose-400 font-bold">{notice}</p>
