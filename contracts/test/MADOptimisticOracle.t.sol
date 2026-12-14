@@ -83,16 +83,34 @@ contract MADOptimisticOracleTest is Test {
     /* ── dispute: disputer proven right ── */
     function testDisputeDisputerWins() public {
         _assert(asserter, int256(1), 1000 ether);
-        _dispute(disputer, 1000 ether);
+        _dispute(disputer, 1000 ether, int256(2));
 
         uint256 dBefore = token.balanceOf(disputer);
-        oracle.resolveDispute(Q, int256(2)); // truth != asserter's proposal
+        oracle.resolveDispute(Q, int256(2)); // truth == disputer's counter-claim
 
         uint256 fee = (1000 ether * 188) / 10_000;
         assertEq(token.balanceOf(disputer) - dBefore, 2000 ether - fee);
         assertEq(token.balanceOf(treasury), fee);
         (, int256 o) = oracle.getResolvedOutcome(Q);
         assertEq(o, int256(2));
+    }
+
+    /// A disputer whose own value is also wrong earns nothing: both bonds come back in full, no fee.
+    function testDisputeNeitherRightRefundsBoth() public {
+        _assert(asserter, int256(1), 1000 ether);
+        _dispute(disputer, 1000 ether, int256(2));
+
+        uint256 aBefore = token.balanceOf(asserter);
+        uint256 dBefore = token.balanceOf(disputer);
+        oracle.resolveDispute(Q, int256(3)); // truth matches neither claim
+
+        assertEq(token.balanceOf(asserter) - aBefore, 1000 ether);
+        assertEq(token.balanceOf(disputer) - dBefore, 1000 ether);
+        assertEq(token.balanceOf(treasury), 0);
+        assertEq(token.balanceOf(address(oracle)), 0);
+        (bool resolved, int256 o) = oracle.getResolvedOutcome(Q);
+        assertTrue(resolved);
+        assertEq(o, int256(3));
     }
 
     /* ── window / auth / state guards ── */

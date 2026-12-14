@@ -171,7 +171,8 @@ contract MADOptimisticOracle is Ownable, ReentrancyGuard {
     }
 
     /// @notice Resolver rules on a disputed assertion by supplying the final
-    ///         outcome. Whoever's value matches truth wins both bonds minus fee.
+    ///         outcome. Whoever's value matches truth wins both bonds minus fee;
+    ///         if neither value matches, both bonds are refunded and no fee is taken.
     ///         Callable by the owner (always) or the registered `resolver`
     ///         (a MADDisputeVoting instance, once one is set) — either can
     ///         supply any finalOutcome; there's no special-casing of the
@@ -182,6 +183,21 @@ contract MADOptimisticOracle is Ownable, ReentrancyGuard {
         if (a.status != Status.Disputed) revert NotDisputed();
 
         bool asserterWon = (finalOutcome == a.proposedOutcome);
+        bool disputerWon = !asserterWon && (finalOutcome == a.disputerOutcome);
+
+        // Neither claim matched the truth: nobody earned the other's bond, so both are returned in full
+        // and no fee is taken. Before, the disputer took both bonds whenever the asserter was wrong,
+        // even with a wrong value of their own.
+        if (!asserterWon && !disputerWon) {
+            a.status = Status.Resolved;
+            a.settledOutcome = finalOutcome;
+            a.asserterWon = false;
+            emit DisputeResolved(questionId, finalOutcome, address(0), 0);
+            bondToken.safeTransfer(a.asserter, a.bond);
+            bondToken.safeTransfer(a.disputer, a.bond);
+            return;
+        }
+
         address winner = asserterWon ? a.asserter : a.disputer;
 
         uint256 pot = a.bond * 2; // both bonds held here

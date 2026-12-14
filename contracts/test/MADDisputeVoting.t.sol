@@ -34,6 +34,7 @@ contract MADDisputeVotingTest is Test {
         staking = new MADStaking(address(token), address(forwarder));
         voting = new MADDisputeVoting(address(oracle), address(staking), VOTE_THRESHOLD, address(forwarder));
         oracle.setResolver(address(voting));
+        staking.setVoteLocker(address(voting), true);
 
         token.mint(asserter, 1_000_000 ether);
         token.mint(disputer, 1_000_000 ether);
@@ -223,6 +224,25 @@ contract MADDisputeVotingTest is Test {
         // none of the later stake-ups count.
         (, , , uint256 weightAsserter, , ) = voting.votes(Q);
         assertEq(weightAsserter, 1 ether);
+    }
+
+    /// @notice Regression for vote-weight recycling: committed stake stays locked until the reveal
+    ///         deadline, so it cannot be unstaked, moved to a fresh address and committed again.
+    function testCommitLocksStakeUntilRevealDeadline() public {
+        _assertAndDispute(BIG_BOND);
+        voting.openVote(Q);
+
+        _commit(staker1, MADDisputeVoting.Side.Asserter, keccak256("s1"));
+        (, uint64 revealDeadline, , , , ) = voting.votes(Q);
+        assertEq(staking.lockedUntil(staker1), revealDeadline);
+
+        vm.prank(staker1);
+        vm.expectRevert(abi.encodeWithSelector(MADStaking.StakeLocked.selector, uint256(revealDeadline)));
+        staking.unstake(1 ether);
+
+        vm.warp(revealDeadline);
+        vm.prank(staker1);
+        staking.unstake(1 ether);
     }
 
     function testCannotFinalizeWhileRevealing() public {
