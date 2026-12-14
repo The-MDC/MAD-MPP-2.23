@@ -1,0 +1,11 @@
+# The pathname or URL given to @vercel/blob chooses which stored object is read,
+# written or deleted (chat files, card art, agent memory). If a request controls
+# it, one user could read, overwrite or delete another's files: the same risk as
+# a file-system path. CodeQL's standard models do not cover @vercel/blob, so
+# these mark the first argument as a path-injection sink.
+extensions:
+  - addsTo:
+      pack: codeql/javascript-all
+      extensible: sinkModel
+    data:
+      - ["@vercel/blob", "Member[put,get,head,del,copy].Argument[0]", "path-injection"]

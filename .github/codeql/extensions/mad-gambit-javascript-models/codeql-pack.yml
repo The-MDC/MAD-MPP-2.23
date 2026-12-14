@@ -1,0 +1,19 @@
+# CodeQL model pack for MAD-MPP-2.23 (JavaScript/TypeScript).
+#
+# Teaches CodeQL about two libraries the app uses that its standard models do not
+# cover, so data flowing through them is tracked like any other untrusted data.
+#
+# How it is loaded: NOT by default setup. GitHub auto-loads repo model packs in
+# default setup only for Actions, C/C++, C#, Java/Kotlin, Python, Ruby and Rust;
+# JavaScript is not on that list, and the default-setup log for PR #289 shows
+# `model-packs: []`. The advanced workflow (.github/workflows/codeql.yml) passes
+# it to `codeql database run-queries` with --additional-packs/--model-packs.
+# Docs: code-security/how-tos/find-and-fix-code-vulnerabilities/scan-from-vs-code/use-the-model-editor
+# Model format: codeql/docs/codeql/codeql-language-guides/customizing-library-models-for-javascript.rst
+name: the-mdc/mad-gambit-javascript-models
+version: 0.0.1
+library: true
+extensionTargets:
+  codeql/javascript-all: "*"
+dataExtensions:
+  - models/**/*.model.yml

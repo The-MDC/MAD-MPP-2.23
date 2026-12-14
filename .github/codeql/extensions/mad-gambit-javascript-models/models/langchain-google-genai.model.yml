@@ -1,0 +1,14 @@
+# Model output is untrusted input.
+#
+# Every LLM route here (concierge/chat, satire-engine, madhatr/zliar, agents/*)
+# sends user text to Gemini through ChatGoogleGenerativeAI and uses the reply.
+# A prompt-injected reply is attacker-controlled, so CodeQL should treat it as a
+# remote source: then a reply that reaches SQL, HTML, a URL or a file path is
+# reported exactly as a request body would be. CodeQL's standard models do not
+# cover @langchain/google-genai.
+extensions:
+  - addsTo:
+      pack: codeql/javascript-all
+      extensible: sourceModel
+    data:
+      - ["@langchain/google-genai", "Member[ChatGoogleGenerativeAI].Instance.Member[invoke].ReturnValue.Awaited", "remote"]

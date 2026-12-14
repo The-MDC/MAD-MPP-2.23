@@ -1,0 +1,22 @@
+# CodeQL configuration for MAD-MPP-2.23 (advanced setup: .github/workflows/codeql.yml).
+# Default setup ignores this file; it reads only the model packs in ./extensions.
+name: MAD Gambit CodeQL
+
+# security-extended = the default security queries plus lower-precision and
+# lower-severity security queries. Not security-and-quality: code quality is
+# already reported separately by GitHub Code Quality on this repo.
+queries:
+  - uses: security-extended
+
+# remote (the default): network requests and the sources modelled in ./extensions
+# (LLM replies). "local" would also treat env vars, CLI args and files as
+# untrusted; this app reads its env from Vercel, so that would add noise, not cover.
+threat-models: remote
+
+paths-ignore:
+  # Vendored third-party code (OpenZeppelin, forge-std): not ours to fix.
+  - contracts/lib
+  # Build output and dependencies, if a job ever has them in the tree.
+  - "**/node_modules"
+  - verify/.next
+  - verify/.next-dev

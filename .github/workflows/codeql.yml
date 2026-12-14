@@ -1,0 +1,90 @@
+name: CodeQL (advanced)
+
+# Advanced CodeQL setup for MAD-MPP-2.23, using .github/codeql/codeql-config.yml
+# (security-extended queries, remote threat model, vendored code ignored) and the
+# model packs in .github/codeql/extensions/.
+#
+# DORMANT until switched on. GitHub refuses advanced-setup uploads while default
+# setup is enabled, which it is today (languages actions, javascript-typescript,
+# python; default suite; weekly). Default setup does NOT load the JavaScript model
+# pack in .github/codeql/extensions/ (repo model packs are supported there only
+# for Actions, C/C++, C#, Java/Kotlin, Python, Ruby and Rust), so the custom
+# models take effect only once this workflow runs. To move to this workflow:
+#   1. Settings → Code security → CodeQL analysis → Switch to advanced (or disable
+#      default setup), and
+#   2. Settings → Secrets and variables → Actions → Variables: CODEQL_ADVANCED_SETUP = true.
+# Until both are done every job below is skipped, so nothing double-runs or fails.
+#
+# Languages: only what the repo has and CodeQL can analyse without a build.
+#   - javascript-typescript: verify/ (the app), plugins/, datahouse/, backend-node/
+#   - python: master-maths/app/fastapi_microservice
+#   - actions: the workflows themselves (injection, untrusted checkout, permissions)
+# Not included: java-kotlin (master-maths is all Kotlin, 0 .java files; Kotlin
+# needs a Gradle build, which no workflow runs yet, MASTER C5) and Solidity
+# (CodeQL has no Solidity support; Slither in foundry.yml covers contracts/).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC, before Dependabot's 06:00 run
+  workflow_dispatch:
+
+# Nothing by default; each job asks for only what it needs.
+permissions: {}
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    if: ${{ vars.CODEQL_ADVANCED_SETUP == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read # check out the code
+      security-events: write # upload results to code scanning
+      actions: read # required on private repositories
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Pinned to a full commit SHA (v4.39.6), not a moving tag, so a compromised
+      # or re-pointed tag cannot change what runs with security-events: write.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          config-file: ./.github/codeql/codeql-config.yml
+
+      # The repo's JavaScript model pack (LLM replies as sources, Vercel Blob
+      # pathnames as sinks) is a local pack, so it is handed to run-queries
+      # directly. Push, schedule and dispatch runs only: on pull requests the
+      # action passes its own --additional-packs (the PR diff-range pack), and a
+      # second one could replace it. PR runs use the standard models.
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        env:
+          CODEQL_ACTION_EXTRA_OPTIONS: >-
+            ${{ (matrix.language == 'javascript-typescript' && github.event_name != 'pull_request')
+            && format('{{"database":{{"run-queries":["--additional-packs={0}/.github/codeql/extensions","--model-packs=the-mdc/mad-gambit-javascript-models"]}}}}', github.workspace)
+            || '' }}
+        with:
+          category: "/language:${{ matrix.language }}"
