@@ -6,10 +6,13 @@
  * Paseome (3–5 branches, forward or counterfactual). Example chips load the
  * eight founding markets so a market can be minted in one tap on stage.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { OMShell, Headline, MarketTile, SectionTitle, GOLD, ROSSA, MUTED, LINE } from "@/components/om-ui";
 import { celebrate } from "@/components/joy-layer";
-import { createConviction, createPrediction } from "@/lib/open-markets-store";
+import { createConviction, createPrediction, getMarket, useOpenMarkets } from "@/lib/open-markets-store";
+import {
+  DRAFT_KEY, closePresets, decodeDraft, encodeDraft, isBlankDraft, questionHints, type CreateDraft, type Hint,
+} from "@/lib/creator-tools";
 import {
   CONVICTION_EXAMPLES, PREDICTION_EXAMPLES, OM_B, decimalOdds, maxMakerLoss, pct, prices,
   qForProbabilities, validateConviction, validatePrediction, type OMMarket, type OMSide,
@@ -44,6 +47,12 @@ export default function CreateMarketPage() {
   const [side, setSide] = useState<OMSide>("forward");
   const [root, setRoot] = useState("");
   const [branches, setBranches] = useState<string[]>(["", "", ""]);
+  // Draft autosave: restored once on arrival, written only when the form actually changes.
+  const s = useOpenMarkets();
+  const [restoredAt, setRestoredAt] = useState<number | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const lastWritten = useRef("");
+  const fromId = useRef<string | null>(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -52,6 +61,21 @@ export default function CreateMarketPage() {
     // From the news tape's "Make it a market": start a prediction from the line.
     const t = q.get("title");
     if (t) { setKind("prediction"); setTitle(`Will "${t.slice(0, 120)}" still be the story by the next leg roll?`); setResolution("Wire pickup count at the leg boundary"); }
+    // From "Make another" on the profile: start from one of your own markets.
+    fromId.current = q.get("from");
+    // A link that says what to build wins over a saved draft; otherwise pick up where the creator left off.
+    if (!k && !t && !fromId.current) {
+      let saved: ReturnType<typeof decodeDraft> = null;
+      try { saved = decodeDraft(window.localStorage.getItem(DRAFT_KEY), Date.now()); } catch { /* storage off */ }
+      if (saved) {
+        const d = saved.draft;
+        setKind(d.kind); setTitle(d.title); setCategory(d.category); setResolution(d.resolution); setProb(d.prob);
+        if (d.closes) setCloses(d.closes);
+        setSide(d.side); setRoot(d.root); setBranches(d.branches.length ? d.branches : ["", "", ""]);
+        setRestoredAt(saved.savedAt);
+      }
+    }
+    setDraftReady(true);
   }, []);
 
   const loadExample = (m: OMMarket) => {
@@ -70,6 +94,35 @@ export default function CreateMarketPage() {
       setCategory(m.category);
       setBranches(m.outcomes.map((o) => o.label));
     }
+  };
+
+  // "Make another": once the floor has loaded, copy the market in as a starting point.
+  useEffect(() => {
+    const id = fromId.current;
+    if (!id || !s.markets.length) return;
+    fromId.current = null;
+    const m = getMarket(s, id);
+    if (m) loadExample(m);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.markets.length]);
+
+  const draft: CreateDraft = { kind, title, category, closes, resolution, prob, side, root, branches };
+  const draftJson = JSON.stringify(draft);
+  useEffect(() => {
+    if (!draftReady || busy || draftJson === lastWritten.current) return;
+    lastWritten.current = draftJson;
+    try {
+      if (isBlankDraft(draft)) window.localStorage.removeItem(DRAFT_KEY);
+      else window.localStorage.setItem(DRAFT_KEY, encodeDraft(draft, Date.now()));
+    } catch { /* storage full or off: a lost draft beats a crashed form */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftJson, draftReady, busy]);
+
+  const discardDraft = () => {
+    try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage off */ }
+    setTitle(""); setResolution(""); setProb(50); setRoot(""); setBranches(["", "", ""]);
+    setCloses(isoDay(Date.now() + 30 * 86_400_000));
+    setRestoredAt(null); setError(null);
   };
 
   const closesAt = new Date(`${closes}T23:59:00`).getTime();
@@ -104,6 +157,7 @@ export default function CreateMarketPage() {
       setBusy(false);
       return;
     }
+    try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* storage off */ }
     celebrate({ intensity: 1 });
     window.setTimeout(() => { window.location.href = `/open-markets/${encodeURIComponent(res.value.id)}?created=1`; }, 650);
   };
@@ -111,6 +165,9 @@ export default function CreateMarketPage() {
   const live = kind === "prediction" ? validatePrediction(predDraft) : validateConviction(convDraft);
   const examples = kind === "prediction" ? PREDICTION_EXAMPLES : CONVICTION_EXAMPLES;
   const n = branches.filter((b) => b.trim()).length;
+  const hints = kind === "prediction" && title.trim().length >= 12
+    ? questionHints({ title, resolution, closesAt: Number.isFinite(closesAt) ? closesAt : null }, s.markets)
+    : [];
 
   return (
     <OMShell title="Create a market" back={{ href: "/open-markets", label: "Back to markets" }}>
@@ -118,6 +175,13 @@ export default function CreateMarketPage() {
         <Headline lead="Mint your" punch="Market" size={46}
           sub="Prediction or Conviction. You earn 28.8% → 40% of the 1.88% fee on every trade in your market." />
       </section>
+
+      {restoredAt ? (
+        <div role="status" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 8px 8px 14px", borderRadius: 14, background: "rgba(214,157,65,.10)", border: "1px solid rgba(214,157,65,.35)", fontSize: 12.5 }}>
+          <span>Draft restored from {new Date(restoredAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.</span>
+          <button type="button" className="mg-btn-ghost" onClick={discardDraft} style={{ minHeight: 44, fontSize: 12 }}>Start over</button>
+        </div>
+      ) : null}
 
       <div role="tablist" aria-label="Market class" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: 5, borderRadius: 18, background: "#0f1016", border: `1px solid ${LINE}` }}>
         {(["prediction", "conviction"] as Kind[]).map((k) => {
@@ -161,6 +225,17 @@ export default function CreateMarketPage() {
               <div>
                 <label style={label} htmlFor="om-close">Closes</label>
                 <input id="om-close" type="date" value={closes} onChange={(e) => setCloses(e.target.value)} style={{ ...field, colorScheme: "dark" }} />
+                <div role="group" aria-label="Quick close dates" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                  {closePresets(Date.now()).map((p) => {
+                    const on = p.day === closes;
+                    return (
+                      <button key={p.label} type="button" onClick={() => setCloses(p.day)} aria-pressed={on} className="mg-chip"
+                        style={{ minHeight: 44, padding: "0 13px", cursor: "pointer", color: on ? "#1a1205" : "#d7d2c4", background: on ? "var(--mg-gold-fill)" : "rgba(255,255,255,.04)", borderColor: on ? "transparent" : LINE }}>
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               <div>
                 <label style={label} htmlFor="om-src">Resolution source</label>
@@ -230,6 +305,8 @@ export default function CreateMarketPage() {
         <div style={{ pointerEvents: "none" }}><MarketTile m={preview} /></div>
       </section>
 
+      {hints.length ? <Checklist hints={hints} /> : null}
+
       <CreatorEarnings />
 
       {error ? <div role="alert" style={{ padding: "12px 14px", borderRadius: 14, background: "rgba(251,41,43,.12)", border: "1px solid rgba(251,41,43,.45)", color: "#ffd0cc", fontSize: 13 }}>{error}</div> : null}
@@ -259,6 +336,35 @@ function Categories({ value, onChange }: { value: string; onChange: (v: string) 
         })}
       </div>
     </div>
+  );
+}
+
+const MARK: Record<Hint["level"], { glyph: string; color: string }> = {
+  ok: { glyph: "✓", color: "#7cffc7" },
+  tip: { glyph: "•", color: GOLD },
+  warn: { glyph: "!", color: "#f85b5f" },
+};
+
+/** Advice before minting. Never blocks: the validator and the server stay the only gates. */
+function Checklist({ hints }: { hints: Hint[] }) {
+  const open = hints.filter((h) => h.level !== "ok");
+  const passed = hints.length - open.length;
+  return (
+    <section aria-label="Before you mint" className="mg-tile" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+      <SectionTitle>Before you mint</SectionTitle>
+      {open.map((h) => (
+        <div key={h.id} style={{ display: "flex", gap: 10, fontSize: 12.5, lineHeight: 1.45 }}>
+          <span aria-hidden="true" style={{ flex: "none", width: 18, textAlign: "center", fontWeight: 900, color: MARK[h.level].color }}>{MARK[h.level].glyph}</span>
+          <span>
+            {h.text}
+            {h.marketId ? <> <a href={`/open-markets/${encodeURIComponent(h.marketId)}`} style={{ color: GOLD, fontWeight: 900 }}>Open it ›</a></> : null}
+          </span>
+        </div>
+      ))}
+      <div style={{ fontSize: 11, color: MUTED }}>
+        <span aria-hidden="true" style={{ color: MARK.ok.color, fontWeight: 900 }}>✓</span> {passed} of {hints.length} checks pass{open.length ? ". These are tips; you can still mint." : "."}
+      </div>
+    </section>
   );
 }
 
