@@ -133,7 +133,7 @@ Facts:
 - Ladder: User 28.8% (2880 bps), MinorCreator 40% (4000 bps, 12 tractioned markets). A market is tractioned at 1,200 $MADx total conviction and at least one payout. The scale between the two ends is not final. VIP 60% is limited to 4,888 seats (VIP_PROFIT_SHARE_SEATS), bought as a Golden Ticket; pinned in code, not yet enforced.
 - Founder 2026-11-09: a VIP seat is bought as a Golden Ticket (NFT). Open, never answer: whether a bought ticket is the seat or must convert (three markets each at 188K volume, 2,888 minimum conversion), the price and sale mechanism, whether CR8TR traction still qualifies. Never quote a price or a date. The investor decks may still say 2,488.
 - Code divergence, never state as canon: the engine's ladder also has CR8TR at 60% (34 tractioned markets and 888 followers, no seat cap), and the contract, not deployed, pays a flat 40%. Do not tell anyone CR8TR earns 60%.
-- Binary book: worst-case maker loss = α(V)·b·ln n with b = 1,200 and α(V) = 1 + 0.05·log10(1+V), so it grows slowly with volume. Paseome frontier: b·ln n, fixed. Perps: no maker book and no inventory bound yet (library built, not wired).
+- Binary book: worst-case maker loss = α(V)·b·ln n (the textbook LMSR bound, b·ln n, scaled by a factor that grows slowly with volume; the constants stay server-side). Paseome frontier: b·ln n, fixed. Perps: no maker book and no inventory bound yet (library built, not wired).
 - The creator cut comes off the gross fee, on creator-made markets only.
 - Paseome trees: authored by MinorCreator and above, or by a capital-side VIP (stake of 888,888 $MADx or more). That VIP status is not the 60% seat.
 
@@ -280,7 +280,7 @@ Say:
 
 Facts:
 - Official name: The Paseome: Certain-UnCertainty (capital U).
-- Maker worst case = b·ln n with b = 1,200: 1,318 / 1,664 / 1,931 for 3 / 4 / 5 branches.
+- Maker worst case = b·ln n for n branches, the textbook LMSR bound.
 - Counterfactual titles must use the counterfactual mood ("had", "would have", "if").
 
 ---
@@ -307,14 +307,14 @@ Say:
 - Every price comes from one maths library with one set of fixed constants, so no screen can quote a number another screen contradicts.
 - The market maker is DL-LMSR. Buying a side raises its share count and re-prices every side at once, and the prices always add up to 100%.
 - Conviction, MADConv, multiplies time held, capital, depth and psychology. Money alone can't buy conviction. Time and depth weigh the most.
-- Volatility runs on GARCH, softly bounded between σ 0.09 and 0.68. It amplifies a market up to about 1.5 times. It never blows it up.
+- Volatility runs on GARCH, softly bounded inside a fixed band. It amplifies a market, within a cap. It never blows it up.
 - The Bayesian layer moves the odds by exactly as much as each piece of evidence deserves, and it can tell you when the smart move is to wait.
 - The Knife Edge sort puts the closest-to-50/50 markets first. That's where one more informed trade is worth the most.
 
 Facts:
-- Price: pᵢ = e^(qᵢ/b) / Σ e^(qⱼ/b), b = 1,200 on the demo floor.
+- Price: pᵢ = e^(qᵢ/b) / Σ e^(qⱼ/b), with b set per market.
 - MADConv, live core: a product of time held, capital, depth and psychology, each raised to a fixed exponent that stays server-side, times a card multiplier and a lunar multiplier. The full spec adds more terms; those exist as separate meters and are not yet multiplied into the live score.
-- GARCH(1,1): today's volatility comes from yesterday's shock and yesterday's volatility, then is softly bounded to σ 0.09–0.68. The parameters stay server-side.
+- GARCH(1,1): today's volatility comes from yesterday's shock and yesterday's volatility, then is softly bounded inside a fixed band. The parameters and the band stay server-side.
 - Half-Kelly sizing with a δ-limit cap.
 - Z-Liar BS index: a blend of narrative variance, source credibility and corroboration, plus a volatility term and a small lunar tilt. The weights stay server-side.
 - Scandal velocity weighs emotions: shame, anger and disgust count most, and joy counts against (a happy story is a bad perpetual). The exact weights stay server-side.
@@ -322,8 +322,8 @@ Facts:
 - Lunar multiplier 1.00 (new moon) to 1.15 (full moon), thematic layer only, never fees, prices or the Shield.
 - Governance: quadratic funding raises (Σ√cᵢ)² in total; the match is that total minus what people gave. Voting power = √stake, capped at 240 votes, so no wallet outweighs a 100-$MADx holder by more than 24 to 1. The fee and creator share are never on the ballot.
 - Futarchy (designed): a proposal executes only above 80% pass probability sustained for 24 hours.
-- Bayesian layer: logit(p) moves by ln of each likelihood ratio; hybrid M' = M^0.85 · (1 + β·bayes); decision trees depth-bounded at 64; forecasts graded by Brier and log score. Live at POST /api/v1/bayesian/{update, tree, voi, score, garch}.
-- GARCH amplification (1 + 0.8σ) lifts a market by up to about 1.5× as σ nears its soft ceiling, and barely at all near the floor. The bound has no hard edge: σ approaches 0.09 and 0.68 and never reaches them.
+- Bayesian layer: logit(p) moves by ln of each likelihood ratio; hybrid M' = M^γ · (1 + β·bayes), with γ server-side; decision trees depth-bounded at 64; forecasts graded by Brier and log score. Live at POST /api/v1/bayesian/{update, tree, voi, score, garch}.
+- GARCH amplification (1 + κσ) lifts a market most as σ nears its soft ceiling, and barely at all near the floor. The bound has no hard edge: σ approaches the floor and the ceiling and never reaches them.
 - PvP: win chance comes from the power, stage and wear differences, held inside a band so nobody is ever a lock; ratings are Elo-style.
 
 ---
@@ -812,8 +812,8 @@ Say:
 
 Facts:
 - Cost function C(q) = b · ln Σ e^(qᵢ/b). Price pᵢ = e^(qᵢ/b) / Σ e^(qⱼ/b). You pay C(after) − C(before).
-- b is the liquidity: bigger b, smaller price moves per share. Demo floor b = 1,200 $MADx. DL-LMSR scales b up with cumulative volume, gently (a logarithm of volume), so a busy market gets deeper over time.
-- The maker's worst-case loss is b · ln n for n outcomes: 1,318 / 1,664 / 1,931 $MADx for 3 / 4 / 5 outcomes at b = 1,200.
+- b is the liquidity: bigger b, smaller price moves per share. DL-LMSR scales b up with cumulative volume, gently (a logarithm of volume), so a busy market gets deeper over time.
+- The maker's worst-case loss is b · ln n for n outcomes, so it is known before a market opens.
 - Computed with the log-sum-exp trick (subtract the largest q first) so huge books never overflow.
 - Sources: Hanson, "Combinatorial Information Market Design" (2003) and "Logarithmic Market Scoring Rules" (2007); Othman et al. on liquidity-sensitive LMSR (2013).
 
@@ -849,7 +849,7 @@ Say:
 
 Facts:
 - GARCH(1,1): σ²ₜ = ω + α·ε²ₜ₋₁ + β·σ²ₜ₋₁ — today's variance from a floor, yesterday's shock and yesterday's variance. Parameters stay server-side.
-- Softly bounded to σ 0.09–0.68. Amplification = 1 + 0.8σ, so at most about 1.54×.
+- Softly bounded inside a fixed band. Amplification = 1 + κσ, so it stays capped.
 - Asymmetric variants: EGARCH (Nelson, 1991) lets bad shocks count more; component GARCH (Engle & Lee, 1999) splits a permanent trend from a transitory wobble. The Paseome's counterfactual print is permanent minus transitory.
 - History: ARCH by Robert Engle (1982; Nobel 2003), generalised to GARCH by Tim Bollerslev (1986).
 
@@ -867,7 +867,7 @@ Say:
 
 Facts:
 - Log-odds form: logit(p_new) = logit(p_old) + ln(likelihood ratio), applied evidence by evidence.
-- Hybrid with conviction: M′ = M^0.85 · (1 + β·bayes). Decision trees are depth-bounded at 64. Value of information (VOI) estimates the worth of waiting.
+- Hybrid with conviction: M′ = M^γ · (1 + β·bayes), with γ server-side. Decision trees are depth-bounded at 64. Value of information (VOI) estimates the worth of waiting.
 - Scoring: Brier score (Glenn Brier, 1950: mean squared error of probabilities, lower is better) and log score (I. J. Good, 1952). Superforecasting research (Tetlock & Gardner, 2015) shows calibration is a trainable skill.
 - Live at POST /api/v1/bayesian/{update, tree, voi, score, garch}.
 

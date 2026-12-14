@@ -5,10 +5,11 @@
  * Positions are marked to each market's live book (shares × current price).
  */
 import React from "react";
-import { OMShell, Headline, SectionTitle, Stat, GOLD, ROSSA, MUTED, LINE } from "@/components/om-ui";
+import { OMShell, Headline, SectionTitle, Stat, GOLD, MUTED, LINE } from "@/components/om-ui";
 import MadxWalletPanel from "@/components/madx-wallet-panel";
 import PersonalAssistantCard from "@/components/personal-assistant-card";
 import ProfileCompletionCard from "@/components/profile-completion-card";
+import CreatorStudio from "@/components/creator-studio";
 import { ProfileGamBits } from "@/components/gambits/gambits-ui";
 import { TierBadge, TierLadder } from "@/components/brand-symbol";
 import { TIERS, tierFor } from "@/lib/brand-symbols";
@@ -76,7 +77,7 @@ function ProfileInner() {
         </div>
         <TierLadder current={tier.id} />
         <div style={{ fontSize: 11, color: MUTED }}>
-          Next: <b style={{ color: "#f6f1e3" }}>{nextTier.name}</b> — {nextTier.how} Markets you create count once they reach 1,200 $MADx of conviction and pay out. Demo floor: {mine.length} created.
+          Next: <b style={{ color: "#f6f1e3" }}>{nextTier.name}</b> — {nextTier.how} Markets you create count once they draw real conviction and pay out. Demo floor: {mine.length} created.
         </div>
       </section>
 
@@ -106,7 +107,7 @@ function ProfileInner() {
               <span><span style={{ color: MUTED }}>Mark </span>{madx(r.mark)}</span>
               <span style={{ textAlign: "right", color: r.pnl >= 0 ? "#7cffc7" : "#f85b5f" }}>{r.pnl >= 0 ? "+" : ""}{madx(r.pnl)}</span>
             </div>
-            <div data-explain="om-profile" title="Conviction = 1 − e^(−t/30d): 63% at a month held, 95% at three" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 10, color: MUTED }}>
+            <div data-explain="om-profile" title="Conviction grows the longer you hold a position" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 10, color: MUTED }}>
               <span style={{ flex: "none", fontWeight: 900, letterSpacing: 1, textTransform: "uppercase" }}>Conviction</span>
               <span style={{ flex: 1, height: 4, borderRadius: 999, background: "#1d1f27", overflow: "hidden" }}>
                 <span style={{ display: "block", height: "100%", width: `${Math.max(2, held * 100)}%`, background: "var(--mg-gold-fill)" }} />
@@ -145,22 +146,7 @@ function ProfileInner() {
         </section>
       ) : null}
 
-      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <SectionTitle explain="om-create" right={<a href="/open-markets/create" style={{ color: ROSSA, fontSize: 12, fontWeight: 900, textDecoration: "none" }}>+ Create ›</a>}>My markets</SectionTitle>
-        {mine.length ? mine.map((m) => (
-          <a key={m.id} href={`/open-markets/${encodeURIComponent(m.id)}`} className="mg-tile mg-tile-hover" style={{ padding: 14, textDecoration: "none", color: "inherit", display: "flex", gap: 12, alignItems: "center" }}>
-            <span style={{ fontSize: 22 }}>{m.emoji}</span>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 13.5, fontWeight: 800, lineHeight: 1.35 }}>{m.title}</span>
-              <span style={{ display: "block", fontSize: 11, color: MUTED, marginTop: 3 }}>{m.cls === "prediction" ? "Prediction" : "Paseome"} · {m.traders} traders · your share 28.8% → 40%</span>
-            </span>
-          </a>
-        )) : (
-          <div className="mg-tile" style={{ padding: 18, textAlign: "center", fontSize: 13, color: MUTED }}>
-            You haven&apos;t minted a market yet. <a href="/open-markets/create" style={{ color: GOLD, fontWeight: 900 }}>Call it ›</a>
-          </div>
-        )}
-      </section>
+      <CreatorStudio />
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <ProfileGamBits />
