@@ -186,7 +186,7 @@ export default function AdminGamBits({ canVault }: { canVault: boolean }) {
 
       <section style={card}>
         <h2 style={{ margin: 0, fontSize: 18 }}>Purchases</h2>
-        <div style={{ fontSize: 12, opacity: 0.8 }}>Payments confirmed outside the provider webhook: enter the purchase id and the payment's own reference.</div>
+        <div style={{ fontSize: 12, opacity: 0.8 }}>Payments confirmed outside the provider webhook: enter the purchase id and the payment&apos;s own reference.</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input style={{ ...field, flex: 2, fontFamily: MONO }} placeholder="Purchase id" value={purchaseId} onChange={(e) => setPurchaseId(e.target.value)} aria-label="Purchase id" />
           <input style={{ ...field, flex: 2 }} placeholder="Payment reference" value={providerRef} onChange={(e) => setProviderRef(e.target.value)} aria-label="Payment reference" />
