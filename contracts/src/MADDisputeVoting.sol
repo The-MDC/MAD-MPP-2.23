@@ -161,6 +161,10 @@ contract MADDisputeVoting is Ownable, ERC2771Context {
 
         commitments[questionId][voter] = commitHash;
         committedWeight[questionId][voter] = stake;
+        // The committed weight stays staked until the vote closes. Without this one balance could commit,
+        // unstake, move to a fresh address, stake and commit again, without limit. Needs this contract to
+        // be a vote locker in MADStaking (setVoteLocker), which Deploy.s.sol does.
+        staking.lockStake(voter, v.revealDeadline);
         emit Committed(questionId, voter);
     }
 
@@ -175,9 +179,9 @@ contract MADDisputeVoting is Ownable, ERC2771Context {
     ///         (This doesn't defend against staking up immediately before
     ///         commitVote itself — doing that properly needs checkpointed
     ///         balances in MADStaking, a larger change out of scope here.)
-    ///         Quorum's denominator (stakeSnapshot, taken at openVote) means
-    ///         unstaking mid-vote still only costs the unstaker their own
-    ///         vote — it can't be used to dodge quorum either.
+    ///         Committing also locks the voter's stake in MADStaking until
+    ///         revealDeadline, so committed weight cannot be unstaked and
+    ///         reused from another address during the vote.
     function revealVote(bytes32 questionId, Side side, bytes32 salt) external {
         Vote storage v = votes[questionId];
         if (v.commitDeadline == 0) revert NotOpen();

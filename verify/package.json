@@ -20,7 +20,7 @@
   "dependencies": {
     "@langchain/core": "^1.5.4",
     "@langchain/google-genai": "^2.3.9",
-    "@langchain/langgraph": "^1.7.8",
+    "@langchain/langgraph": "^1.7.9",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@reduxjs/toolkit": "^2.16.0",
