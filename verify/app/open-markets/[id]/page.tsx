@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import { OMShell, ClassBadge, CrowdBar, Sparkline, Stat, SectionTitle, GOLD, ROSSA, MUTED, LINE } from "@/components/om-ui";
 import { celebrate } from "@/components/joy-layer";
 import PaseomeGraphSlot from "@/components/paseome-graph-lazy";
+import ShareMarketButton from "@/components/share-market-button";
 import { getMarket, placeBet, sellPosition, useOpenMarkets } from "@/lib/open-markets-store";
 import { snapshotFromMarket } from "@/lib/paseome-graph";
 import {
@@ -72,8 +73,12 @@ export default function TradeDesk() {
   return (
     <OMShell title={m.perp ? "Perpetual desk" : m.cls === "prediction" ? "Prediction desk" : "Paseome desk"} back={{ href: "/open-markets", label: "Back to markets" }}>
       {created ? (
-        <div style={{ padding: "12px 14px", borderRadius: 16, background: "linear-gradient(90deg, rgba(214,157,65,.16), rgba(245,36,42,.12))", border: "1px solid rgba(214,157,65,.4)", fontSize: 13, fontWeight: 700 }}>
-          ✨ Market minted. Take the first position — you earn your creator share on every trade.
+        <div style={{ padding: "12px 14px", borderRadius: 16, background: "linear-gradient(90deg, rgba(214,157,65,.16), rgba(245,36,42,.12))", border: "1px solid rgba(214,157,65,.4)", fontSize: 13, fontWeight: 700, display: "flex", flexDirection: "column", gap: 10 }}>
+          <span>✨ Market minted. Take the first position — you earn your creator share on every trade.</span>
+          <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, fontWeight: 600, color: MUTED }}>
+            <span style={{ flex: 1 }}>Share it to bring in your first traders.</span>
+            <ShareMarketButton market={m} className="mg-btn-gold" style={{ flex: "none", padding: "0 16px" }} label="Share market" />
+          </span>
         </div>
       ) : null}
 
