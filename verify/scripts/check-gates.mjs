@@ -57,6 +57,7 @@ const KNOWN_DARK = new Map([
   ["lib", "Root-level duplicate of lib/, outside Vercel's `verify/` root; deploys nothing (MASTER TD12)."],
   ["scripts", "Root-level helper scripts; nothing runs them in CI."],
   ["next.config.mjs", "Root-level config for the root-level duplicate app; deploys nothing (MASTER TD12)."],
+  ["datahouse", "Static data-room and getmadg.com landing page (#276), deployed to its own Vercel project by the files API; no workflow builds or tests it yet."],
   ["site", "The static madgambit.io site (folded in from the retired private repo, #209). A separate Vercel project serves it; no workflow builds or tests it yet."],
 ]);
 
