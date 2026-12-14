@@ -208,9 +208,10 @@ describe("gates that cannot fail", () => {
   });
 
   it("a listed mask that is later removed must come off the list", () => {
-    const r = withEdit(".github/workflows/ci.yml", (s) => s.replace("        continue-on-error: true\n", ""));
+    // ci.yml's lint step was the original example; it is enforcing now, so use Slither's mask instead.
+    const r = withEdit(".github/workflows/foundry.yml", (s) => s.replace("        continue-on-error: true\n", ""));
     expect(r.status).toBe(1);
-    expect(r.out).toContain("KNOWN_MASKED lists 'ci.yml::Lint (eslint)'");
+    expect(r.out).toContain("KNOWN_MASKED lists 'foundry.yml::Slither'");
   });
 });
 
