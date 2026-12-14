@@ -199,7 +199,7 @@ describe("mailer", () => {
     const f = (async (_u: string, init: RequestInit) => { body = JSON.parse(String(init.body)); return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
     const status = await sendReport({ subject: "s", text: "t", attachment: { filename: "a.pdf", content: new Uint8Array([1, 2]), type: "application/pdf" }, env: { RESEND_API_KEY: "k", REPORT_FROM: "a@b.co" }, fetchImpl: f });
     expect(status).toBe("sent");
-    expect(body.to).toEqual(["nick@madgambit.fun"]);
+    expect(body.to).toEqual(["nick@getmadg.com"]);
     expect(body.attachments).toHaveLength(1);
   });
   it("reports failure without throwing", async () => {
