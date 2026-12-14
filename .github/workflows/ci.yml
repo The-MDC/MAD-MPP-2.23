@@ -65,11 +65,12 @@ jobs:
       run:
         working-directory: verify
     steps:
-      # actions/checkout is held at v4 across every workflow in this repo —
-      # v6.1.0 moved the floating `v6` tag onto a breaking pull_request_target
-      # change on 2026-06-18. Rationale and the Dependabot ignore that keeps it
+      # actions/checkout is held at v5 across every workflow in this repo. v5 is
+      # the first major on the Node 24 runtime (v4 ran on the deprecated Node 20);
+      # v6+ changed credential persistence and v7 blocks fork checkouts under
+      # pull_request_target. Rationale and the Dependabot ignore that keeps it
       # here live in .github/dependabot.yml. Do not bump this in isolation.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -97,21 +98,17 @@ jobs:
       - name: Type-check tests (tsc -p tsconfig.tests.json)
         run: npm run type-check:tests
 
-      # ── Lint gate (report-only) ──────────────────────────────────────
-      # ESLint (next/core-web-vitals) — catches react-hooks/rules-of-hooks and
-      # @next/next correctness rules that had no gate before. Invokes eslint
+      # ── Lint gate (enforcing) ────────────────────────────────────────
+      # ESLint flat config (eslint.config.mjs) with eslint-config-next 16 —
+      # react-hooks/rules-of-hooks and @next/next correctness rules. Invokes eslint
       # directly: Next 16 REMOVED the `next lint` subcommand.
       #
-      # Staged report-only via continue-on-error because eslint-config-next is
-      # still pinned to 15.4.5 against Next 16, and the npm registry is blocked
-      # in-sandbox so the lockfile can't be regenerated to realign it and move
-      # to flat config. Once that lands, drop continue-on-error to enforce.
-      #
-      # NOTE: as a STEP-level continue-on-error this keeps its old semantics —
-      # lint failures are reported but do not fail the job, and the build step
-      # below still runs.
+      # Was report-only (continue-on-error) while eslint-config-next lagged Next 16
+      # and the lockfile could not be regenerated. Both are done (eslint-config-next
+      # 16.5.1, flat config), and the 4 remaining errors were fixed on 2026-12-14, so
+      # errors now fail the job. Warnings still do not: eslint.config.mjs downgrades
+      # the not-yet-cleaned rules to "warn" and ratchets them up one at a time.
       - name: Lint (eslint)
-        continue-on-error: true
         run: npm run lint
 
       # ── Build gate ───────────────────────────────────────────────────

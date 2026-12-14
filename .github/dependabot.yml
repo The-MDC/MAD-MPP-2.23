@@ -57,16 +57,13 @@ updates:
       prefix: "ci"
       include: "scope"
     ignore:
-      # actions/checkout is deliberately held at v4 in every workflow.
+      # actions/checkout is deliberately held at v5 in every workflow.
       #
-      # v6.1.0 (2026-06-18) shipped a documented breaking change to how
-      # pull_request_target checkouts resolve refs, and the floating `v6` tag
-      # moved onto it mid-flight — which is why this repo's runs were green on
-      # v6.0.x at 03:34 on 2026-08-16 and failing from 04:07 with no commit of
-      # ours in between. v7.0.0 goes further and refuses fork-PR checkout.
-      # v4 is still actively maintained (v4.3.1 "Port v6 cleanup to v4").
-      #
-      # Revisit when Actions is executing again (see below) and the v6+/v7
-      # behaviour can actually be exercised on a PR rather than assumed.
+      # v4 ran on Node 20, which GitHub deprecated: every job logged "actions/checkout@v4
+      # targets Node.js 20 ... being forced to run on Node.js 24". v5.0.0 changed only
+      # the runtime (Node 24), so it clears that warning without other behaviour change.
+      # v6.0.0 moved persisted credentials to a separate file, and v7.0.0 refuses
+      # fork-PR checkout under pull_request_target and workflow_run. No workflow here
+      # uses pull_request_target today, but hold majors until a PR exercises them.
       - dependency-name: "actions/checkout"
         update-types: ["version-update:semver-major"]

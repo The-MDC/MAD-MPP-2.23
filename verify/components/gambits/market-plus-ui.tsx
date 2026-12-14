@@ -231,7 +231,7 @@ export function P2PMarket() {
         <SectionTitle>Challenge someone</SectionTitle>
         <div style={{ fontSize: 12.5, color: "#d6cfbf", lineHeight: 1.5 }}>
           Pick a market and a side, stake $MADx (beta credits), and name an opponent or leave it open to anyone. They have 48 hours to match it.
-          When the market resolves, the winner takes both stakes less the platform's 1.88% on the pot. A void refunds both in full.
+          When the market resolves, the winner takes both stakes less the platform&apos;s 1.88% on the pot. A void refunds both in full.
         </div>
         <select style={input} value={form.marketId} onChange={(e) => setForm({ ...form, marketId: e.target.value })} aria-label="Market">
           <option value="">Choose a market…</option>

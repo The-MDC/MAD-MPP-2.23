@@ -32,7 +32,7 @@ describe("fetchJsonShared", () => {
   });
 
   it("serves a successful answer from memory until the TTL passes, then asks again", async () => {
-    let t = 1_000;
+    const t = 1_000;
     const c = counting({ v: 1 });
     c.release();
     await fetchJsonShared("/y", 5_000, c.fetcher, () => t);
