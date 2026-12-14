@@ -180,7 +180,7 @@ const SECURITY_HEADERS = [
 ];
 
 /** Landing-site origins allowed to frame /embed/* (the MADHAT'r concierge). */
-const EMBED_ANCESTORS = "https://getmadg.com https://www.getmadg.com";
+const EMBED_ANCESTORS = "https://getmadg.com https://www.getmadg.com https://madg.fun https://www.madg.fun";
 const EMBED_HEADERS = SECURITY_HEADERS
   .filter((h) => h.key !== "X-Frame-Options" && h.key !== "Cross-Origin-Resource-Policy")
   .map((h) =>
