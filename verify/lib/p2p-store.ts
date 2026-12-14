@@ -62,6 +62,11 @@ async function tx<T>(pool: Pool, fn: (c: PoolClient) => Promise<T>): Promise<T> 
   }
 }
 
+/** A side label in canonical form: trimmed, inner spaces collapsed, upper case. */
+export function canonicalSide(side: string): string {
+  return side.trim().replace(/\s+/g, " ").toUpperCase();
+}
+
 class Refusal extends Error {
   constructor(public readonly reason: string) {
     super(reason);
@@ -169,7 +174,16 @@ export async function settleOffer(pool: Pool, offerId: string, outcome: { winnin
       const upd = await c.query(`UPDATE p2p_offers SET status = 'refunded', closed_at = now() WHERE id = $1 RETURNING *`, [o.id]);
       return mapOffer(upd.rows[0]);
     }
-    const winner = outcome.winningSide === o.makerSide ? o.maker : o.acceptedBy;
+    // Compare sides in canonical form ("yes" and "YES " are the same side), and refuse a winning side the
+    // market does not have: before this, any typo paid the taker.
+    const winningSide = canonicalSide(outcome.winningSide);
+    if (!winningSide) throw new Refusal("bad-side");
+    const book = await c.query(`SELECT outcomes FROM market_book WHERE market_id = $1`, [o.marketId]);
+    const outcomes: unknown = book.rows[0]?.outcomes;
+    if (Array.isArray(outcomes) && outcomes.length > 0 && !outcomes.some((x) => canonicalSide(String(x)) === winningSide)) {
+      throw new Refusal("unknown-outcome");
+    }
+    const winner = winningSide === canonicalSide(o.makerSide) ? o.maker : o.acceptedBy;
     const s = p2pSettlement(o.stake);
     await releaseWithin(c, winner, s.winnerPayout, `p2p payout ${o.id}: pot ${s.pot} less 1.88% rake ${s.rake}`);
     const upd = await c.query(

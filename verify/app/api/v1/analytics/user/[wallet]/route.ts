@@ -3,12 +3,16 @@ import { getDbPool } from "@/lib/db";
 import { getProfile } from "@/lib/data-platform/cdp";
 import type { UserIntelligence } from "@/lib/data-platform/types";
 import { hasDatabaseUrl } from "@/lib/database-url";
+import { getSessionFromRequest } from "@/lib/session";
 
 /** GET /api/v1/analytics/user/<wallet> — per-wallet intelligence from the CDP + daily rollups. */
-export async function GET(_req: Request, { params }: { params: Promise<{ wallet: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ wallet: string }> }) {
   const { wallet } = await params;
   if (!/^0x[0-9a-fA-F]{40}$/.test(wallet))
     return NextResponse.json({ success: false, error: "invalid wallet" }, { status: 400 });
+  // A wallet's activity is its owner's, as in data/cdp/[wallet]: without this any visitor could read any wallet's.
+  if (getSessionFromRequest(req)?.address.toLowerCase() !== wallet.toLowerCase())
+    return NextResponse.json({ success: false, error: "unauthorized" }, { status: 401 });
 
   const demo: UserIntelligence = {
     walletAddress: wallet.toLowerCase(),

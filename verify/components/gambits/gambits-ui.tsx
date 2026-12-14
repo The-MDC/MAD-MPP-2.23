@@ -256,7 +256,7 @@ export function GamBitsWallet() {
 
       <section className="mg-tile" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
         <SectionTitle>Referred by a friend?</SectionTitle>
-        <div style={{ fontSize: 12, color: MUTED }}>Within 24 hours of first signing in, name their wallet. They get a fixed bonus once you've been active an hour; you lose nothing.</div>
+        <div style={{ fontSize: 12, color: MUTED }}>Within 24 hours of first signing in, name their wallet. They get a fixed bonus once you&apos;ve been active an hour; you lose nothing.</div>
         <div style={{ display: "flex", gap: 8 }}>
           <input value={referrer} onChange={(e) => setReferrer(e.target.value)} placeholder="0x…" aria-label="Referrer wallet" style={{ flex: 1, background: "#1a1c25", color: "#fff", border: `1px solid ${LINE}`, borderRadius: 8, padding: 8, fontFamily: MONO }} />
           <button type="button" className="mg-btn-ghost" onClick={() => void claim()}>Save</button>
