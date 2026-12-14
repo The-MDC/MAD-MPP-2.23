@@ -3,6 +3,7 @@ import { isDenied, requireAdmin } from "@/lib/admin-guard";
 import { hasDatabaseUrl } from "@/lib/database-url";
 import { getDbPool } from "@/lib/db";
 import { settleOffer } from "@/lib/p2p-store";
+import { audit } from "@/lib/admin-store";
 
 /**
  * POST /api/admin/p2p/<id> { action: "settle", winningSide } | { action: "void" } — settle a challenge on its market's
@@ -20,5 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   else return NextResponse.json({ success: false, error: "action must be settle (with winningSide) or void" }, { status: 400 });
   if (r.status === "not-found") return NextResponse.json({ success: false, error: "unknown challenge" }, { status: 404 });
   if (r.status === "refused") return NextResponse.json({ success: false, error: r.reason }, { status: 409 });
+  // Settling moves value, so it leaves an audit line like every other admin action that does.
+  await audit(getDbPool(), s.sub, body.action === "void" ? "p2p-void" : "p2p-settle", `${id} ${body.action === "void" ? "void" : String(body.winningSide)} -> ${r.offer.winner ?? "refunded"}`);
   return NextResponse.json({ success: true, offer: r.offer });
 }
