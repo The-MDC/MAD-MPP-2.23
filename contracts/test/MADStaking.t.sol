@@ -129,4 +129,9 @@ contract MADStakingTest is Test {
         assertEq(staking.rewardReserve(), 1_000_000 * 1e18);
         assertEq(staking.totalStaked(), 1_000 * 1e18);
     }
+
+    function testOnlyVoteLockerCanLockStake() public {
+        vm.expectRevert(MADStaking.NotVoteLocker.selector);
+        staking.lockStake(address(this), block.timestamp + 1 days);
+    }
 }

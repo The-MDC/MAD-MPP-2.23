@@ -61,6 +61,12 @@ contract MADStaking is Ownable, ReentrancyGuard, ERC2771Context {
     mapping(address => StakeInfo) public stakes;
 
     uint256 public totalStaked;
+
+    /// @notice Contracts (MADDisputeVoting) allowed to lock a voter's stake until their vote closes.
+    mapping(address => bool) public isVoteLocker;
+    /// @notice A user cannot unstake before this time. Set by a vote locker when the user commits a vote,
+    ///         so one balance cannot vote, unstake, move to a new address and vote again.
+    mapping(address => uint256) public lockedUntil;
     uint256 public rewardReserve; // MADx set aside by the owner to pay rewards
 
     event Staked(address indexed user, uint256 amount, uint256 newBalance);
@@ -68,10 +74,14 @@ contract MADStaking is Ownable, ReentrancyGuard, ERC2771Context {
     event RewardsClaimed(address indexed user, uint256 amount);
     event RewardsFunded(address indexed from, uint256 amount);
     event RewardReserveWithdrawn(address indexed to, uint256 amount);
+    event VoteLockerSet(address indexed locker, bool allowed);
+    event StakeLockExtended(address indexed user, uint256 until);
 
     error ZeroAmount();
     error InsufficientStake();
     error InsufficientRewardReserve();
+    error StakeLocked(uint256 until);
+    error NotVoteLocker();
 
     constructor(address _madx, address trustedForwarder_)
         Ownable(msg.sender)
@@ -149,6 +159,7 @@ contract MADStaking is Ownable, ReentrancyGuard, ERC2771Context {
         address user = _msgSender();
         StakeInfo storage s = stakes[user];
         if (amount > s.amount) revert InsufficientStake();
+        if (block.timestamp < lockedUntil[user]) revert StakeLocked(lockedUntil[user]);
 
         _settle(user);
         s.amount -= amount;
@@ -156,6 +167,21 @@ contract MADStaking is Ownable, ReentrancyGuard, ERC2771Context {
 
         madx.safeTransfer(user, amount);
         emit Unstaked(user, amount, s.amount);
+    }
+
+    /// @notice Owner allows or removes a contract that may lock voters' stake (MADDisputeVoting).
+    function setVoteLocker(address locker, bool allowed) external onlyOwner {
+        isVoteLocker[locker] = allowed;
+        emit VoteLockerSet(locker, allowed);
+    }
+
+    /// @notice Lock `user`'s stake until `until`. Only extends, never shortens, an existing lock.
+    function lockStake(address user, uint256 until) external {
+        if (!isVoteLocker[msg.sender]) revert NotVoteLocker();
+        if (until > lockedUntil[user]) {
+            lockedUntil[user] = until;
+            emit StakeLockExtended(user, until);
+        }
     }
 
     /// @notice Claim all accrued rewards from the reward reserve.
