@@ -4,7 +4,7 @@
  * One master admin (the owner) and any number of subordinate admins the master creates. Pure, dependency-free
  * crypto (node:crypto): scrypt password hashing, an HMAC-signed session token, and a role → permission table.
  *
- *   ADMIN_MASTER_EMAIL          the master's email (e.g. nick@madgambit.fun)
+ *   ADMIN_MASTER_EMAIL          the master's email (e.g. nick@getmadg.com)
  *   ADMIN_MASTER_PASSWORD_HASH  a scrypt hash from `hashPassword` — the password itself never lives in the environment
  *   ADMIN_SESSION_SECRET        32+ random characters; signs the session cookie
  *
@@ -150,10 +150,10 @@ export function sessionSecret(env: Record<string, string | undefined> = process.
 }
 
 /**
- * Staff accounts — and with them the admin-level concierge — are strictly tied to company email: madgambit.fun or
- * madgambit.io, exact domains, nothing else. Enforced at account creation, at sign-in and on every request.
+ * Staff accounts — and with them the admin-level concierge — are strictly tied to company email: getmadg.com,
+ * madgambit.fun or madgambit.io, exact domains, nothing else. Enforced at account creation, at sign-in and on every request.
  */
-export const STAFF_DOMAINS = ["madgambit.fun", "madgambit.io"] as const;
+export const STAFF_DOMAINS = ["getmadg.com", "madgambit.fun", "madgambit.io"] as const;
 export const isStaffEmail = (e: unknown): boolean =>
   typeof e === "string" && /^[^\s@]{1,64}@[^\s@]+$/.test(e) && (STAFF_DOMAINS as readonly string[]).includes(e.trim().toLowerCase().split("@")[1] ?? "");
 

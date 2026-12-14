@@ -1721,7 +1721,7 @@ class GambitViewModel(private val appContainer: AppContainer) : ViewModel() {
         _state.update { s ->
             val isMasterAdmin = authType == "GOOGLE"
             val username = if (isMasterAdmin) "nick mcleod" else "AnonZeroUser"
-            val email = if (isMasterAdmin) "maddegen@proton.me" else "anonymous@zeroauth.node"
+            val email = if (isMasterAdmin) "nick@getmadg.com" else "anonymous@zeroauth.node"
             // Ensure the user gets master-admin capability if they use Google auth (simulating specific proton auth).
             s.copy(
                 authState = AuthState(

@@ -108,8 +108,8 @@ describe("inputs", () => {
     expect(masterConfig({ ADMIN_MASTER_EMAIL: " Nick@MadGambit.fun ", ADMIN_MASTER_PASSWORD_HASH: "h" })).toEqual({ email: "nick@madgambit.fun", hash: "h" });
     expect(masterConfig({ ADMIN_MASTER_EMAIL: "nick@gmail.com", ADMIN_MASTER_PASSWORD_HASH: "h" })).toBeNull();
   });
-  it("ties staff accounts strictly to madgambit.fun and madgambit.io", () => {
-    for (const ok of ["nick@madgambit.fun", "ops@madgambit.io", "Dev@MADGAMBIT.IO"]) expect(isStaffEmail(ok), ok).toBe(true);
-    for (const bad of ["nick@gmail.com", "x@madgambit.fun.evil.com", "x@evil-madgambit.fun", "x@sub.madgambit.fun", "x@madgambit.com", "madgambit.fun", "", null]) expect(isStaffEmail(bad), String(bad)).toBe(false);
+  it("ties staff accounts strictly to getmadg.com, madgambit.fun and madgambit.io", () => {
+    for (const ok of ["nick@getmadg.com", "nick@madgambit.fun", "ops@madgambit.io", "Dev@MADGAMBIT.IO"]) expect(isStaffEmail(ok), ok).toBe(true);
+    for (const bad of ["nick@gmail.com", "x@madgambit.fun.evil.com", "x@evil-madgambit.fun", "x@sub.madgambit.fun", "x@madgambit.com", "x@sub.getmadg.com", "madgambit.fun", "", null]) expect(isStaffEmail(bad), String(bad)).toBe(false);
   });
 });

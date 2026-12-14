@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   try { body = await req.json(); } catch { return json({ success: false, error: "Invalid request." }, 400); }
   const email = normaliseEmail(body.email);
   if (!email) return json({ success: false, error: "A valid email is required." }, 400);
-  if (!isStaffEmail(email)) return json({ success: false, error: "Staff accounts must use a madgambit.fun or madgambit.io email." }, 400);
+  if (!isStaffEmail(email)) return json({ success: false, error: "Staff accounts must use a getmadg.com, madgambit.fun or madgambit.io email." }, 400);
   if (email === masterConfig()?.email) return json({ success: false, error: "That is the master account." }, 409);
   if (!isSubordinateRole(body.role)) return json({ success: false, error: "Role must be admin, support, dev or viewer." }, 400);
 

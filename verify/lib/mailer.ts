@@ -3,11 +3,11 @@
  *
  *   RESEND_API_KEY  required; with none set, nothing is sent and the caller is told "not-configured"
  *   REPORT_FROM     the verified sender, e.g. "MAD Gambit <reports@madgambit.fun>"
- *   REPORT_TO       recipient; defaults to the owner (nick@madgambit.fun)
+ *   REPORT_TO       recipient; defaults to the owner (nick@getmadg.com)
  *
  * `sendReport` never throws and never logs the key or the body.
  */
-export const DEFAULT_REPORT_TO = "nick@madgambit.fun";
+export const DEFAULT_REPORT_TO = "nick@getmadg.com";
 
 export type MailStatus = "sent" | "not-configured" | "failed";
 
