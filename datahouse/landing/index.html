@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAD Gambit: the conviction market for culture</title>
+<meta name="claude:search" content="The getmadg.com landing page for MAD Gambit, a conviction market for entertainment and creator culture. A dark, gold-on-night parallax page with a pinned chart that shows a binary market closing while a conviction market keeps pricing, the three perpetual market families, the six-step maths engine, the flat 1.88% rake and the MADHAT's Gambit card game. Links out to the app and the data room.">
+<meta name="description" content="Prediction markets don't have to stop at yes or no. MAD Gambit is the conviction market for culture: creators earn from the moments they start, and fans back their conviction in real time.">
+<meta name="theme-color" content="#080a12">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta property="og:title" content="MAD Gambit: the conviction market for culture">
+<meta property="og:description" content="Continuous conviction markets for entertainment and creator culture. One flat 1.88% rake. A live maths engine.">
+<meta property="og:image" content="https://getmadg.com/assets/og.jpg">
+<meta property="og:url" content="https://getmadg.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preload" as="image" href="assets/mad-gambit-lockup.webp" fetchpriority="high">
+<link rel="stylesheet" href="landing.css">
+<script>document.documentElement.classList.add("js","is-loading")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Ambient depth: fixed layers that drift at different rates as the page scrolls. Purely decorative. -->
+<div class="ambient" aria-hidden="true">
+  <div class="ambient__stars" data-drift="0.04"></div>
+  <div class="ambient__haze ambient__haze--cyan" data-drift="0.12"></div>
+  <div class="ambient__haze ambient__haze--red" data-drift="0.2"></div>
+  <img class="float float--a" src="assets/sym-bolt.webp" alt="" width="308" height="389" data-drift="0.55" loading="lazy" decoding="async">
+  <img class="float float--b" src="assets/sym-prediction.webp" alt="" width="253" height="320" data-drift="0.32" loading="lazy" decoding="async">
+  <img class="float float--c" src="assets/sym-target.webp" alt="" width="307" height="389" data-drift="0.75" loading="lazy" decoding="async">
+  <div class="ambient__grain"></div>
+</div>
+
+<header class="bar" data-bar>
+  <div class="bar__inner">
+    <a class="bar__brand" href="#top"><img src="assets/icon-192.png" alt="" width="32" height="32"><span>MAD Gambit</span></a>
+    <button class="bar__menu" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu>Menu</button>
+    <nav class="bar__nav" id="primary-nav" aria-label="Primary">
+      <a href="#closes">The idea</a>
+      <a href="#families">Markets</a>
+      <a href="#engine">Engine</a>
+      <a href="#rake">Economics</a>
+      <a href="#cards">Card game</a>
+      <a class="bar__cta" href="https://madg.markets">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ═══ Hero: the neon lockup floats in a depth stack ═══ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero__stage" aria-hidden="true">
+      <div class="hero__halo" data-depth="-0.12"></div>
+      <img class="hero__hat" src="assets/madhat-hat.webp" alt="" width="720" height="720" data-depth="0.38">
+      <img class="hero__lockup" src="assets/mad-gambit-lockup.webp" alt="" width="640" height="619" data-depth="0.16" fetchpriority="high">
+    </div>
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title"><span class="sr-only">MAD Gambit. </span>Prediction markets don’t have to stop at yes or no.</h1>
+      <p class="hero__lede">MAD Gambit is the conviction market for culture. Creators earn from the moments they start, and fans back their conviction in real time.</p>
+      <div class="hero__actions">
+        <a class="btn btn--gold" href="https://madg.markets">Open the app</a>
+        <a class="btn btn--line" href="https://madg.fun">Visit the data room</a>
+      </div>
+      <p class="hero__trio" aria-label="The three ideas">
+        <span><img src="assets/sym-prediction.webp" alt="" width="22" height="28">Prediction</span>
+        <span><img src="assets/sym-conviction.webp" alt="" width="22" height="28">Conviction</span>
+        <span><img src="assets/sym-affliction.webp" alt="" width="22" height="28">Affliction</span>
+      </p>
+    </div>
+    <a class="hero__cue" href="#closes"><span class="sr-only">Scroll to </span>See how it works</a>
+  </section>
+
+  <!-- ═══ The memorable thing: a pinned chart that draws as you scroll ═══ -->
+  <section class="closes" id="closes" aria-labelledby="closes-title" data-scrolly>
+    <div class="closes__pin">
+      <div class="closes__head">
+        <h2 id="closes-title" class="display">The market that never has to close.</h2>
+      </div>
+      <figure class="closes__chart">
+        <div class="chart-box">
+          <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="g-gold" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#f6d378"/><stop offset=".25" stop-color="#d69d41"/><stop offset=".5" stop-color="#a86821"/><stop offset=".75" stop-color="#f6d378"/><stop offset="1" stop-color="#794816"/>
+              </linearGradient>
+              <linearGradient id="g-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#d69d41" stop-opacity=".28"/><stop offset="1" stop-color="#d69d41" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g class="grid">
+              <line x1="0" x2="1000" y1="105" y2="105"/><line x1="0" x2="1000" y1="210" y2="210"/><line x1="0" x2="1000" y1="315" y2="315"/>
+            </g>
+            <path class="line-cont-fill" data-cont-fill d=""/>
+            <path class="line-binary" data-binary d=""/>
+            <path class="line-binary-dead" data-binary-dead d=""/>
+            <path class="line-cont" data-cont d=""/>
+            <line class="close-line" data-close-line x1="520" x2="520" y1="0" y2="420"/>
+          </svg>
+          <span class="close-label" data-close-label>Binary market closes</span>
+          <span class="cont-dot" data-cont-dot></span>
+          <span class="legend legend--cont">Conviction market</span>
+          <span class="legend legend--bin">Binary market</span>
+        </div>
+        <figcaption>A binary market resolves once and stops pricing. A conviction market keeps pricing the storyline for as long as it is live. Illustrative only, not market data.</figcaption>
+      </figure>
+      <ol class="closes__steps" aria-label="How the two markets differ">
+        <li data-step="0"><p>A binary market asks one question, then closes. The story keeps going without it.</p></li>
+        <li data-step="1"><p>A conviction market is priced every moment, so a storyline with no clean ending is still tradable.</p></li>
+        <li data-step="2"><p>Perpetual families roll from one leg to the next. The meter itself never stops.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═══ The three ideas ═══ -->
+  <section class="trio" aria-labelledby="trio-title">
+    <div class="wrap">
+      <h2 id="trio-title" class="display display--md">Culture is the asset. Creators own the economics.</h2>
+      <p class="lede">Prediction products are built for traders, so they leave out the culture and the creators that drive attention. MAD Gambit turns that attention into markets with fair economics for the people who create it.</p>
+      <div class="trio__grid">
+        <article class="trio__item" data-depth="0.06">
+          <img src="assets/sym-prediction.webp" alt="" width="253" height="320" loading="lazy">
+          <h3>Prediction</h3>
+          <p>Take a position on how a story ends, or where it goes next.</p>
+        </article>
+        <article class="trio__item" data-depth="0.14">
+          <img src="assets/sym-conviction.webp" alt="" width="253" height="320" loading="lazy">
+          <h3>Conviction</h3>
+          <p>How much you believe it, scored for how long and how deep, not only how much you staked.</p>
+        </article>
+        <article class="trio__item" data-depth="0.22">
+          <img src="assets/sym-affliction.webp" alt="" width="261" height="320" loading="lazy">
+          <h3>Affliction</h3>
+          <p>When a position loses, the card keeps the scar: a permanent history instead of a quiet exit.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Perpetual families ═══ -->
+  <section class="families" id="families" aria-labelledby="families-title">
+    <div class="wrap">
+      <h2 id="families-title" class="display display--md">Three families of markets that never have to end.</h2>
+      <p class="lede">Continuous markets are opened by a signal, not by hand. Each family shares one engine, one rake and one shield. What differs is the gate and the length of each leg.</p>
+      <div class="families__list">
+        <article class="fam">
+          <img class="fam__sym" src="assets/sym-target.webp" alt="" width="307" height="389" loading="lazy" data-depth="0.1">
+          <div class="fam__body">
+            <h3>Z-Liar Meter <span class="state state--live">In code</span></h3>
+            <p>The one family whose subject is a claim, not a storyline. It prices the statement, never the speaker: no name, handle or photograph appears on the surface, even where the speaker is known.</p>
+          </div>
+        </article>
+        <article class="fam">
+          <img class="fam__sym" src="assets/sym-thorned-heart.webp" alt="" width="317" height="389" loading="lazy" data-depth="0.18">
+          <div class="fam__body">
+            <h3>Gossip-Cop <span class="state state--live">In code</span></h3>
+            <p>Celebrity, tabloid and hearsay sagas with no clean binary end. Positions roll while the circus stays live.</p>
+          </div>
+        </article>
+        <article class="fam">
+          <img class="fam__sym" src="assets/sym-prediction.webp" alt="" width="253" height="320" loading="lazy" data-depth="0.26">
+          <div class="fam__body">
+            <h3>Perpetual Epiphanies <span class="state state--live">In code</span></h3>
+            <p>Continuous conviction on mental models, adages and urban legends: Murphy, Peter, Hofstadter, “no smoke without fire.” They never resolve, by design.</p>
+          </div>
+        </article>
+      </div>
+      <p class="families__next">Five Faces and Zeitgeist are part of the product direction and are not built yet.</p>
+    </div>
+  </section>
+
+  <!-- ═══ The engine: a real six-step sequence ═══ -->
+  <section class="engine" id="engine" aria-labelledby="engine-title">
+    <div class="wrap engine__grid">
+      <div class="engine__head">
+        <h2 id="engine-title" class="display display--md">Six steps from headline to price.</h2>
+        <p class="lede">Every step below is implemented in code. Equations appear in general form; the coefficients stay server-side and are shared under NDA in the data room.</p>
+        <a class="btn btn--line" href="https://madg.fun">Read the maths in the data room</a>
+      </div>
+      <ol class="engine__steps">
+        <li>
+          <h3>Signal</h3>
+          <p>News and the open web are scored for scandal velocity from GDELT matches. Above the gate, a storyline opens as a perpetual rather than a binary.</p>
+          <code>p(perp) = 1 − exp[−k · n · w · (1 + v)]</code>
+        </li>
+        <li>
+          <h3>Classify</h3>
+          <p>A deterministic priority cascade decides what kind of market a storyline is. The first rule that matches wins, so every split is a sentence a person can read.</p>
+          <code>first_match(rule₁, rule₂, …) → market type</code>
+        </li>
+        <li>
+          <h3>Conviction</h3>
+          <p>How much a position means, not how large it is. A Cobb-Douglas score composes tenure, capital, depth, psychology and odds.</p>
+          <code>M = Π xᵢ^wᵢ × amplifiers</code>
+        </li>
+        <li>
+          <h3>Volatility</h3>
+          <p>GARCH(1,1) lets yesterday’s turbulence inform today’s. A clamp keeps conviction amplified, never detonated.</p>
+          <code>σ²ₜ = ω + α·ε²ₜ₋₁ + β·σ²ₜ₋₁ · σ ∈ [0.09, 0.68]</code>
+        </li>
+        <li>
+          <h3>Price</h3>
+          <p>A continuous book with a dynamic-liquidity LMSR. Buying moves the price along a curve instead of matching an order.</p>
+          <code>C(q) = b · ln Σ e^(qᵢ/b)</code>
+        </li>
+        <li>
+          <h3>Protect</h3>
+          <p>MAD Shield is opt-in, fee-funded loss mitigation with a capped recovery: 28.8% standard, rising to a 40% maximum. It is not insurance and not a guarantee.</p>
+          <code>premium clamped to 2–4% of stake</code>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═══ The one red poster band ═══ -->
+  <section class="rake" id="rake" aria-labelledby="rake-title">
+    <div class="rake__fig" aria-hidden="true" data-depth="-0.18">1.88%</div>
+    <div class="wrap">
+      <h2 id="rake-title" class="rake__title"><span class="sr-only">1.88%. </span>One flat rake on every surface. $18.80 on every $1,000.</h2>
+      <div class="rake__cols">
+        <div>
+          <h3>The creator is paid first</h3>
+          <p>On the markets they make, creators climb a ladder from 28.8% to a 40% standard maximum of the fee. A 60% share is offered by invitation only, to a small number of VIP creators.</p>
+        </div>
+        <div>
+          <h3>The community shares the rest</h3>
+          <p>28% of the platform’s net flows to the community treasury. The rake and the creator share are never on the governance ballot.</p>
+        </div>
+        <div>
+          <h3>A burn with a ceiling</h3>
+          <p>Buy-and-burn is capped at 4.9% every 30 days. It is a governance ceiling, never a yield.</p>
+        </div>
+      </div>
+      <p class="rake__note">Planned product design, not realized earnings and not a forecast.</p>
+    </div>
+  </section>
+
+  <!-- ═══ Card game + the MADHAT'r ═══ -->
+  <section class="cards" id="cards" aria-labelledby="cards-title">
+    <div class="wrap cards__grid">
+      <div class="cards__art" aria-hidden="true">
+        <div class="cards__fan">
+          <div class="mcard mcard--1" data-depth="0.08"><img src="assets/sym-conviction.webp" alt="" width="253" height="320" loading="lazy"><span>Conviction</span></div>
+          <div class="mcard mcard--2" data-depth="0.2"><img src="assets/sym-bolt.webp" alt="" width="308" height="389" loading="lazy"><span>Scandal</span></div>
+          <div class="mcard mcard--3" data-depth="0.32"><img src="assets/sym-affliction.webp" alt="" width="261" height="320" loading="lazy"><span>Affliction</span></div>
+        </div>
+        <img class="cards__bust" src="assets/madhatr-bust.webp" alt="" width="560" height="600" loading="lazy" data-depth="0.42">
+      </div>
+      <div class="cards__copy">
+        <h2 id="cards-title" class="display display--md">MADHAT’s Gambit, the card game inside it.</h2>
+        <p class="lede">992 cards across 8 factions and 7 rarities. You take a position through a card or a stake. Win, and the card earns its Golden Aura. Lose, and it carries its Affliction for good.</p>
+        <p>The MADHAT’r is the one character behind every surface. It is the voice of the beta and the concierge across the app: it answers, teases and points you to the market worth your conviction.</p>
+        <p class="cards__state"><span class="state state--beta">In the beta</span><span class="state state--plan">Full launch planned</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Honest status ═══ -->
+  <section class="status" aria-labelledby="status-title">
+    <div class="wrap">
+      <h2 id="status-title" class="display display--md">Here’s what’s live. And here’s what isn’t.</h2>
+      <div class="status__grid">
+        <div>
+          <h3>Exists today</h3>
+          <ul>
+            <li>The maths engine: conviction, volatility, pricing, classification, fee architecture and card pricing, in code.</li>
+            <li>A private beta of the app and the interactive Engine Room maths reference.</li>
+            <li>A verified $MADx token contract on Arbitrum One. The fair launch has not started.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not yet</h3>
+          <ul>
+            <li>A live pilot market with real creators and volume. That is the next milestone.</li>
+            <li>Market and Shield vault contracts on a public network, and a security audit.</li>
+            <li>Users beyond a 15,000-strong waitlist from an email campaign.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Doors ═══ -->
+  <section class="doors" aria-labelledby="doors-title">
+    <div class="wrap">
+      <h2 id="doors-title" class="display">Pick your door.</h2>
+      <div class="doors__grid">
+        <a class="door" href="https://madg.markets">
+          <span class="door__name">madg.markets</span>
+          <span class="door__what">Open the app and make your first market.</span>
+        </a>
+        <a class="door" href="https://madg.fun">
+          <span class="door__name">madg.fun</span>
+          <span class="door__what">Read the decks, the maths and the data room.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <p><strong>MAD Gambit</strong> is operated by MAD Gambit LLC. MADHAT’s Gambit is the card game line inside it.</p>
+    <p>Nothing on this page is an offer of securities, a promise of earnings or financial advice. Product features marked planned are not built yet.</p>
+    <p>© 2026 MAD Gambit LLC</p>
+  </div>
+</footer>
+
+<script src="landing.js" defer></script>
+</body>
+</html>
