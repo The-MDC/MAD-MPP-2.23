@@ -87,8 +87,12 @@ function loadRapport(): Rapport {
 }
 function saveRapport(r: Rapport) { localStorage.setItem(RAPPORT_KEY, JSON.stringify(r)); }
 
-export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string }) {
-  const [open, setOpen] = useState(false);
+/**
+ * `embedded`: rendered alone at /embed/concierge inside an iframe on getmadg.com (founder ask, 2026-12-14). The panel
+ * starts open, fills the frame, does not drag, and its close button asks the parent page to close the frame.
+ */
+export default function MadGambitConcierge({ uid = "concierge", embedded = false }: { uid?: string; embedded?: boolean }) {
+  const [open, setOpen] = useState(embedded);
   const [messages, setMessages] = useState<ChatMsg[]>([SEED_MESSAGE]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -321,11 +325,11 @@ export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string
   return (
     <div
       ref={rootRef}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      style={{
+      onPointerDown={embedded ? undefined : onPointerDown}
+      onPointerMove={embedded ? undefined : onPointerMove}
+      onPointerUp={embedded ? undefined : onPointerUp}
+      onPointerCancel={embedded ? undefined : onPointerUp}
+      style={embedded ? { position: "relative", width: "100%", height: "100%" } : {
         position: "fixed",
         // Undragged, it rests bottom-right. Once moved, left/top take over —
         // both are set together so the two systems never fight.
@@ -371,7 +375,7 @@ export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string
 
       {open && (
         <div style={{
-          width: "340px", maxWidth: "calc(100vw - 40px)",
+          width: embedded ? "100%" : "340px", maxWidth: embedded ? "100%" : "calc(100vw - 40px)",
           background: INK.bgCard, border: `1px solid ${INK.borderGold}`,
           borderRadius: "16px", overflow: "hidden",
           boxShadow: "0 12px 40px rgba(0,0,0,0.5)",
@@ -399,7 +403,11 @@ export default function MadGambitConcierge({ uid = "concierge" }: { uid?: string
                 </div>
               </div>
               <button
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  // Embedded: the frame belongs to the parent page, so ask it to close. The message carries no data.
+                  if (embedded && window.parent !== window) { window.parent.postMessage({ type: "madhatr:close" }, "*"); return; }
+                  setOpen(false);
+                }}
                 aria-label="Close chat"
                 style={{ background: "transparent", border: "none", cursor: "pointer", color: "#2a1a00" }}
               >

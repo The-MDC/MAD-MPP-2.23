@@ -93,6 +93,8 @@ const PUBLIC_PATHS = new Set([
   // route is guest-facing by design (its own PUBLIC-ROUTE note) and rate-limited
   // at 20/min per IP.
   "/api/concierge/chat",
+  // The same concierge, framed on getmadg.com (app/embed/concierge). Only that origin may frame it (next.config.ts).
+  "/embed/concierge",
   // Thumbs on those replies. Same-origin, rate-limited and one vote per person per reply per day (its own note).
   "/api/concierge/feedback",
   // The payment provider confirms a GamBits purchase here. It has no beta pass and no browser; the route guards

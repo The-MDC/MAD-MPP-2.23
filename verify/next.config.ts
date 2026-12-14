@@ -37,7 +37,12 @@ const nextConfig = (phase: string): NextConfig => {
       ];
     },
     async headers() {
-      return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+      return [
+        // Everything except /embed keeps the full set, including frame-ancestors 'none' and X-Frame-Options DENY.
+        { source: "/:path((?!embed/).*)", headers: SECURITY_HEADERS },
+        // /embed/* may be framed by the landing site only (MADHAT'r concierge widget on getmadg.com).
+        { source: "/embed/:path*", headers: EMBED_HEADERS },
+      ];
     },
   };
 };
@@ -173,5 +178,15 @@ const SECURITY_HEADERS = [
   // Server-side fetchers (link unfurls) are unaffected; only browsers enforce it.
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
 ];
+
+/** Landing-site origins allowed to frame /embed/* (the MADHAT'r concierge). */
+const EMBED_ANCESTORS = "https://getmadg.com https://www.getmadg.com";
+const EMBED_HEADERS = SECURITY_HEADERS
+  .filter((h) => h.key !== "X-Frame-Options" && h.key !== "Cross-Origin-Resource-Policy")
+  .map((h) =>
+    h.key === "Content-Security-Policy" || h.key === "Content-Security-Policy-Report-Only"
+      ? { ...h, value: h.value.replace("frame-ancestors 'none'", `frame-ancestors ${EMBED_ANCESTORS}`) }
+      : h,
+  );
 
 export default nextConfig;
