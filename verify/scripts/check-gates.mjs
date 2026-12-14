@@ -63,7 +63,6 @@ const KNOWN_DARK = new Map([
 
 /** Steps that cannot fail the job. Key: `<workflow file>::<step name>`. */
 const KNOWN_MASKED = new Map([
-  ["ci.yml::Lint (eslint)", "Report-only until eslint-config-next / ESLint 9 land (MASTER TD5, §4)."],
   ["dependency-review.yml::Dependency review", "Report-only until Dependency graph is enabled for the repo."],
   ["foundry.yml::Slither", "Report-only: ~135 untriaged findings (MASTER §1). Green means 'ran'."],
   [
