@@ -3,7 +3,7 @@ import { getDbPool } from "@/lib/db";
 import { hasDatabaseUrl } from "@/lib/database-url";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getSessionFromRequest } from "@/lib/session";
-import { ensureBook, fill, type FillFailure } from "@/lib/market-book";
+import { ensureBook, fill, getBook, type FillFailure } from "@/lib/market-book";
 import { getPauseState } from "@/lib/registrar-queue";
 import { checkTrade, tradeRefusal } from "@/lib/trade-guard";
 import { flagAccount } from "@/lib/account-flags";
@@ -108,7 +108,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     // A market that has never traded has no book row yet. Opening one is
-    // idempotent and never overwrites an existing vector.
+    // idempotent and never overwrites an existing vector. Only open one for a
+    // real market: otherwise a typo or forged id debits real balance into a
+    // book that never resolves or refunds (bets.market_id has no foreign key).
+    if (!(await getBook(pool, id))) {
+      const known = await pool.query(`SELECT 1 FROM markets WHERE id = $1`, [id]);
+      if ((known.rowCount ?? 0) === 0) {
+        return NextResponse.json({ success: false, error: "unknown market" }, { status: 404 });
+      }
+    }
     const book = await ensureBook(pool, id);
 
     // Accept either a label ("YES") or an index. The label is resolved against
