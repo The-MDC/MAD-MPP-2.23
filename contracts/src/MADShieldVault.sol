@@ -46,6 +46,10 @@ contract MADShieldVault is Ownable, ReentrancyGuard, ERC2771Context {
     // Whale eligibility mapping
     mapping(address => bool) public isWhaleEligible;
 
+    /// @notice Sum of stakeAmount over positions not yet claimed or resolved. This is user money:
+    ///         `withdraw` may only take what the vault holds above it (premiums and lost stakes).
+    uint256 public totalPrincipal;
+
     event Staked(
         address indexed user,
         uint256 indexed positionId,
@@ -110,6 +114,8 @@ contract MADShieldVault is Ownable, ReentrancyGuard, ERC2771Context {
         uint256 premium = calculateShieldPremium(stakeAmount, tier, premiumTierBps);
         uint256 totalRequired = stakeAmount + premium;
 
+        totalPrincipal += stakeAmount;
+
         // Transfer stake + premium from user
         token.safeTransferFrom(user, address(this), totalRequired);
 
@@ -167,6 +173,7 @@ contract MADShieldVault is Ownable, ReentrancyGuard, ERC2771Context {
 
         pos.isActive = false;
         pos.isClaimed = true;
+        totalPrincipal -= pos.stakeAmount;
 
         token.safeTransfer(user, pos.stakeAmount);
 
@@ -181,14 +188,16 @@ contract MADShieldVault is Ownable, ReentrancyGuard, ERC2771Context {
     function resolveLoss(address user, uint256 positionId) external onlyOwner nonReentrant {
         require(positionId < positions[user].length, "Invalid position ID");
         Position storage pos = positions[user][positionId];
+        // A position in its unstake cooldown is still at risk until it is claimed: refusing it here let a holder
+        // call requestUnstake ahead of a loss and exit with the full stake.
         require(pos.isActive, "Position is not active");
-        require(!pos.isUnstaking, "Position is unstaking");
         require(!pos.isClaimed, "Already claimed");
 
         uint256 payout = calculateShieldPayoutFull(pos.stakeAmount, pos.tier, pos.premiumTierBps);
 
         pos.isActive = false;
         pos.isClaimed = true;
+        totalPrincipal -= pos.stakeAmount;
 
         token.safeTransfer(user, payout);
 
@@ -257,10 +266,12 @@ contract MADShieldVault is Ownable, ReentrancyGuard, ERC2771Context {
     }
 
     /**
-     * @notice Withdraws token premiums or surplus.
+     * @notice Withdraws token premiums or surplus. Never staked principal: the vault must still hold
+     *         `totalPrincipal` after the transfer, so open positions can always be claimed.
      * @param amount The amount of tokens to withdraw.
      */
     function withdraw(uint256 amount) external onlyOwner nonReentrant {
+        require(token.balanceOf(address(this)) >= totalPrincipal + amount, "Would withdraw staked principal");
         token.safeTransfer(owner(), amount);
     }
 

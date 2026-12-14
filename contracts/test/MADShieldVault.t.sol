@@ -303,4 +303,48 @@ contract MADShieldVaultTest is Test {
         assertEq(token.balanceOf(owner), ownerBalanceBefore + withdrawAmount);
         assertEq(token.balanceOf(address(vault)), vaultBalanceBefore - withdrawAmount);
     }
+
+    /// @notice The owner can take premiums and surplus, never staked principal.
+    function testWithdrawCannotTakeStakedPrincipal() public {
+        uint256 stakeAmount = 10_000 * 1e18;
+        uint256 premium = vault.calculateShieldPremium(stakeAmount, MADShieldVault.ShieldTier.Shielded, 5000);
+        vm.startPrank(user1);
+        token.approve(address(vault), stakeAmount + premium);
+        vault.stake(stakeAmount, MADShieldVault.ShieldTier.Shielded, 5000);
+        vm.stopPrank();
+        assertEq(vault.totalPrincipal(), stakeAmount);
+
+        // One wei more than the premium would dip into the user's stake.
+        vm.prank(owner);
+        vm.expectRevert(bytes("Would withdraw staked principal"));
+        vault.withdraw(premium + 1);
+
+        // The premium alone is fine.
+        vm.prank(owner);
+        vault.withdraw(premium);
+        assertEq(token.balanceOf(address(vault)), stakeAmount);
+    }
+
+    /// @notice requestUnstake no longer shields a position from a loss during its cooldown.
+    function testResolveLossDuringUnstakeCooldown() public {
+        uint256 stakeAmount = 50_000 * 1e18;
+        uint256 premium = vault.calculateShieldPremium(stakeAmount, MADShieldVault.ShieldTier.Shielded, 5000);
+        vm.startPrank(user1);
+        token.approve(address(vault), stakeAmount + premium);
+        uint256 posId = vault.stake(stakeAmount, MADShieldVault.ShieldTier.Shielded, 5000);
+        vault.requestUnstake(posId);
+        vm.stopPrank();
+
+        uint256 before = token.balanceOf(user1);
+        vm.prank(owner);
+        vault.resolveLoss(user1, posId);
+        assertEq(token.balanceOf(user1), before + (stakeAmount * 344) / 1000);
+        assertEq(vault.totalPrincipal(), 0);
+
+        // And the position cannot then be claimed in full.
+        vm.warp(block.timestamp + 48 hours);
+        vm.prank(user1);
+        vm.expectRevert(bytes("Position is not active"));
+        vault.claim(posId);
+    }
 }

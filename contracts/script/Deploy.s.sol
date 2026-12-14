@@ -77,6 +77,8 @@ contract Deploy is Script {
         oracle = new MADOptimisticOracle(madx, treasury);
         disputeVoting = new MADDisputeVoting(address(oracle), address(staking), voteThresholdBond, address(forwarder));
         oracle.setResolver(address(disputeVoting));
+        // Voting locks committed stake until its reveal deadline (vote-weight recycling fix).
+        staking.setVoteLocker(address(disputeVoting), true);
         vm.stopBroadcast();
 
         console2.log("MADx token:          ", madx);
