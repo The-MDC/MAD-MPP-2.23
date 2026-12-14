@@ -6,8 +6,10 @@ name: CodeQL (advanced)
 #
 # DORMANT until switched on. GitHub refuses advanced-setup uploads while default
 # setup is enabled, which it is today (languages actions, javascript-typescript,
-# python; default suite; weekly). Default setup already loads the model packs in
-# .github/codeql/extensions/, so they work now. To move to this workflow:
+# python; default suite; weekly). Default setup does NOT load the JavaScript model
+# pack in .github/codeql/extensions/ (repo model packs are supported there only
+# for Actions, C/C++, C#, Java/Kotlin, Python, Ruby and Rust), so the custom
+# models take effect only once this workflow runs. To move to this workflow:
 #   1. Settings → Code security → CodeQL analysis → Switch to advanced (or disable
 #      default setup), and
 #   2. Settings → Secrets and variables → Actions → Variables: CODEQL_ADVANCED_SETUP = true.
@@ -72,7 +74,17 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
           config-file: ./.github/codeql/codeql-config.yml
 
+      # The repo's JavaScript model pack (LLM replies as sources, Vercel Blob
+      # pathnames as sinks) is a local pack, so it is handed to run-queries
+      # directly. Push, schedule and dispatch runs only: on pull requests the
+      # action passes its own --additional-packs (the PR diff-range pack), and a
+      # second one could replace it. PR runs use the standard models.
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        env:
+          CODEQL_ACTION_EXTRA_OPTIONS: >-
+            ${{ (matrix.language == 'javascript-typescript' && github.event_name != 'pull_request')
+            && format('{{"database":{{"run-queries":["--additional-packs={0}/.github/codeql/extensions","--model-packs=the-mdc/mad-gambit-javascript-models"]}}}}', github.workspace)
+            || '' }}
         with:
           category: "/language:${{ matrix.language }}"
