@@ -95,3 +95,27 @@
     }
   }
 }
+
+/* Bronze glow key (header, Golden Ticket) and the MADHAT'r top-hat link. Founder ask, 2026-12-14. */
+.mg-bronze {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; min-height: 36px;
+  color: #1b0e04;
+  background: linear-gradient(135deg, #f0bf86 0%, #cd8a4a 30%, #9a5a26 55%, #e3a66a 80%, #7a4214 100%);
+  border: 1px solid rgba(240,191,134,.8);
+  box-shadow: 0 0 22px -4px rgba(205,138,74,.85), inset 0 1px 0 rgba(255,236,210,.6);
+  animation: mg-bronze-glow 2.8s ease-in-out infinite;
+}
+.mg-bronze::after {
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255,240,220,.65), transparent);
+  transform: skewX(-18deg); animation: mg-bronze-sheen 3.6s ease-in-out infinite; pointer-events: none;
+}
+.mg-bronze:focus-visible, .mg-tophat:focus-visible { outline: 2px solid #f0bf86; outline-offset: 3px; }
+@keyframes mg-bronze-glow { 0%,100% { box-shadow: 0 0 16px -4px rgba(205,138,74,.7), inset 0 1px 0 rgba(255,236,210,.6); } 50% { box-shadow: 0 0 30px -2px rgba(240,170,96,.95), inset 0 1px 0 rgba(255,236,210,.6); } }
+@keyframes mg-bronze-sheen { 0%,55% { left: -60%; } 100% { left: 130%; } }
+.mg-tophat { border-radius: 10px; transition: transform .25s ease; }
+.mg-tophat:hover { transform: translateY(-2px) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) {
+  .mg-bronze, .mg-bronze::after { animation: none; }
+  .mg-tophat, .mg-tophat:hover { transition: none; transform: none; }
+}

@@ -292,6 +292,21 @@ function PreviewInner() {
               <BrandMark accent={skin.accent2} gold={skin.gold} />
             </button>
 
+            {/* The MADHAT'r's top hat, right of the lockup: the door to the card
+                game (MADHAT's Gambit) and the GAFFE-O-MATIC pinball, which sit
+                together in the #affliction block below. Founder ask, 2026-12-14. */}
+            <a
+              href="/preview#affliction"
+              onClick={(e) => { tap(e, 0.6); }}
+              aria-label="MADHAT's Gambit card game and pinball"
+              title="MADHAT's Gambit card game and pinball"
+              className="mg-tap mg-tophat"
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, flex: "none" }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/madhat-hat.png" alt="" width={36} height={36} style={{ width: 36, height: 36, objectFit: "contain", filter: `drop-shadow(0 0 8px ${skin.accent2}88)` }} />
+            </a>
+
             <button type="button" onClick={() => setRightOpen((o) => !o)} aria-label="Toggle account console" title="Account console"
               style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, flex: "none", borderRadius: 8, cursor: "pointer", color: rightOpen ? skin.gold : skin.muted, background: skin.card, border: `1px solid ${rightOpen ? `${skin.gold}66` : skin.border}` }}>
               <PanelRight size={15} strokeWidth={2.25} />
@@ -301,6 +316,17 @@ function PreviewInner() {
           {/* Theme + auth, moved off the logo row. At 393px the old single row
               had six controls fighting for space and wrapped mid-word. */}
           <div style={{ display: "flex", alignItems: "center", gap: 6, flex: "none" }}>
+            {/* Bronze key left of the menu: the Golden Ticket Event that funds the
+                treasury bridge. Founder ask, 2026-12-14. */}
+            <a
+              href="https://madg.fun/presentations/decks/data-room#founders-ticket"
+              target="_blank"
+              rel="noopener"
+              className="mg-tap mg-bronze"
+              style={{ padding: "9px 15px", borderRadius: 10, whiteSpace: "nowrap", fontSize: 11.5, fontWeight: 900, letterSpacing: 1, textTransform: "uppercase", textDecoration: "none", fontFamily: INSTRUMENT_FONT }}
+            >
+              Golden Ticket
+            </a>
             <ThemeMenu />
             {/* ONE button for both. Login and Sign Up were two chips; signing in
                 with a wallet creates the account the first time, so they were one
@@ -452,6 +478,7 @@ function PreviewInner() {
             >
               <div style={{ gridColumn: "1 / -1" }}>
                 <AfflictionLobby />
+                <a href="/pinball" className="mg-btn-ghost" style={{ display: "inline-block", marginTop: 12, fontSize: 13 }}>Play GAFFE-O-MATIC pinball ›</a>
               </div>
               <PredictionCircus activeDeck={activeDeck} />
               <GambitCardsAuctionSection />
