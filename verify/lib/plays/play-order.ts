@@ -29,7 +29,6 @@ import {
   isHex,
   type Address,
   type Hex,
-  type PublicClient,
 } from "viem";
 
 export const PLAY_DOMAIN_NAME = "MAD Gambit Plays";
@@ -238,19 +237,25 @@ export function encodeSubmitPlay(signed: SignedPlay): Hex {
   });
 }
 
+/** The one capability the server needs to check a play's signature. */
+export interface PlaySignatureVerifier {
+  verifyTypedData(args: PlayTypedData & { address: Address; signature: Hex }): Promise<boolean>;
+}
+
 /**
- * Server-side check before a SignedPlay enters the book. viem's
- * PublicClient.verifyTypedData accepts ECDSA (EOA) and ERC-1271/ERC-6492 (smart
- * account) signatures alike, so this too is blind to the wallet kind.
+ * Server-side check before a SignedPlay enters the book. Pass a viem
+ * PublicClient (or a wrapper around one): its verifyTypedData accepts ECDSA (EOA)
+ * and ERC-1271/ERC-6492 (smart account) signatures alike, so this check too is
+ * blind to the wallet kind.
  */
 export async function verifySignedPlay(
-  client: Pick<PublicClient, "verifyTypedData">,
+  verifier: PlaySignatureVerifier,
   domain: PlayDomain,
   signed: SignedPlay,
 ): Promise<boolean> {
-  return client.verifyTypedData({
+  return verifier.verifyTypedData({
+    ...playTypedData(domain, signed.play),
     address: signed.play.player,
     signature: signed.signature,
-    ...playTypedData(domain, signed.play),
   });
 }

@@ -15,7 +15,9 @@ import {
   playDomain,
   playTypedData,
   signPlay,
+  verifySignedPlay,
   type Eip1193Provider,
+  type PlaySignatureVerifier,
   type Play,
   type PlayTypedData,
 } from "./play-order";
@@ -112,6 +114,20 @@ describe("item 1 — one order interface, two funding paths", () => {
     const [decodedPlay, decodedSig] = decoded.args as readonly [Play, Hex];
     expect(decodedPlay).toEqual(play);
     expect(decodedSig).toBe(signed.signature);
+  });
+
+  it("the server-side check accepts either path's signature through one verifier", async () => {
+    const verifier: PlaySignatureVerifier = {
+      async verifyTypedData({ address, signature, ...typed }) {
+        return (await recoverTypedDataAddress({ ...typed, signature })) === getAddress(address);
+      },
+    };
+    const fromInjected = await signPlay(injectedSigner(mockInjectedProvider(), account.address), domain, play);
+    const fromEmbedded = await signPlay(embedded, domain, play);
+    expect(await verifySignedPlay(verifier, domain, fromInjected)).toBe(true);
+    expect(await verifySignedPlay(verifier, domain, fromEmbedded)).toBe(true);
+    const tampered = { ...fromEmbedded, play: { ...play, stake: play.stake + 1n } };
+    expect(await verifySignedPlay(verifier, domain, tampered)).toBe(false);
   });
 
   it("refuses to sign another player's order", async () => {
