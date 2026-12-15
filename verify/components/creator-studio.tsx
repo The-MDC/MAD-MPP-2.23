@@ -19,7 +19,7 @@ import { creatorDashboard, parseSnapshot, sinceLastLook, snapshotOf, type LookDe
 
 const MONO = "ui-monospace, 'JetBrains Mono', monospace";
 const SEEN_KEY = "mg_creator_seen_v1";
-/** The highest rung a creator can reach by traction. 60% is the limited VIP seat, never a "next rung". */
+/** The highest rate a creator earns by following (25K+). 60% is for VIP seats and Triple 8 Golden Tickets, never an earned rung. */
 const TOP_EARNED_BPS = 4000;
 
 function ago(at: number, now: number): string {

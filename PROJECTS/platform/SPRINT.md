@@ -127,8 +127,9 @@ contradicts it in three more places. Each one is a number or claim that could re
   A rate is earned and never promised: pitch it with the funded-share caveat (Engine Room §18).
 
 - [x] **2.2 — The rake is 1.88%.** The "1.888% RATE" schedule (burn 0.888% / staking 0.500% / protect
-  0.500%, no creator share) was a stale deck figure and is retired. Canon: 1.88% flat; creator 28.8% → 40% of the
-  gross on creator-made markets (60% only for the 4,888 VIP seats); the community gets 28.8% of platform
+  0.500%, no creator share) was a stale deck figure and is retired. Canon: 1.88% flat; creator 28.8% of the
+  gross on creator-made markets, 40% at 25,000+ followers, 60% for a VIP seat (4,888) or a Triple 8
+  Golden Ticket (revised 2026-12-15); the community gets 28.8% of platform
   **net**, paid to the community treasury (founder, 2026-11-19).
 
 - [ ] **2.3 — Y3 stream split 51/31/12/6** derives from the retired $154.5M model. Headline is

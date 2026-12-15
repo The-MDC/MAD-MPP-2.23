@@ -315,7 +315,7 @@ export default function CreateMarketPage() {
         {busy ? "Minting…" : kind === "prediction" ? "Mint prediction market" : "Open Paseome tree"}
       </button>
       {live && !error ? <div style={{ marginTop: -10, textAlign: "center", fontSize: 11, color: MUTED }}>{live}</div> : null}
-      <div style={{ textAlign: "center", fontSize: 11, color: MUTED, marginTop: -8 }}>1.88% flat fee · your share 28.8% → 40% · VIP 60% (4,888 seats)</div>
+      <div style={{ textAlign: "center", fontSize: 11, color: MUTED, marginTop: -8 }}>1.88% flat fee · your share 28.8% · 40% at 25K+ followers · 60% VIP or Triple 8</div>
     </OMShell>
   );
 }

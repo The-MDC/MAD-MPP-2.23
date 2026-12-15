@@ -97,7 +97,7 @@ export const SKILLS: readonly Skill[] = Object.freeze([
       const rung = num(a[1]);
       const bps = rung === null ? 0 : Math.round(Math.min(40, Math.max(0, rung)) * 100);
       const f = splitFee(v, bps);
-      return `On ${fmt(v)} $MADx the fee is ${fmt(f.grossFee)}${bps ? ` (creator rung ${bps / 100}%)` : " (platform-made market, no creator cut)"}: creator ${fmt(f.creatorCut)}, community ${fmt(f.communityCut)}, protocol ${fmt(f.platformNet - f.communityCut)}.`;
+      return `On ${fmt(v)} $MADx the fee is ${fmt(f.grossFee)}${bps ? ` (creator share ${bps / 100}%)` : " (platform-made market, no creator cut)"}: creator ${fmt(f.creatorCut)}, community ${fmt(f.communityCut)}, protocol ${fmt(f.platformNet - f.communityCut)}.`;
     } },
 
   { id: "kelly", kind: "platform", usage: "/kelly <win%> <decimal odds>", about: "Half-Kelly sizing for a stated edge.", run: (a) => {

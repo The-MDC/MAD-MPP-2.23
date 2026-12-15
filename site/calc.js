@@ -6,18 +6,24 @@
  * and fails if they ever disagree, so the site cannot drift from the engine.
  *
  *   gross     = volume x 1.88%
- *   creator   = gross x creator rung            (creator-made markets only; 0 for platform-run)
+ *   creator   = gross x creator share           (creator-made markets only; 0 for platform-run)
  *   net       = gross - creator
  *   community = net x 28.8%
  *   protocol  = net - community
  */
 export const FEE_BPS = 188;
 export const COMMUNITY_SHARE_BPS = 2880;
-/** The two public rungs. 60% is a limited, invitation-only VIP share and is not offered here. */
+/**
+ * Creator share of the 1.88% fee (revised 2026-12-15): 28.8% for every creator, 40% once the
+ * creator has 25,000+ followers, 60% for a VIP seat (4,888 seats) or a Triple 8 Golden Ticket.
+ * Mirrors creatorShareBps in verify/lib/gambit-game-math.ts.
+ */
+export const CREATOR_SHARE_FOLLOWING_MIN = 25_000;
 export const CREATOR_RUNGS = [
   { id: "platform", label: "Platform-run market", bps: 0 },
-  { id: "user", label: "Creator-made, starting rung", bps: 2880 },
-  { id: "minor", label: "Creator-made, top public rung", bps: 4000 },
+  { id: "everyone", label: "Creator-made, every creator", bps: 2880 },
+  { id: "following", label: "Creator-made, 25K+ followers", bps: 4000 },
+  { id: "vip", label: "Creator-made, VIP seat or Triple 8 Golden Ticket", bps: 6000 },
 ];
 
 const bpsToPct = (bps) => bps / 10_000;

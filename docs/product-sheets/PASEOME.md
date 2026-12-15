@@ -224,18 +224,17 @@ protocolCut  = platformNet − communityCut
 | Who made the market | Gross | Creator | Platform net | Community + DAO | Protocol |
 |---|---|---|---|---|---|
 | Platform | 188.00 | 0.00 | 188.00 | 54.14 | 133.86 |
-| Creator — User (28.8%) | 188.00 | 54.14 | 133.86 | 38.55 | 95.31 |
-| Creator — MinorCreator (40%) | 188.00 | **75.20** | 112.80 | **32.49** | 80.31 |
-| **VIP seat (60%)** — 4,888 seats | 188.00 | 112.80 | 75.20 | 21.66 | 53.54 |
+| Creator — everyone (28.8%) | 188.00 | 54.14 | 133.86 | 38.55 | 95.31 |
+| Creator — 25K+ followers (40%) | 188.00 | **75.20** | 112.80 | **32.49** | 80.31 |
+| **VIP seat or Triple 8 Golden Ticket (60%)** | 188.00 | 112.80 | 75.20 | 21.66 | 53.54 |
 
 On a 40% creator market the community receives 17.28% of gross — canon's figure to the decimal.
 The pre-correction code paid 28.8% of gross, over-allocating **11.52 pp**.
 
-**Creator profit share — founder, 2026-10-23:** creators slide **28.8% → 40%**; **60% is a VIP
-profit share limited to 4,888 seats**. The Shield has a scale too, but it stops at 40%: 60% is a
-creator-side number only (founder: *"MAD Shield Stop Loss (28.8 to 40%), as well as, the Creator profit
-share (28.8 - 40%, vip 60%)"*). ⚠️ The code still reaches 60% through the `CR8TR` traction rung with no seat cap —
-canon and code diverge until a seat registry ships (MASTER §5).
+**Creator profit share — founder, revised 2026-12-15:** every creator earns **28.8%**; creators with
+**25,000+ followers earn 40%**; a **VIP seat (4,888 seats) or a Triple 8 Golden Ticket earns 60%**. The
+Shield has a scale too, but it stops at 40%: 60% is a creator-side number only. Code: `creatorShareBps`.
+Seat and Golden Ticket registries are not built yet.
 
 ### 5.2 Every earning path
 
@@ -243,8 +242,8 @@ canon and code diverge until a seat registry ships (MASTER §5).
 |---|---|---|
 | **Trader (forward)** | Payout on the taken branch; **full refund** on every untaken one | `settleFrontier` |
 | **Trader (counterfactual)** | Marks against divergence; ranked on calibration, not outcome | `cgarchUpdate`, `brierScore` |
-| **Branch author** | 28.8% → 40% of fees on branches they authored, by ladder rung | `splitFee`, `creatorStatus` |
-| **VIP seat holder** | 60% of fees on their own markets — one of 4,888 seats | canon; seat registry not yet built |
+| **Branch author** | 28.8% of fees on branches they authored; 40% with 25,000+ followers | `splitFee`, `creatorShareBps` |
+| **VIP seat or Triple 8 holder** | 60% of fees on their own markets — one of 4,888 VIP seats, or a Triple 8 Golden Ticket | `creatorShareBps`; registries not yet built |
 | **Artefact maker** | Reach → `m_meme` → conviction → price on their branch | `memeMultiplier` |
 | **Community + DAO** | 28.8% of platform net, every trade | `splitFee` |
 | **Protocol** | Remainder of platform net | `splitFee` |

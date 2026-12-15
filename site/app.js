@@ -1,4 +1,4 @@
-import { splitFee, CREATOR_RUNGS } from "./calc.js";
+import { splitFee, CREATOR_RUNGS, CREATOR_SHARE_FOLLOWING_MIN } from "./calc.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -164,24 +164,24 @@ $$("[data-mode]").forEach((b) => b.addEventListener("click", () => {
 }));
 drawChart("continuous", false);
 
-/* ---- creator hub: ladder rung and illustrative earnings (thresholds from CREATOR_LADDER in the engine) ---- */
-const NEXT_RUNG_AT = 12; // tractioned markets for the 40% rung
+/* ---- creator hub: creator share and illustrative earnings (rule from creatorShareBps in the engine) ---- */
 {
   const tm = $("#tm"), cv = $("#cv");
   const render = () => {
-    const n = Number(tm.value);
-    const top = n >= NEXT_RUNG_AT;
+    const n = Number(tm.value) * 1000; // slider is in thousands of followers
+    const top = n >= CREATOR_SHARE_FOLLOWING_MIN;
     const bps = top ? 4000 : 2880;
-    $("#tm-out").textContent = String(n);
-    $("#rung-name").textContent = top ? "Top public rung" : "Starting rung";
+    $("#tm-out").textContent = n.toLocaleString("en-US");
+    $("#rung-name").textContent = top ? "25K+ followers" : "Every creator";
     $("#rung-share").textContent = `${(bps / 100).toFixed(1)}%`;
-    const pct = Math.min(1, n / NEXT_RUNG_AT) * 100;
+    const pct = Math.min(1, n / CREATOR_SHARE_FOLLOWING_MIN) * 100;
     $("#rung-bar").style.width = `${pct}%`;
     const bar = $("#rung-bar").parentElement;
-    bar.setAttribute("aria-valuenow", String(Math.min(n, NEXT_RUNG_AT)));
+    bar.setAttribute("aria-valuenow", String(Math.min(n, CREATOR_SHARE_FOLLOWING_MIN)));
+    const left = CREATOR_SHARE_FOLLOWING_MIN - n;
     $("#rung-next").textContent = top
-      ? "You're on the 40% rung. Higher shares are invitation-only and limited."
-      : `${NEXT_RUNG_AT - n} more tractioned market${NEXT_RUNG_AT - n === 1 ? "" : "s"} to the 40% rung`;
+      ? "You're on the 40% rate. 60% is for VIP seats and Triple 8 Golden Ticket holders."
+      : `${left.toLocaleString("en-US")} more followers to the 40% rate`;
     const s = splitFee(Math.max(0, Number(cv.value) || 0), bps);
     $("#c-gross").textContent = usd(s.grossFee);
     $("#c-you").textContent = usd(s.creatorCut);

@@ -219,7 +219,7 @@ export function deckVars(
 export const CANON = {
   platformFee: "1.88%",
   community: "28.8%",
-  creatorLadder: "28.8 → 40 → 60%",
+  creatorLadder: "28.8 · 40 · 60%", // everyone · 25K+ followers · VIP or Triple 8
   supply: "888,888,888",
   legDays: 59.061,
   legsPerTurning: 6,

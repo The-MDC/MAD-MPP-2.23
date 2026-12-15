@@ -117,7 +117,7 @@ describe("staking — 4-tier eights ladder (founder sign-off 31 Jul 2026)", () =
   });
 });
 
-describe("creator ladder — 28.8% → 40% → 60% on the creator's own markets", () => {
+describe("creator status ladder and creator share (28.8 / 40 at 25K+ / 60 VIP or Triple 8)", () => {
   it("three status rungs with canonical unlocks, and no pay on them (2026-12-15)", () => {
     expect(CREATOR_LADDER.length).toBe(3);
     expect(CREATOR_LADDER[0]).toMatchObject({ status: "User", unlockMarkets: 0 });

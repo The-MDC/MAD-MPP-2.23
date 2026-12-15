@@ -114,8 +114,8 @@ rather than quote you a headline number."*
 
 **Happy path:** walk the worked example, live if you have a whiteboard/slide, from memory
 otherwise — it's simple enough to say out loud. On a $1,000-volume market: *"1.88% platform fee,
-always. On a creator's own market, they take a traction-gated share — 28.8% at entry, up to 60%
-once they've proven out 34 markets and 888 followers. On a $1,000 market at the top rung,
+always. On a creator's own market, they take 28.8% of the fee, 40% once they have 25,000
+followers, and 60% with a VIP seat or a Triple 8 Golden Ticket. On a $1,000 market at 60%,
 that's $11.28 to the creator, versus $0 if the platform made the market itself — same fee,
 completely different split, and it's enforced in the contract's fee function, not a policy."*
 Do not quote a specific dollar figure for the platform's own residual cut in this room — see

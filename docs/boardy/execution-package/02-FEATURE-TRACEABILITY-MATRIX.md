@@ -19,8 +19,8 @@ app, zero test coverage). Both combinations appear below — don't collapse them
 
 | Feature | State | Notes |
 |---|---|---|
-| Platform fee constants, `splitFee()` waterfall | **Implemented, partially Validated** | Creator-cut scaling is tested across all three ladder rungs; the community-cut-on-gross-fee behavior (the open bug) is not itself asserted by a test. |
-| Creator Ladder (28.8% → 40% → 60%) | **Implemented, Validated** | Founder-sign-off dated in-code; tested including the exact follower-count boundary case. |
+| Platform fee constants, `splitFee()` waterfall | **Implemented, partially Validated** | Creator-cut scaling is tested across all three share tiers; the community-cut-on-gross-fee behavior (the open bug) is not itself asserted by a test. |
+| Creator share (28.8% / 40% at 25K+ followers / 60% VIP or Triple 8) | **Implemented, Validated** | Revised 2026-12-15 on the founder's word; `creatorShareBps` tested including the 25,000-follower boundary. Seat and Golden Ticket registries not built. |
 | Staking tiers (4-tier, TS engine) | **Implemented, Validated** | Fully tested. ✅ FIXED 2026-09-01: the Solidity contract (`MADStaking.sol`) previously still encoded the old 6-tier table and had drifted from this — it is now reconciled to the same 4-tier canon (see Section C and the security register). |
 | DL-LMSR pricing (cost, price, and marginal-cost functions) | **Implemented, Validated** | ✅ FIXED 2026-09-01: 14 new tests (previously zero); the cost/price inconsistency was resolved by adding a dedicated `calculateDLLMSRMarginalCost` function rather than changing price's display semantics, and an overflow guard was added matching `calculateSoftmax` elsewhere in the file (see math appendix §5). |
 | GARCH(1,1) volatility | **Implemented, Validated** | The best-tested formula in the file; defensively coded. |

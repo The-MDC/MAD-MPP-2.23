@@ -29,7 +29,8 @@ standalone files if the app should use the logo's own trio.
 
 **Where the app shows them:** platform tabs on `/preview`, the `/mpp2.23` tab bar and the platform explorer (one per
 room); the open-markets class tabs; the Account button (your tier); the **Your standing** ladder on `/profile`
-(User → Minor Creator → CR8TR → VIP → Creator VIP). Tiers derive from the engine's `CREATOR_LADDER`;
+(User → Minor Creator → CR8TR → VIP → Creator VIP). Tiers derive from the engine's `CREATOR_LADDER` (status only since 2026-12-15; the profit share comes from
+`creatorShareBps`: 28.8%, 40% at 25K+ followers, 60% VIP seat or Triple 8 Golden Ticket);
 `verify/lib/brand-symbols.test.ts` pins them.
 
 ## 2 · MAD Gambit marks and character
