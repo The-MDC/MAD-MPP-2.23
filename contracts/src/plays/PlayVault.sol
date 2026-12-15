@@ -54,6 +54,10 @@ contract PlayVault is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
     uint256 public constant RAKE_BPS = 188; // 1.88% platform fee — canonical, never changes
+    // TODO(Nick): creator share on creator-made markets (28-40%, 60% VIP) — (a) the
+    // whole rake goes to the treasury here, as implemented, and the treasury pays
+    // creators; or (b) settle() splits the rake, sending the creator's share to a
+    // creator address fixed immutably when the vault is created.
     uint256 public constant BPS_DENOMINATOR = 10_000;
 
     enum State {
