@@ -11,6 +11,10 @@ import {Context} from "@openzeppelin/contracts/utils/Context.sol";
 
 /**
  * @title MADMarketFactory
+ * @dev    NOT the custody path for real-money plays. Plays stake USDC through
+ *         plays/PlayRouter.sol into a per-market plays/PlayVault.sol. This contract
+ *         stakes $MADx and lets its owner pick the winner with resolve(), which the
+ *         play custody spec forbids. Do not deploy it to take stakes.
  * @notice UGC prediction markets for MAD Gambit — the on-chain settlement layer
  *         behind the off-chain markets/bets ledger (verify/lib/markets.ts).
  *
