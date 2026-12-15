@@ -84,11 +84,11 @@ export default function CreatorStudio() {
       ) : null}
 
       <div className="mg-tile" style={{ padding: "11px 14px", fontSize: 12, lineHeight: 1.5 }}>
-        Your rung: <b style={{ color: GOLD }}>{dash.rung.status} · {(dash.rung.shareBps / 100).toFixed(1)}%</b> of the 1.88% fee on your markets.
+        Your share: <b style={{ color: GOLD }}>{(dash.rung.shareBps / 100).toFixed(1)}%</b> of the 1.88% fee on your markets ({dash.rung.status}).
         {next ? (
-          <> Next: <b>{next.status} · {(next.shareBps / 100).toFixed(1)}%</b> after {next.marketsToGo} more markets that draw real conviction and pay out.</>
+          <> Next: <b>{(next.shareBps / 100).toFixed(1)}%</b> once you reach 25,000 followers ({next.followersToGo.toLocaleString("en-US")} to go).</>
         ) : (
-          <> You are on the top creator rung.</>
+          <> You are at the top earned rate. 60% is for VIP seats and Triple 8 Golden Ticket holders.</>
         )}
       </div>
 

@@ -130,7 +130,7 @@ export interface Assumptions {
   readonly capture: Quad;
   /** Creator-made share of the platform's volume, years 1 to 4. Assumed. */
   readonly creatorMarketShare: Quad;
-  /** Average creator rung on creator-made markets (the MinorCreator rung is 40%). */
+  /** Average creator share on creator-made markets (40% at 25,000+ followers, founder 2026-12-15). */
   readonly creatorRate: number;
   /** Average volume per market in US$. Assumed from the venues' culture listings (tens to hundreds of thousands). */
   readonly avgVolumePerMarket: number;

@@ -381,9 +381,10 @@ function OddsReadout({ side, p, color }: { side: string; p: number; color: strin
 
 const VOLUME_STEPS = [10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];
 const RUNGS = [
-  { id: "user", label: "User", bps: 2880, note: "every account" },
-  { id: "minor", label: "MinorCreator", bps: 4000, note: "12 markets" },
+  { id: "user", label: "Everyone", bps: 2880, note: "every account" },
+  { id: "following", label: "25K+ followers", bps: 4000, note: "25,000 followers" },
   { id: "vip", label: "VIP", bps: 6000, note: "4,888 seats" },
+  { id: "triple8", label: "Triple 8", bps: 6000, note: "Golden Ticket" },
 ] as const;
 
 function usd(n: number): string {
@@ -392,7 +393,7 @@ function usd(n: number): string {
 
 function CreatorEarnings() {
   const [step, setStep] = useState(3);
-  const [rung, setRung] = useState<(typeof RUNGS)[number]["id"]>("minor");
+  const [rung, setRung] = useState<(typeof RUNGS)[number]["id"]>("following");
   const vol = VOLUME_STEPS[step];
   const r = RUNGS.find((x) => x.id === rung) ?? RUNGS[1];
   const fee = vol * 0.0188;

@@ -57,7 +57,7 @@ export const EXPLAINERS: Record<string, Explainer> = {
   "om-create": {
     kicker: "Create",
     title: "Call it. Mint it. Earn on it.",
-    formula: ["your share = 28.8% → 40% of platform net", "VIP 60% · 4,888 seats"],
+    formula: ["your share = 28.8% of the fee · 40% at 25,000+ followers", "60% · VIP seat or Triple 8 Golden Ticket"],
     body: "Anyone signed in can open a prediction. Paseome trees open at MinorCreator or VIP. Creators earn their ladder share on their own markets; platform trees carry no creator cut.",
     source: "lib/gambit-game-math.ts · CREATOR_LADDER · lib/paseome.ts · canAuthorBranch()",
   },

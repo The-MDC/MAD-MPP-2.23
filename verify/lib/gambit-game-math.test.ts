@@ -38,6 +38,7 @@ import {
   isVrsTrigger,
   zLiarVerdictFor,
   ZLIAR_BANDS,
+  creatorShareBps,
   VIP_PROFIT_SHARE_SEATS,
   VIP_PROFIT_SHARE_BPS,
   vipSeatAvailable,
@@ -117,11 +118,21 @@ describe("staking — 4-tier eights ladder (founder sign-off 31 Jul 2026)", () =
 });
 
 describe("creator ladder — 28.8% → 40% → 60% on the creator's own markets", () => {
-  it("three rungs with canonical shares and unlocks", () => {
+  it("three status rungs with canonical unlocks, and no pay on them (2026-12-15)", () => {
     expect(CREATOR_LADDER.length).toBe(3);
-    expect(CREATOR_LADDER[0]).toMatchObject({ status: "User", shareBps: 2880, unlockMarkets: 0 });
-    expect(CREATOR_LADDER[1]).toMatchObject({ status: "MinorCreator", shareBps: 4000, unlockMarkets: 12 });
-    expect(CREATOR_LADDER[2]).toMatchObject({ status: "CR8TR", shareBps: 6000, unlockMarkets: 34, unlockFollowers: 888 });
+    expect(CREATOR_LADDER[0]).toMatchObject({ status: "User", unlockMarkets: 0 });
+    expect(CREATOR_LADDER[1]).toMatchObject({ status: "MinorCreator", unlockMarkets: 12 });
+    expect(CREATOR_LADDER[2]).toMatchObject({ status: "CR8TR", unlockMarkets: 34, unlockFollowers: 888 });
+    for (const r of CREATOR_LADDER) expect("shareBps" in r).toBe(false);
+  });
+  it("creatorShareBps: 28.8% for everyone, 40% from 25,000 followers, 60% for a VIP seat or a Triple 8 Golden Ticket", () => {
+    expect(creatorShareBps({ followers: 0 })).toBe(2880);
+    expect(creatorShareBps({ followers: 24_999 })).toBe(2880);
+    expect(creatorShareBps({ followers: 25_000 })).toBe(4000);
+    expect(creatorShareBps({ followers: 1_000_000 })).toBe(4000);
+    expect(creatorShareBps({ followers: 0, vipSeat: true })).toBe(6000);
+    expect(creatorShareBps({ followers: 0, triple8GoldenTicket: true })).toBe(6000);
+    expect(creatorShareBps({ followers: Number.NaN })).toBe(2880);
   });
   it("traction gate equals the LMSR b (1,200 $MADx conviction)", () => {
     expect(TRACTION_MIN_CONVICTION_MADX).toBe(PLATFORM.LMSR_DEFAULT_B);
@@ -146,10 +157,10 @@ describe("splitFee — ladder-aware non-additive split", () => {
     expect(s.protocolCut).toBeCloseTo(188 - 188 * 0.288, 6);
   });
 
-  it("creator cut follows the rung passed in (User / MinorCreator / CR8TR)", () => {
-    expect(splitFee(10_000, CREATOR_LADDER[0].shareBps).creatorCut).toBeCloseTo(188 * 0.288, 6);
-    expect(splitFee(10_000, CREATOR_LADDER[1].shareBps).creatorCut).toBeCloseTo(188 * 0.4, 6);
-    expect(splitFee(10_000, CREATOR_LADDER[2].shareBps).creatorCut).toBeCloseTo(188 * 0.6, 6);
+  it("creator cut follows the share passed in (28.8% / 40% / 60%)", () => {
+    expect(splitFee(10_000, creatorShareBps({ followers: 0 })).creatorCut).toBeCloseTo(188 * 0.288, 6);
+    expect(splitFee(10_000, creatorShareBps({ followers: 25_000 })).creatorCut).toBeCloseTo(188 * 0.4, 6);
+    expect(splitFee(10_000, creatorShareBps({ followers: 0, triple8GoldenTicket: true })).creatorCut).toBeCloseTo(188 * 0.6, 6);
   });
 
   it("community is 28.8% of NET, not of gross — the two-stage waterfall", () => {
@@ -443,7 +454,7 @@ describe("VIP profit share — 60%, limited to 4,888 seats", () => {
     expect(vipSeatAvailable(-1)).toBe(false);
   });
   it("the VIP share sits above the creator ceiling", () => {
-    const creatorMax = Math.max(...CREATOR_LADDER.filter((r) => r.status !== "CR8TR").map((r) => r.shareBps));
+    const creatorMax = Math.max(creatorShareBps({ followers: 0 }), creatorShareBps({ followers: 1e9 }));
     expect(creatorMax).toBe(4000);
     expect(VIP_PROFIT_SHARE_BPS).toBeGreaterThan(creatorMax);
   });
@@ -469,12 +480,11 @@ describe("canon lock — the numbers the product quotes in public", () => {
     expect(PLATFORM.PACK_GUARANTEE_SLOT).toBe(0);
   });
 
-  it("CREATOR_SHARE_BPS is the MinorCreator rung and agrees with the ladder", () => {
-    // Legacy default, still exported and still reachable. It must not drift
-    // away from the rung it claims to mirror.
+  it("CREATOR_SHARE_BPS is the 25K+ follower rate and agrees with creatorShareBps", () => {
+    // Headline default, still exported and still reachable. It must not drift
+    // away from the rate it claims to mirror.
     expect(PLATFORM.CREATOR_SHARE_BPS).toBe(4000);
-    const minor = CREATOR_LADDER.find((r) => r.status === "MinorCreator");
-    expect(minor?.shareBps).toBe(PLATFORM.CREATOR_SHARE_BPS);
+    expect(creatorShareBps({ followers: 25_000 })).toBe(PLATFORM.CREATOR_SHARE_BPS);
   });
 });
 

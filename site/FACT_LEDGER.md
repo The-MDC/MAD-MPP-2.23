@@ -11,7 +11,7 @@ Sources: **Brief** = *MAD-Gambit-Infographic-Exec-Brief-& IP-Hotheet.pdf* (Drive
 | Claim on the page | Source | Check | Result |
 |---|---|---|---|
 | 1.88% flat rake; $18.80 per $1,000 | Brief; Deck | `PLATFORM.FEE_BPS = 188`; calculator vs `splitFee` in `verify/lib/site-fee-calc.test.ts` | ✅ code |
-| Creator ladder 28.8% → 40% (60% VIP, limited) | Brief; Deck | `CREATOR_LADDER`, `VIP_PROFIT_SHARE_*` in `gambit-game-math.ts` | ✅ code. Site models 28.8% and 40% only |
+| Creator profit share: 28.8% for everyone, 40% with 25,000+ followers, 60% for a VIP seat or a Triple 8 Golden Ticket (founder, 2026-12-15) | Founder | `creatorShareBps`, `CREATOR_SHARE_*`, `VIP_PROFIT_SHARE_*`, `TRIPLE8_GOLDEN_TICKET_SHARE_BPS` in `gambit-game-math.ts` | ✅ code. Site models 28.8% and 40% only |
 | Community = 28.8% of what remains after the creator | code | `splitFee`: community = net × 2880 bps. The Brief says "Community + DAO takes 28.8%" without saying of what | ✅ code wins; wording on site follows code |
 | Worked example: 40% rung, $10,000 → creator $75.20, community $32.49, protocol $80.31 | code comment above `splitFee` | Calculator output in browser | ✅ matches |
 | 15,000 early sign-ups — a waitlist, not users | Brief; Deck | Both say so in terms | ✅ stated as such wherever it appears |

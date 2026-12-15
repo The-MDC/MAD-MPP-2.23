@@ -16,7 +16,7 @@
  * ==================================================================== */
 export const PLATFORM = {
   FEE_BPS: 188, // 1.88% global platform fee — NEVER CHANGES
-  CREATOR_SHARE_BPS: 4000, // MinorCreator rung of the CREATOR_LADDER (legacy default — prefer the ladder)
+  CREATOR_SHARE_BPS: 4000, // 40%: creators with 25,000+ followers (headline rate; real splits use creatorShareBps())
   COMMUNITY_SHARE_BPS: 2880, // 28.8% of fee → community pool
   SHIELD_RECOVERY_PCT: 0.288, // 28.8% loss recovery, standard tier
   SHIELD_RECOVERY_PREMIUM_PCT: 0.40, // 40% loss recovery, shielded tier ceiling
@@ -69,29 +69,46 @@ export const STAKING_TIERS = [
 ] as const;
 export const VIP_STATUS_MIN_MADX = 888_888; // ~0.1% of supply — status only; Shield recovery caps at 40% (S26)
 
-/* CREATOR LADDER — founder sign-off 31 Jul 2026. Fee share applies ONLY to
- * the creator's own open markets (non-additive waterfall unchanged):
- *   User 28.8% -> MinorCreator 40% (12+ tractioned markets)
- *   -> CR8TR 60% (34 tractioned markets AND 888 followers).
- * TRACTION: a market counts once total conviction >= LMSR b (1,200 $MADx)
- * AND it has settled/rolled at least one payout to bettors.
- * VIP is the capital-side status (Shield 60%), never a creator tier. */
-export const CREATOR_LADDER = [
-  { status: 'User',         shareBps: 2880, unlockMarkets: 0,  unlockFollowers: 0 },
-  { status: 'MinorCreator', shareBps: 4000, unlockMarkets: 12, unlockFollowers: 0 },
-  { status: 'CR8TR',        shareBps: 6000, unlockMarkets: 34, unlockFollowers: 888 },
-] as const;
-/** The 60% VIP profit share is limited to exactly this many seats — rare and
- *  exclusive, not a traction rung. Founder, 2026-10-23: "creators take a sliding
- *  28.8 to 40% and then a limited 4888 seats offering the rare and exclusive 60%
- *  VIP profit share exist."
- *
- *  NOT YET ENFORCED. Pinned here so the number cannot drift. CREATOR_LADDER still
- *  reaches 6000 bps through the CR8TR traction rung with no seat count, so code
- *  and canon diverge until a seat registry exists (MASTER §5). Gating it moves
- *  real payouts and waits on how a seat is obtained. */
+/* CREATOR PROFIT SHARE — founder, 2026-12-15. Applies ONLY to the creator's own
+ * markets (the two-stage waterfall in splitFee is unchanged):
+ *   28.8% (2880 bps)  everyone
+ *   40%   (4000 bps)  creators with a following of 25,000 or more
+ *   60%   (6000 bps)  VIP (seat-limited) and Triple 8 Golden Ticket holders —
+ *                     two separate tiers that pay the same rate
+ * This replaces the 31 Jul 2026 traction ladder as the PAY rule: tractioned
+ * markets no longer set the share, and the old CR8TR 60% traction rung is gone. */
+export const CREATOR_SHARE_BASE_BPS = 2880;
+export const CREATOR_SHARE_FOLLOWING_BPS = 4000;
+export const CREATOR_SHARE_FOLLOWING_MIN = 25_000;
+/** The 60% VIP profit share is limited to exactly this many seats. Founder,
+ *  2026-10-23; still 60% on 2026-12-15 ("60% is vip still").
+ *  NOT YET ENFORCED: no seat registry exists (MASTER §5). */
 export const VIP_PROFIT_SHARE_SEATS = 4_888;
 export const VIP_PROFIT_SHARE_BPS = 6000;
+/** Triple 8 Golden Ticket holders also get 60% (founder, 2026-12-15). A tier of
+ *  its own, separate from a VIP seat. No ticket registry exists yet. */
+export const TRIPLE8_GOLDEN_TICKET_SHARE_BPS = 6000;
+
+/** The creator's profit share in bps, by the 2026-12-15 rule. */
+export function creatorShareBps(i: { followers: number; vipSeat?: boolean; triple8GoldenTicket?: boolean }): number {
+  if (i.vipSeat) return VIP_PROFIT_SHARE_BPS;
+  if (i.triple8GoldenTicket) return TRIPLE8_GOLDEN_TICKET_SHARE_BPS;
+  const followers = Number.isFinite(i.followers) ? i.followers : 0;
+  return followers >= CREATOR_SHARE_FOLLOWING_MIN ? CREATOR_SHARE_FOLLOWING_BPS : CREATOR_SHARE_BASE_BPS;
+}
+
+/* CREATOR STATUS LADDER — founder sign-off 31 Jul 2026. Since 2026-12-15 this is
+ * STATUS only (Paseome authorship, badges); it no longer sets pay, see
+ * creatorShareBps above.
+ *   User -> MinorCreator (12+ tractioned markets)
+ *   -> CR8TR (34 tractioned markets AND 888 followers).
+ * TRACTION: a market counts once total conviction >= LMSR b (1,200 $MADx)
+ * AND it has settled/rolled at least one payout to bettors. */
+export const CREATOR_LADDER = [
+  { status: 'User',         unlockMarkets: 0,  unlockFollowers: 0 },
+  { status: 'MinorCreator', unlockMarkets: 12, unlockFollowers: 0 },
+  { status: 'CR8TR',        unlockMarkets: 34, unlockFollowers: 888 },
+] as const;
 
 /** Is a VIP profit-share seat still open, given how many have been issued? */
 export function vipSeatAvailable(issued: number): boolean {
@@ -533,23 +550,23 @@ export interface FeeSplit {
  * two-stage waterfall.
  *
  *   grossFee     = volume × 1.88%
- *   creatorCut   = creator-made markets only, their ladder rung × grossFee
+ *   creatorCut   = creator-made markets only, their share (creatorShareBps) × grossFee
  *   platformNet  = grossFee − creatorCut          ← the "net profits"
  *   communityCut = platformNet × 28.8%            ← community + DAO treasury
  *   protocolCut  = platformNet − communityCut
  *
- * Worked example, 10,000 volume, creator market at the 40% rung:
+ * Worked example, 10,000 volume, creator market at the 40% rate:
  *   gross 188 · creator 75.20 · net 112.80 · community 32.4864 · protocol 80.3136
  * The community's 32.4864 is 17.28% of gross — exactly the figure canon
  * specifies, versus the 54.144 (28.8% of gross) the old code paid out.
  *
- * RESOLVED 2026-10-23 (founder): the 2880-bps first rung is correct. Creators
- * slide 28.8% → 40%; 60% is a VIP profit share limited to 4,888 seats, not a
- * rung. Every row of this waterfall is pinned in lib/pitch-canon.test.ts.
+ * Founder, 2026-12-15: 28.8% for everyone, 40% at 25,000+ followers, 60% for a
+ * VIP seat or a Triple 8 Golden Ticket. Every row of this waterfall is pinned in
+ * lib/pitch-canon.test.ts.
  *
- * `creatorShareBps` is the creator's CREATOR_LADDER rung
- *  (2880 User / 4000 MinorCreator / 6000 CR8TR) and applies ONLY on that
- *  creator's own market — pass 0 for platform-made markets. */
+ * `creatorShareBps` is the creator's share from creatorShareBps()
+ *  (2880 / 4000 / 6000) and applies ONLY on that creator's own market — pass 0
+ *  for platform-made markets. */
 export function splitFee(volume: number, creatorShareBps: number = 0): FeeSplit {
   const grossFee = volume * bpsToPct(PLATFORM.FEE_BPS);
   const safeBps = Math.min(6000, Math.max(0, creatorShareBps));
