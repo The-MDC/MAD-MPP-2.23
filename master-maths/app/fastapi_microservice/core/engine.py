@@ -4,7 +4,7 @@ from google import genai
 from pydantic import BaseModel
 import feedparser
 
-from core.garch import GARCH_ALPHA, GARCH_BETA, GARCH_OMEGA, garch_sigma, garch_amplification  # noqa: F401  (S24 parity)
+from core.garch import GARCH_ALPHA, GARCH_BETA, GARCH_OMEGA, garch_sigma  # S24 parity: one GARCH, shared with the parity tests
 
 
 class GARCHVolatility:
