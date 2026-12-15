@@ -31,7 +31,7 @@ Sources: **Brief** = *MAD-Gambit-Infographic-Exec-Brief-& IP-Hotheet.pdf* (Drive
 | IP register: 14 / 2 / 1 / 5 / 1 of 23 | Brief (infographic) | Sums to 23. The IP hot sheet's own table lists 15 entries ("12 of 15 in code today") — a different cut | ⚠️ reconcile in D0; site uses the infographic counts and labels them "register" |
 | Exists / does not exist yet lists | Deck "data room index" | "Deployed contracts — nothing on mainnet" is **out of date**: the token contract is on Arbitrum One. Site says "market and Shield-vault contracts" | ✅ corrected |
 | MDC: social crowdfund superDAO and Web3 accelerator "MADforge"; one rule of common decency; North Star quote | MDC | Repo description and blurb, used as the community's own words | ✅ identity copy. Links return 200 (not proof they are the intended accounts) |
-| MADDAO: quadratic funding, stake-weighted voting with a cap, futarchy-style pools; rake and creator share never on the ballot | Brief IP sheet (governance row) | `VOTE_POWER_CAP = 240` (the Brief's "24×" is wrong — site gives no multiple); contracts not built | ✅ chip says "maths in code · contracts planned" |
+| MADDAO: quadratic funding, stake-weighted voting with a cap, futarchy-style pools (interface only, 2026-12-15 engine spec S26); rake and creator share never on the ballot | Brief IP sheet (governance row) | `VOTE_POWER_CAP = 240` (the Brief's "24×" is wrong — site gives no multiple); contracts not built; no code enforces futarchy | ✅ chip says "maths in code · contracts planned" |
 | Team: Nick J. McLeod · Carlo B. Fernandez · Zena Shah (names and roles only) | Brief | Founder-supplied; one name differs from its linked profile (MASTER finding 11) | ⚠️ name to confirm; bios deliberately omitted |
 
 ## Left out on purpose

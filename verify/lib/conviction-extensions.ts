@@ -20,8 +20,11 @@
  *        earlyBirdBonus, reputationMultiplier, timeWeightedContribution,
  *        effectiveAttention, aggregateSentiment, engagementVelocity,
  *        meetsMinimums, viralityEulerStep
- *   E. Engine Room §12b, "spec only, not in code yet"
- *        projectedBrandMove, adRevenueLossMillions, projectionConfidence
+ *   E. (REMOVED 2026-12-15, engine spec S26) The Engine Room §12b brand-impact
+ *        projection — projectedBrandMove, adRevenueLossMillions,
+ *        projectionConfidence — generated a dollar ad-revenue loss on a nameable
+ *        subject from a truth score times a volatility, with k ≈ 0.019
+ *        unexplained. Do not reintroduce it.
  *
  * Every default below that came from a legacy document is a PROPOSAL until the
  * founder rules on it. The legacy sources disagree with each other in places
@@ -313,24 +316,4 @@ export function viralityEulerStep(
   const i = clamp(finite(I), 0, cap);
   const rate = Math.max(0, finite(beta)) * Math.max(0, finite(eAgg)) * (cap - i) * (1 + Math.max(0, finite(eta)) * Math.max(0, finite(convBar)));
   return clamp(i + Math.max(0, finite(dt)) * rate, 0, cap);
-}
-
-/* ── E. Engine Room §12b projections (spec only until now) ────────────── */
-
-const sigmaBand = (sigma: number): number => clamp(finite(sigma, PLATFORM.SIGMA_MIN), PLATFORM.SIGMA_MIN, PLATFORM.SIGMA_MAX);
-const lie = (score: number): number => clamp(finite(score), 0, 100);
-
-/** ProjectedStockMove = LieScore · σ · k_category. k ≈ 0.019 baseline. σ is held inside the canon band. */
-export function projectedBrandMove(lieScore: number, sigma: number, k = 0.019): number {
-  return lie(lieScore) * sigmaBand(sigma) * Math.max(0, finite(k));
-}
-
-/** AdRevenueLoss = LieScore · σ · 0.9, in $ millions. */
-export function adRevenueLossMillions(lieScore: number, sigma: number): number {
-  return lie(lieScore) * sigmaBand(sigma) * 0.9;
-}
-
-/** Confidence interval half-width label from the spec: 58 + LieScore · 0.32. */
-export function projectionConfidence(lieScore: number): number {
-  return 58 + lie(lieScore) * 0.32;
 }

@@ -116,10 +116,11 @@ const dp2 = (n: number) => Math.round(n * 100) / 100;
  *
  *   reading  perpProbability from the classifier, tempered by realised
  *            volatility from garchUpdate() with the platform's own
- *            GARCH_OMEGA/ALPHA/BETA, then tilted by the lunar multiplier the
- *            perp roll is already paced by. Clamped away from the ends so odds
- *            stay finite — a market at p=0 or p=1 is not a market.
- *   legDays  28 nominal days scaled by that same multiplier.
+ *            GARCH_OMEGA/ALPHA/BETA. Clamped away from the ends so odds
+ *            stay finite — a market at p=0 or p=1 is not a market. The
+ *            lunar multiplier no longer tilts it (engine spec S23: L_θ is
+ *            thematic only, no price path).
+ *   legDays  28 nominal days scaled by the lunar multiplier (pacing, not price).
  *   odds     (1 - margin) / p, as the ledger prices a binary.
  *
  * `nowMs` is explicit rather than defaulting to Date.now(), because
@@ -135,7 +136,9 @@ export function marketFromProposal(p: MarketProposal, nowMs: number): PerpFamily
     p.perpProbability,
   );
   const lunar = getLunarPhaseMultiplier(nowMs);
-  const raw = p.perpProbability * (1 + Math.sqrt(variance)) * lunar;
+  // L_θ is thematic only (engine spec S23): it paces the leg length below and never touches the reading or the odds.
+  // It used to multiply `raw`, so the same signal priced differently by moon phase.
+  const raw = p.perpProbability * (1 + Math.sqrt(variance));
   const reading = Math.min(0.95, Math.max(0.05, raw));
 
   return {

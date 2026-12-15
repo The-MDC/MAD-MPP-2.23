@@ -4,19 +4,20 @@ from google import genai
 from pydantic import BaseModel
 import feedparser
 
+from core.garch import GARCH_ALPHA, GARCH_BETA, GARCH_OMEGA, garch_sigma, garch_amplification  # noqa: F401  (S24 parity)
+
+
 class GARCHVolatility:
     def __init__(self):
-        self.omega = 0.0001
-        self.alpha = 0.05
-        self.beta = 0.90
+        self.omega = GARCH_OMEGA
+        self.alpha = GARCH_ALPHA
+        self.beta = GARCH_BETA
         self.volatility = 0.15
 
     def update(self, shock: float):
-        """Stress-tested GARCH with caps"""
-        self.volatility = math.sqrt(
-            self.omega + self.alpha * shock**2 + self.beta * self.volatility**2
-        )
-        return min(0.65, max(0.08, self.volatility))  # Realistic bounds
+        """One canonical GARCH tick on the soft bound (no hard 0.08/0.65 clamp: that was off-canon, S24)."""
+        self.volatility = garch_sigma(self.volatility, shock)
+        return self.volatility
 
 class KalmanFilterVolatility:
     def __init__(self):
@@ -74,11 +75,8 @@ class MADHATFullEngine:
 
         lie_score = min(100.0, event.virality_score * 82 + random.uniform(5, 22))
 
-        impact = {
-            "projected_stock_move_pct": round(lie_score * current_vol * 0.021, 2),
-            "ad_revenue_impact_m": round(lie_score * current_vol * 1.1, 1),
-            "confidence": round(58 + lie_score * 0.32, 1)
-        }
+        # The section 12b brand-impact projection (a stock move and a dollar ad-revenue loss on a nameable subject,
+        # generated from a truth score times a volatility) is removed: engine spec S26.
 
         # Roast with Throttles
         roast_prompt = self._build_roast_prompt(event, lie_score, roast_severity, meme_humour)
@@ -93,13 +91,12 @@ class MADHATFullEngine:
             intensity = "nuclear" if roast_severity > 75 else "savage"
             full_roast = f"High-severity {intensity} roast fallback activated. This completely imploded their credibility."
 
-        markets = self._create_conviction_markets(event, impact, current_vol)
+        markets = self._create_conviction_markets(event, current_vol)
 
         return {
             "speaker": event.speaker,
             "lie_score": round(lie_score, 1),
             "garch_volatility": round(current_vol * 100, 2),
-            "economic_impact": impact,
             "full_roast": full_roast,
             "markets": markets,
             "madconv_score": self._calculate_madconv(lie_score, current_vol)
@@ -112,12 +109,13 @@ class MADHATFullEngine:
         Target: {event.speaker} - "{event.text[:160]}..."
         Lie Meter: {lie_score:.1f}/100. Use {humour_style}. Tie heavily to economic damage."""
 
-    def _create_conviction_markets(self, event, impact, vol):
+    def _create_conviction_markets(self, event, vol):
+        # S20: publish only what is composed. The four-term form is canon; the other terms (pi, liar_bonus, garch_amp,
+        # ...) are a specification and are composed nowhere. S26: the projected-move and ad-revenue markets built on the
+        # removed section 12b projection are gone.
         return [
-            {"type": "Continuous", "title": f"GARCH-Adjusted Volatility Impact — {event.speaker}", "expected": impact["projected_stock_move_pct"]},
-            {"type": "OverUnder", "title": f"Ad Revenue Loss > ${impact['ad_revenue_impact_m']}M in 75 days?"},
-            {"type": "Conviction_Saga", "title": f"Multi-Leg MADConv Saga: {event.speaker}", 
-             "madconv": "t^1.35 × c^0.75 × d^1.45 × ψ^1.15 × (1+π^0.9) × liar_bonus × garch_amp"}
+            {"type": "Conviction_Saga", "title": f"Multi-Leg MADConv Saga: {event.speaker}",
+             "madconv": "f(t, c, d, ψ) × M_nft × L_θ"}
         ]
 
     def _calculate_madconv(self, lie_score, vol):

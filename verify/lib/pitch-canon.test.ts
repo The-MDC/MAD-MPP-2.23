@@ -61,9 +61,12 @@ describe("§1 canonical constants", () => {
 });
 
 describe("§2 conviction, GARCH, Paseome", () => {
-  it("GARCH clamp maps to 1.07× – 1.54× amplification", () => {
-    expect(r2(garchAmplification(PLATFORM.SIGMA_MIN))).toBe(1.07);
-    expect(r2(garchAmplification(PLATFORM.SIGMA_MAX))).toBe(1.54);
+  it("GARCH band maps to 1.07× – 1.54× amplification (asymptotic ends of the soft bound, S24)", () => {
+    // The soft bound never reaches its edges, so the ends of the range are the limits far outside the band.
+    expect(r2(garchAmplification(0))).toBe(1.07);
+    expect(r2(garchAmplification(2))).toBe(1.54);
+    expect(1 + 0.8 * PLATFORM.SIGMA_MIN).toBeCloseTo(1.072, 12);
+    expect(1 + 0.8 * PLATFORM.SIGMA_MAX).toBeCloseTo(1.544, 12);
   });
 
   it("maker worst case b·ln n = 1,318 / 1,664 / 1,931 at b = 1,200, for 3–5 branches", () => {

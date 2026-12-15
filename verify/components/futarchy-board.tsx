@@ -31,12 +31,13 @@ export default function FutarchyBoard() {
           <Scale className="text-cyan-400" /> Meta-Governance Board
         </h2>
         <span className="text-xs font-mono bg-cyan-500/10 text-cyan-400 px-3 py-1 rounded-full border border-cyan-500/20">
-          Futarchy Active
+          Interface only
         </span>
       </div>
 
       <p className="text-sm text-neutral-400">
-        Vote on protocol values, let the DL-LMSR liquidity pools decide the execution. The market resolves proposals automatically when probability sustains &gt; 80% for 24 hours.
+        Interface only: a preview of futarchy governance. No code enforces it yet, so nothing here executes or resolves a
+        proposal. The intended rule is that a proposal passes when its market probability holds above 80% for 24 hours.
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
