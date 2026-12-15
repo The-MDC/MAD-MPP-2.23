@@ -6,21 +6,19 @@ import kotlin.random.Random
 
 // ========================= GARCH VOLATILITY =========================
 class GARCHVolatility {
-    private val omega = 0.0001
-    private val alpha = 0.05
-    private val beta = 0.90
     var volatility = 0.15
         private set
 
     fun update(shock: Double): Double {
-        // Stress-tested GARCH with caps
-        volatility = sqrt(omega + alpha * shock.pow(2.0) + beta * volatility.pow(2.0))
-        volatility = kotlin.math.min(0.65, kotlin.math.max(0.08, volatility)) // Realistic bounds
+        // One canonical GARCH tick on the soft bound. The old hard 0.08/0.65 clamp was off-canon and made the deployed
+        // path differ from the tested one (engine spec S24).
+        volatility = com.example.math.GambitMath.garchSigma(volatility, shock)
         return volatility
     }
 
     fun getAmplifier(): Double {
-        return 1.0 + (0.8 * volatility)
+        // Was 1 + 0.8σ on a hard-clamped σ; now the TypeScript soft map (S23, S24).
+        return com.example.math.GambitMath.garchAmplification(volatility)
     }
 }
 
@@ -248,7 +246,8 @@ class LiarMeterEngine {
                 type = "Conviction_Saga",
                 title = "Multi-Leg MADConv Saga: ${event.speaker}",
                 durationDays = duration,
-                madconvFormula = "t^1.35 × c^0.75 × d^1.45 × ψ^1.15 × (1+π^0.9) × liar_bonus × garch_amp",
+                // S20: publish only what is composed (four terms); the rest is a specification, composed nowhere.
+                madconvFormula = "f(t, c, d, ψ) × M_nft × L_θ",
                 garchVol = Math.round(vol * 1000.0) / 10.0
             )
         )

@@ -63,6 +63,15 @@ contract OnChainPrediction is
         Resolved,
         Canceled
     }
+    /// @dev Engine spec S13: a stake settles by ONE guarded transition, OPEN → terminal, and pays on that transition.
+    ///      Occupies the byte the old `bool claimed` did, so storage is compatible: claimed=false reads as OPEN and
+    ///      claimed=true reads as SETTLED_WIN, which is terminal, so an already-claimed stake can never pay again.
+    enum StakeStatus {
+        OPEN,
+        SETTLED_WIN,
+        SETTLED_LOSS,
+        VOID
+    }
 
     // ─────────────────────────────────────────────────────────────
     //  STRUCTS
@@ -83,7 +92,7 @@ contract OnChainPrediction is
     struct Bet {
         uint256 amount;
         BetChoice choice;
-        bool claimed;
+        StakeStatus status; // was `bool claimed` (same slot, same byte)
         bool hasInsurance;
         uint256 insurancePremium;
         uint256 insuredAmount;
@@ -115,6 +124,12 @@ contract OnChainPrediction is
     // Global statistics
     uint256 public totalVolumeAllTime;
     uint256 public totalFeesCollected;
+
+    // Engine spec S13 solvency ledger, appended after every existing slot (UUPS layout preserved).
+    /// @notice Everything that has left an event on settlement: payouts to users and fees to the treasury.
+    mapping(uint256 => uint256) public eventPaidOut;
+    /// @notice Reserve backing an event beyond its stakes: insurance premiums taken on it plus any explicit funding.
+    mapping(uint256 => uint256) public eventReserve;
 
     // ─────────────────────────────────────────────────────────────
     //  CONSTANTS
@@ -161,6 +176,8 @@ contract OnChainPrediction is
     );
     event RiskOracleUpdated(address indexed newRiskOracle);
     event BufferTimeUpdated(uint256 oldBuffer, uint256 newBuffer);
+    event StakeSettled(uint256 indexed eventId, address indexed user, StakeStatus status, uint256 payout);
+    event ReserveFunded(uint256 indexed eventId, address indexed funder, uint256 amount);
 
     // ─────────────────────────────────────────────────────────────
     //  MODIFIERS
@@ -412,6 +429,8 @@ contract OnChainPrediction is
         b.hasInsurance = useIns;
         b.insurancePremium = insPrem;
         b.insuredAmount = useIns ? amt : 0;
+        b.status = StakeStatus.OPEN;
+        if (insPrem > 0) eventReserve[eid] += insPrem; // S13: premiums back insured refunds
 
         if (c == BetChoice.Yes) e.yesPool += amt;
         else e.noPool += amt;
@@ -426,6 +445,14 @@ contract OnChainPrediction is
     //  CLAIM
     // ─────────────────────────────────────────────────────────────
 
+    /// @notice Settle the caller's stake. Engine spec S13: a single guarded transition. It requires status OPEN,
+    ///         writes the terminal status exactly once, and pays on that transition. A second call reverts and pays
+    ///         nothing. Solvency is asserted before and after: Σ paid out of this event (payouts plus fees) never
+    ///         exceeds Σ stakes + reserve. A settlement that would break it reverts (fail closed).
+    /// @dev    The old code had two paths that both satisfied "this stake lost" and both paid: the insured loser's
+    ///         refund AND the winners' share, which is computed over a pool that still contains that same stake.
+    ///         Under the assertion the second of those payments reverts unless the reserve (premiums plus funding)
+    ///         covers it.
     function claim(uint256 eid) external nonReentrant validEvent(eid) {
         PredictionEvent storage e = events[eid];
         Bet storage b = bets[eid][msg.sender];
@@ -436,43 +463,61 @@ contract OnChainPrediction is
             revert Errors.PositionNotActive();
         }
         if (b.amount == 0) revert Errors.InsufficientBalance();
-        if (b.claimed) revert Errors.InvalidTransactionType();
+        if (b.status != StakeStatus.OPEN) revert Errors.AlreadyClaimed();
 
-        b.claimed = true;
+        uint256 stakes = e.yesPool + e.noPool;
+        uint256 reserve = eventReserve[eid];
+        if (eventPaidOut[eid] > stakes + reserve) revert Errors.InsolventSettlement(); // before
 
         uint256 payout;
+        uint256 fee;
+        StakeStatus terminal;
         if (e.status == EventStatus.Canceled) {
+            terminal = StakeStatus.VOID;
             payout = b.amount;
         } else if (b.choice == e.result) {
+            terminal = StakeStatus.SETTLED_WIN;
             uint256 winPool = e.result == BetChoice.Yes ? e.yesPool : e.noPool;
-            uint256 totalPool = e.yesPool + e.noPool;
-            
+
             // payout = (amount * totalPool * (10000 - fee)) / (winPool * 10000)
-            uint256 numerator = b.amount * totalPool * (FEE_DENOMINATOR - PLATFORM_FEE);
+            uint256 numerator = b.amount * stakes * (FEE_DENOMINATOR - PLATFORM_FEE);
             uint256 denominator = winPool * FEE_DENOMINATOR;
             payout = numerator / denominator;
-            
-            uint256 gross = (b.amount * totalPool) / winPool;
-            uint256 fee = gross - payout;
 
-            if (fee > 0) {
-                totalFeesCollected += fee;
-                if (!token.transfer(treasury, fee)) revert Errors.TransferFailed();
-                emit FeeCollected(eid, fee);
-            }
+            uint256 gross = (b.amount * stakes) / winPool;
+            fee = gross - payout;
         } else {
-            if (b.hasInsurance && b.insuredAmount > 0) {
-                payout = b.insuredAmount;
-            } else {
-                payout = 0;
-            }
+            terminal = StakeStatus.SETTLED_LOSS;
+            payout = (b.hasInsurance && b.insuredAmount > 0) ? b.insuredAmount : 0;
         }
 
+        // After: the whole amount leaving the event on this transition must fit.
+        uint256 paidAfter = eventPaidOut[eid] + payout + fee;
+        if (paidAfter > stakes + reserve) revert Errors.InsolventSettlement();
+
+        // Effects: the one write of the terminal status, then the ledger. Interactions last.
+        b.status = terminal;
+        eventPaidOut[eid] = paidAfter;
+
+        if (fee > 0) {
+            totalFeesCollected += fee;
+            if (!token.transfer(treasury, fee)) revert Errors.TransferFailed();
+            emit FeeCollected(eid, fee);
+        }
         if (payout > 0) {
-        if (!token.transfer(msg.sender, payout)) revert Errors.TransferFailed();
+            if (!token.transfer(msg.sender, payout)) revert Errors.TransferFailed();
         }
 
+        emit StakeSettled(eid, msg.sender, terminal, payout);
         emit Claimed(eid, msg.sender, payout);
+    }
+
+    /// @notice Add reserve behind one event (e.g. to fund insured refunds beyond the premiums taken). Owner only.
+    function fundReserve(uint256 eid, uint256 amount) external onlyOwner validEvent(eid) {
+        if (amount == 0) revert Errors.InvalidAmount();
+        if (!token.transferFrom(msg.sender, address(this), amount)) revert Errors.TransferFailed();
+        eventReserve[eid] += amount;
+        emit ReserveFunded(eid, msg.sender, amount);
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -487,7 +532,7 @@ contract OnChainPrediction is
         PredictionEvent storage e = events[eid];
         Bet storage b = bets[eid][user];
 
-        if (b.amount == 0 || b.claimed) return 0;
+        if (b.amount == 0 || b.status != StakeStatus.OPEN) return 0;
         if (e.status == EventStatus.Canceled) return b.amount;
 
         uint256 winPool = b.choice == BetChoice.Yes ? e.yesPool : e.noPool;
@@ -542,7 +587,13 @@ contract OnChainPrediction is
         returns (uint256 amount, BetChoice choice, bool claimed)
     {
         Bet storage b = bets[eid][user];
-        return (b.amount, b.choice, b.claimed);
+        // `claimed` keeps the old ABI: true once the stake has left OPEN. getStakeStatus gives the terminal state.
+        return (b.amount, b.choice, b.status != StakeStatus.OPEN);
+    }
+
+    /// @notice The stake's S13 status.
+    function getStakeStatus(uint256 eid, address user) external view validEvent(eid) returns (StakeStatus) {
+        return bets[eid][user].status;
     }
 
     function getStats()

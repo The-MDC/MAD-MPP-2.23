@@ -103,8 +103,10 @@ describe("amplification", () => {
     }
   });
 
-  it("the shipped garchAmplification has a dead zone above the ceiling (the control)", () => {
-    expect(garchAmplification(0.7)).toBe(garchAmplification(0.9));
-    expect(amplificationSoft(0.7)).toBeLessThan(amplificationSoft(0.9) + 1e-12);
+  it("the shipped garchAmplification is now the soft map: no dead zone above the ceiling (S24 parity)", () => {
+    // Was the control that had to fail: garchAmplification(0.7) === garchAmplification(0.9) under the hard clamp.
+    expect(garchAmplification(0.7)).toBeLessThan(garchAmplification(0.9));
+    expect(hardBound(0.7)).toBe(hardBound(0.9)); // the hard clamp stays here only as the control
+    for (let x = -0.5; x <= 1.5; x += 0.01) expect(garchAmplification(x)).toBe(amplificationSoft(x));
   });
 });

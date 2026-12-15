@@ -73,8 +73,9 @@ describe("canon lock — locked platform constants", () => {
     expect(PLATFORM.SHIELD_PREMIUM_MIN).toBe(0.02);
     expect(PLATFORM.SHIELD_PREMIUM_MAX).toBe(0.04);
   });
-  it("GARCH canon: omega 0.0001, alpha 0.05, beta 0.90, amp 0.8, sigma in [0.09, 0.68]", () => {
-    expect(PLATFORM.GARCH_OMEGA).toBe(0.0001);
+  it("GARCH canon: omega 0.00085 (S15 recalibration), alpha 0.05, beta 0.90, amp 0.8, sigma in [0.09, 0.68]", () => {
+    expect(PLATFORM.GARCH_OMEGA).toBe(0.00085);
+    expect(PLATFORM.GARCH_ALPHA + PLATFORM.GARCH_BETA).toBeLessThan(1); // S15: stationarity asserted
     expect(PLATFORM.GARCH_ALPHA).toBe(0.05);
     expect(PLATFORM.GARCH_BETA).toBe(0.9);
     expect(PLATFORM.GARCH_AMP_COEFF).toBe(0.8);
@@ -109,9 +110,9 @@ describe("staking — 4-tier eights ladder (founder sign-off 31 Jul 2026)", () =
   it("MAD Tier 88,888 / 38.8% / 40.0% — the Shield ceiling", () => {
     expect(STAKING_TIERS[3]).toMatchObject({ name: "MAD Tier", minMadx: 88_888, apy: 0.388, shieldRecoveryPct: 0.4 });
   });
-  it("VIP status gate is 888,888 $MADx with 60% recovery above the ladder", () => {
+  it("VIP status gate is 888,888 $MADx; the 60% recovery rung above the ladder is removed (S26)", () => {
     expect(VIP_STATUS_MIN_MADX).toBe(888_888);
-    expect(PLATFORM.SHIELD_RECOVERY_WHALE_PCT).toBe(0.6);
+    expect("SHIELD_RECOVERY_WHALE_PCT" in PLATFORM).toBe(false);
   });
 });
 
@@ -232,11 +233,11 @@ describe("calculateShieldPayoutFull — the canonical resolver (previously untes
     expect(r.effectivePct).toBeCloseTo(0.4, 9);
     expect(r.payout).toBeCloseTo(400, 6);
   });
-  it("whale tier: 60% flat, only when eligible AND requested", () => {
+  it("whale tier: capped at the 40% canon, only when eligible AND requested (S26: no 60% rung)", () => {
     const r = calculateShieldPayoutFull(1000, 0, eligible, true);
     expect(r.tier).toBe("whale");
-    expect(r.effectivePct).toBeCloseTo(0.6, 9);
-    expect(r.payout).toBeCloseTo(600, 6);
+    expect(r.effectivePct).toBeCloseTo(0.4, 9);
+    expect(r.payout).toBeCloseTo(400, 6);
   });
   it("whale tier requested but not eligible falls back to standard/shielded, never partially applies", () => {
     const r = calculateShieldPayoutFull(1000, 0, notEligible, true);
@@ -381,11 +382,11 @@ describe("DL-LMSR — volume-scaled bond pricing (previously untested)", () => {
 describe("GARCH — canonical parameters, sigma-space clamp, amplification", () => {
   it("garchUpdate falls back to canon params on bad input", () => {
     const v = garchUpdate(NaN, NaN, NaN, 0.04, 0.1);
-    expect(v).toBeCloseTo(0.0001 + 0.05 * 0.01 + 0.9 * 0.04, 9);
+    expect(v).toBeCloseTo(0.00085 + 0.05 * 0.01 + 0.9 * 0.04, 9);
   });
   it("garchSigma stays inside (0.09, 0.68), approaching the bounds without touching them", () => {
     expect(garchSigma(0.0, 0.0)).toBeGreaterThan(0.09); // floor: lifted off the edge, not pinned to it
-    expect(garchSigma(0.0, 0.0)).toBeLessThan(0.0905);
+    expect(garchSigma(0.0, 0.0)).toBeLessThan(0.0915); // √0.00085 = 0.029 sits under the floor, lifted to ≈ 0.0909
     expect(garchSigma(5, 5)).toBeLessThanOrEqual(0.68); // ceiling
     expect(garchSigma(5, 5)).toBeGreaterThan(0.679);
     const mid = garchSigma(0.3, 0.1);
@@ -417,9 +418,11 @@ describe("GARCH — canonical parameters, sigma-space clamp, amplification", () 
     expect(softClamp(Infinity, 0.09, 0.68)).toBe(0.68);
     expect(softClamp(-Infinity, 0.09, 0.68)).toBe(0.09);
   });
-  it("amplification is 1 + 0.8·sigma, capped at 1.544", () => {
-    expect(garchAmplification(0.3)).toBeCloseTo(1.24, 9);
-    expect(garchAmplification(99)).toBeCloseTo(1 + 0.8 * 0.68, 9); // 1.544
+  it("amplification is 1 + 0.8·softClamp(sigma): ≈ 1.24 mid-band, approaching but never reaching 1.544 (S23, S24)", () => {
+    expect(garchAmplification(0.3)).toBeCloseTo(1.24, 5); // identity to within e^(−d/width) far from the edges
+    expect(garchAmplification(99)).toBeCloseTo(1 + 0.8 * 0.68, 9); // 1.544, asymptotically
+    expect(garchAmplification(0.7)).toBeLessThan(garchAmplification(0.9)); // no dead zone above the ceiling
+    expect(garchAmplification(0.05)).toBeLessThan(garchAmplification(0.08)); // none below the floor either
   });
 });
 
@@ -454,10 +457,10 @@ describe("canon lock — the numbers the product quotes in public", () => {
   // "Recovery 28.8 / 40 / 60%"), so a silent drift here is a silent lie on a
   // card. Pinned to literals, deliberately duplicating the source: that
   // duplication IS the lock.
-  it("Shield recovery tiers are 28.8% / 40% / 60%", () => {
+  it("Shield recovery tiers are 28.8% / 40%; the 60% rung is removed (S26)", () => {
     expect(PLATFORM.SHIELD_RECOVERY_PCT).toBe(0.288);
     expect(PLATFORM.SHIELD_RECOVERY_PREMIUM_PCT).toBe(0.40);
-    expect(PLATFORM.SHIELD_RECOVERY_WHALE_PCT).toBe(0.60);
+    expect("SHIELD_RECOVERY_WHALE_PCT" in PLATFORM).toBe(false);
   });
 
   it("the deck is 992 deep, seeded 8888, and slot 0 is the guarantee", () => {

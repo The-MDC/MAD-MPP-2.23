@@ -34,6 +34,7 @@ the build or the demo.
 | `0030_pinball.sql` | `pinball_runs` — GAFFE-O-MATIC runs, scored by server replay of the input log |
 | `0031_gambits_economy.sql` | The GamBits economy: `gambits_settings`, `gambits_accounts` (the 10-billion reserve vault and per-profile wallets), the hash-chained append-only `gambits_journal`, `gambits_earn_events`, `gambits_purchases`, `gambits_presence`, `gambits_referrals`; the bug bounty (`bounty_profiles`, `bounty_reports`, `bounty_events`); `p2p_offers`; and three new `madx_ledger` kinds |
 | `0032_concierge_votes.sql` | `concierge_votes` — visitors' thumbs up and down on concierge replies, read by the bandit |
+| `0034_engine_settlement_and_loss_ledger.sql` | `bets` settles once (status CHECK + forward-only trigger + `settled_at`), `account_loss_ledger` — engine spec S13 and S17; Ā left open |
 
 ## One migration owns each table
 

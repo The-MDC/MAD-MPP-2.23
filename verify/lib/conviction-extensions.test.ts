@@ -18,9 +18,6 @@ import {
   engagementVelocity,
   meetsMinimums,
   viralityEulerStep,
-  projectedBrandMove,
-  adRevenueLossMillions,
-  projectionConfidence,
 } from "./conviction-extensions";
 
 describe("canon is untouched", () => {
@@ -207,13 +204,11 @@ describe("attention, sentiment and station", () => {
   });
 });
 
-describe("§12b projections", () => {
-  it("follow the spec and hold sigma inside the canon band", () => {
-    expect(projectedBrandMove(50, 0.3)).toBeCloseTo(0.285, 12);
-    expect(adRevenueLossMillions(100, 0.68)).toBeCloseTo(61.2, 10);
-    expect(projectedBrandMove(50, 0.01)).toBeCloseTo(50 * PLATFORM.SIGMA_MIN * 0.019, 12);
-    expect(adRevenueLossMillions(50, 5)).toBeCloseTo(50 * PLATFORM.SIGMA_MAX * 0.9, 10);
-    expect(projectionConfidence(100)).toBeCloseTo(90, 10);
-    expect(projectionConfidence(-20)).toBeCloseTo(58, 10);
+describe("§12b projections are removed (engine spec S26)", () => {
+  it("exports no brand-impact or ad-revenue projection", async () => {
+    const mod = await import("./conviction-extensions");
+    expect("projectedBrandMove" in mod).toBe(false);
+    expect("adRevenueLossMillions" in mod).toBe(false);
+    expect("projectionConfidence" in mod).toBe(false);
   });
 });

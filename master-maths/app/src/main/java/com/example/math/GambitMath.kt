@@ -181,6 +181,44 @@ object GambitMath {
         return 5.0 / (1.0 + exp(-1.0 * (safeRaw - 500.0).coerceIn(-700.0, 700.0)))
     }
     
+    // ── Canonical GARCH(1,1), identical to verify/lib/gambit-game-math.ts PLATFORM (engine spec S15, S23, S24) ──
+    const val GARCH_OMEGA = 0.00085 // S15 recalibration (was 0.0001): long-run variance 0.017, σ reverts to ≈ 0.130
+    const val GARCH_ALPHA = 0.05
+    const val GARCH_BETA = 0.90
+    const val GARCH_AMP_COEFF = 0.8
+    const val SIGMA_MIN = 0.09 // a stated design choice (flat in calm regimes), not a property
+    const val SIGMA_MAX = 0.68
+    const val SIGMA_SOFT_WIDTH = 0.02
+
+    init {
+        // S15: fail closed on a non-stationary calibration.
+        require(GARCH_ALPHA + GARCH_BETA < 1.0) { "GARCH calibration is not stationary: α + β must be < 1" }
+    }
+
+    /** softplus(z) = ln(1 + eᶻ) without overflow; the same branches as the TypeScript softplus. */
+    fun softplus(z: Double): Double = when {
+        z > 30.0 -> z
+        z < -30.0 -> exp(z)
+        else -> ln1p(exp(z))
+    }
+
+    /** Smooth, strictly increasing stand-in for min(hi, max(lo, x)). Port of TypeScript softClamp (S24 parity). */
+    fun softClamp(x: Double, lo: Double = SIGMA_MIN, hi: Double = SIGMA_MAX, width: Double = SIGMA_SOFT_WIDTH): Double {
+        if (x.isNaN()) return (lo + hi) / 2.0
+        if (x.isInfinite()) return if (x > 0) hi else lo
+        val u = lo + width * softplus((x - lo) / width)
+        return hi - width * softplus((hi - u) / width)
+    }
+
+    /** σₜ₊₁ = SOFTCLAMP(√(ω + α·ε² + β·σ²), 0.09, 0.68). Port of TypeScript garchSigma. */
+    fun garchSigma(prevSigma: Double, prevShock: Double): Double {
+        val s = max(prevSigma, 0.0)
+        return softClamp(sqrt(GARCH_OMEGA + GARCH_ALPHA * prevShock * prevShock + GARCH_BETA * s * s))
+    }
+
+    /** 1 + 0.8·SOFTCLAMP(σ). Replaces the hard-clamped amplifier (S23, S24): matches TypeScript garchAmplification. */
+    fun garchAmplification(sigma: Double): Double = 1.0 + GARCH_AMP_COEFF * softClamp(sigma)
+
     /** GARCH(1,1) Volatility: σ² = ω + α·ε² + β·σ² */
     fun garchUpdate(omega: Double, alpha: Double, beta: Double, 
                      prevVariance: Double, prevShock: Double): Double {

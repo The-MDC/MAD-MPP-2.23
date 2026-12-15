@@ -20,8 +20,8 @@ export const PLATFORM = {
   COMMUNITY_SHARE_BPS: 2880, // 28.8% of fee → community pool
   SHIELD_RECOVERY_PCT: 0.288, // 28.8% loss recovery, standard tier
   SHIELD_RECOVERY_PREMIUM_PCT: 0.40, // 40% loss recovery, shielded tier ceiling
-  SHIELD_RECOVERY_WHALE_PCT: 0.60, // 60% Whale/VIP/Partner — ENGINE ONLY. Canon caps the Shield at 40%
-                                  // (founder, 23 Oct 2026); removal awaits confirmation — MASTER Part 0 §5.
+  // SHIELD_RECOVERY_WHALE_PCT (60%) is REMOVED (engine spec S26, founder 2026-12-15): a live payout above the 40% canon
+  // cap. The whale tier now resolves at SHIELD_RECOVERY_PREMIUM_PCT. Do not reintroduce a rung above 40%.
   SHIELD_PREMIUM_MIN: 0.02, // MAD-Shield opt-in fee 2%..4% of stake
   SHIELD_PREMIUM_MAX: 0.04,
   SHIELD_SAFETY_MARGIN: 0.35, // Premium = Stake·P(win)·σ·0.35 (17-corrections #4 — was 1.05)
@@ -38,8 +38,11 @@ export const PLATFORM = {
   LMSR_DEFAULT_B: 1200, // DL-LMSR liquidity parameter (17-corrections #3 — was 100)
   PERP_TRIGGER_THRESHOLD: 0.60, // perpetual conversion gate (17-corrections #2 — was 0.65)
   VOTE_POWER_CAP: 240, // votingPower = min(√stake, 240) — cap is 240, not "24×"
-  // GARCH(1,1) canonical parameters — σ_{t+1}=CLAMP(√(ω+α·ε²+β·σ²), 0.09, 0.68)
-  GARCH_OMEGA: 0.0001, // base noise weight
+  // GARCH(1,1) canonical parameters — σ_{t+1}=SOFTCLAMP(√(ω+α·ε²+β·σ²), 0.09, 0.68)
+  // ω recalibrated 0.0001 → 0.00085 (engine spec S15, 2026-12-15): long-run variance ω/(1−α−β) = 0.017, so σ
+  // mean-reverts to ≈ 0.130 inside the band. At 0.0001 it reverted to ≈ 0.045, the 0.09 floor bound almost always
+  // and garch_amp sat pinned near 1.072. The 0.09 floor is a stated DESIGN CHOICE (flat in calm regimes), not a property.
+  GARCH_OMEGA: 0.00085, // base noise weight
   GARCH_ALPHA: 0.05, // reaction coefficient
   GARCH_BETA: 0.90, // persistence coefficient
   GARCH_AMP_COEFF: 0.8, // amp = 1 + 0.8σ ≤ 1.544
@@ -56,7 +59,7 @@ export const PLATFORM = {
 /** Staking tiers — canonical 4-tier eights ladder (founder sign-off 31 Jul 2026).
  *  Staking is the MAD-Shield gate: each tier maps to a Shield recovery cap.
  *  VIP status (>= 888,888 $MADx, capital-side) sits above as a status, not a
- *  public tier: 60% recovery + phi perks. effApy = apy * (1 + clout/200),
+ *  public tier: phi perks (the 60% recovery rung was removed by engine spec S26; the Shield caps at 40%). effApy = apy * (1 + clout/200),
  *  so max effective 77.6% at Clout 200 — earned, never promised. */
 export const STAKING_TIERS = [
   { name: 'Bronze',   minMadx: 88,     apy: 0.088, shieldRecoveryPct: 0.288 },
@@ -64,7 +67,7 @@ export const STAKING_TIERS = [
   { name: 'Gold',     minMadx: 8_888,  apy: 0.288, shieldRecoveryPct: 0.368 },
   { name: 'MAD Tier', minMadx: 88_888, apy: 0.388, shieldRecoveryPct: 0.40  },
 ] as const;
-export const VIP_STATUS_MIN_MADX = 888_888; // ~0.1% of supply — 60% Shield recovery
+export const VIP_STATUS_MIN_MADX = 888_888; // ~0.1% of supply — status only; Shield recovery caps at 40% (S26)
 
 /* CREATOR LADDER — founder sign-off 31 Jul 2026. Fee share applies ONLY to
  * the creator's own open markets (non-additive waterfall unchanged):
@@ -403,9 +406,10 @@ export function calculateDLLMSRMarginalCost(qI: number, shares: number[], b: num
 /* ====================================================================
  * 4. GARCH(1,1) VOLATILITY  (MAD Shield risk metric)
  *    σ²_{t+1} = ω + α·ε²_t + β·σ²_t
- *    Canon (17-corrections): ω=0.0001 · α=0.05 · β=0.90 · the engine
- *    STORES σ, not σ² — σ_{t+1} = CLAMP(√(ω+α·ε²+β·σ²), 0.09, 0.68)
- *    and amplification = 1 + 0.8·σ (≤ 1.544).
+ *    Canon: ω=0.00085 (S15 recalibration; was 0.0001) · α=0.05 · β=0.90 ·
+ *    α+β < 1 is asserted at load · the engine STORES σ, not σ² —
+ *    σ_{t+1} = SOFTCLAMP(√(ω+α·ε²+β·σ²), 0.09, 0.68) and amplification =
+ *    1 + 0.8·SOFTCLAMP(σ) (< 1.544). Kotlin and Python carry the same map (S24).
  *    Source: MATH_REPORT §3 · Maths Engine Room (canonical)
  * ==================================================================== */
 export function garchUpdate(
@@ -464,10 +468,16 @@ export function garchSigma(prevSigma: number, prevShock: number): number {
   return softClamp(Math.sqrt(variance), PLATFORM.SIGMA_MIN, PLATFORM.SIGMA_MAX);
 }
 
-/** Volatility amplification: 1 + 0.8·σ — capped at 1.544 by the σ clamp. */
+/** Volatility amplification: 1 + 0.8·SOFTCLAMP(σ, 0.09, 0.68) — strictly increasing, approaching 1.544 and never
+ *  reaching it. Was a hard clamp, Math.min(SIGMA_MAX, Math.max(0, σ)): the deployed path then differed from the
+ *  softplus path the §16 sweep proved (engine spec S23, S24). The Kotlin and Python paths use the same map. */
 export function garchAmplification(sigma: number): number {
-  const s = Math.min(PLATFORM.SIGMA_MAX, Math.max(0, sigma));
-  return 1 + PLATFORM.GARCH_AMP_COEFF * s;
+  return 1 + PLATFORM.GARCH_AMP_COEFF * softClamp(sigma, PLATFORM.SIGMA_MIN, PLATFORM.SIGMA_MAX);
+}
+
+/** S15: the shipped calibration must be covariance-stationary. Checked when this module loads (fail closed). */
+if (!(PLATFORM.GARCH_ALPHA + PLATFORM.GARCH_BETA < 1)) {
+  throw new Error("GARCH calibration is not stationary: α + β must be < 1");
 }
 
 /* ====================================================================
@@ -574,16 +584,18 @@ export function shieldPremium(stake: number, pWin: number, nextVariance: number)
  *  three-tier resolution order. Kept callable for existing call sites; its
  *  own behavior is unchanged here, only this comment is corrected.
  *
- *  This function has exactly two outputs — 40% (vip=false) or 60% (vip=true)
+ *  This function now has one output, 40% (the vip 60% rung was removed by
+ *  engine spec S26). It previously returned 40% (vip=false) or 60% (vip=true)
  *  — using hardcoded literals rather than the PLATFORM.SHIELD_RECOVERY_*
  *  constants. It has no path that returns the canonical 28.8% standard-tier
  *  rate at all, despite a prior version of this comment claiming it does;
  *  that claim did not match the code and has been removed. Use
  *  calculateShieldPayoutFull for the standard (28.8%), shielded (28.8%→40%
- *  dial), and whale (60%, gated) tiers this function does not implement. */
+ *  dial), and whale (gated, now capped at the 40% canon) tiers. */
 export function shieldRecovery(loss: number, vip = false): number {
-  const tier = vip ? 0.6 : 0.4;
-  return loss * tier;
+  // vip used to return 60%, above the 40% canon cap; removed with the whale rung (engine spec S26). Both now pay 40%.
+  void vip;
+  return loss * PLATFORM.SHIELD_RECOVERY_PREMIUM_PCT;
 }
 
 /* ====================================================================
@@ -936,7 +948,8 @@ export function votingPower(stake: number): number {
 
 /* ====================================================================
  * 15. Z-LIAR METER — composite narrative-credibility instrument
- *     Combines BS Index (Sentinel) with GARCH volatility + lunar tilt.
+ *     BS Index (Sentinel) + lunar tilt. GARCH volatility is reported beside
+ *     the score but no longer enters it (engine spec S22).
  *     Output 0..100 "Z-Liar score" + verdict band.
  *     Derived from: Sentinel BS Index, README "Liar Meter", lunar L_θ
  * ==================================================================== */
@@ -980,13 +993,15 @@ export function zLiarMeter(params: {
   nowMs?: number;
 }): ZLiarReading {
   const bs = bsIndex(params.narrativeVariance, params.sourceCredibility, params.corroboration);
+  // The variance is still REPORTED (the meter shows it) but no longer enters the score. The min(20, 100σ) term put the
+  // market's own volatility into the truth verdict that opens the market: a circularity (engine spec S22). σ belongs in
+  // the price; the score is linguistic: BS = clamp(100(0.6v + 0.4(1−s) − 0.25k) + ½·tilt, 0, 100).
   const variance = garchUpdate(
     PLATFORM.GARCH_OMEGA, PLATFORM.GARCH_ALPHA, PLATFORM.GARCH_BETA,
     params.prevVariance ?? 0.02, params.prevShock ?? 0,
   );
-  const volPenalty = Math.min(20, Math.sqrt(variance) * 100); // volatility inflates doubt
   const lunarTilt = (getLunarPhaseMultiplier(params.nowMs) - 1.0) * 100; // 0..15 lunacy bump
-  const score = Math.min(100, Math.max(0, bs + volPenalty + lunarTilt * 0.5));
+  const score = Math.min(100, Math.max(0, bs + lunarTilt * 0.5));
   return { score, verdict: zLiarVerdictFor(score), bs, volatility: variance, lunarTilt };
 }
 
@@ -1400,7 +1415,8 @@ export interface ShieldPayoutResult {
  *  on its own for backward compatibility with existing call sites.
  *
  *  Tier resolution order:
- *    1. If whale-eligible AND requestWhaleTier=true → 60% flat (partner tier)
+ *    1. If whale-eligible AND requestWhaleTier=true → 40% flat (the canon cap;
+ *       was 60%, removed by engine spec S26)
  *    2. Else if premiumTier > 0 → continuous 28.8%..40% dial (shielded tier)
  *    3. Else → flat 28.8% (standard tier, the canonical SHIELD_RECOVERY_PCT)
  */
@@ -1413,7 +1429,7 @@ export function calculateShieldPayoutFull(
   const safeStake = Number.isFinite(stake) && stake >= 0 ? stake : 0;
 
   if (requestWhaleTier && isWhaleShieldEligible(eligibility)) {
-    const pct = PLATFORM.SHIELD_RECOVERY_WHALE_PCT;
+    const pct = PLATFORM.SHIELD_RECOVERY_PREMIUM_PCT; // the 40% canon cap (S26: the 60% rung is gone)
     return { payout: safeStake * pct, effectivePct: pct, tier: 'whale' };
   }
 

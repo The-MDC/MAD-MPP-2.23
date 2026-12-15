@@ -384,4 +384,96 @@ contract OnChainPredictionTest is Test {
         // Total Fees Collected = 0.4 + 1.6 = 2.0
         assertEq(token.balanceOf(treasury), 2.0e18);
     }
+
+    // ───────────────────────── Engine spec S13: settlement idempotence and solvency ─────────────────────────
+
+    function _openYesNo(bool insureYes) internal {
+        vm.startPrank(owner);
+        uint256 startTime = block.timestamp + BUFFER_TIME + 10;
+        game.crtEvt("S13", startTime, startTime + 2 hours);
+        vm.stopPrank();
+        vm.warp(startTime);
+        vm.prank(user1);
+        game.bet(1, OnChainPrediction.BetChoice.Yes, 100e18, insureYes, 0);
+        vm.prank(user2);
+        game.bet(1, OnChainPrediction.BetChoice.No, 100e18, false, 0);
+        vm.warp(startTime + 2 hours + 1);
+    }
+
+    function test_S13_SecondClaimRevertsAndPaysNothing() public {
+        _openYesNo(false);
+        vm.prank(oracle);
+        game.resEvt(1, OnChainPrediction.BetChoice.No);
+
+        vm.prank(user2);
+        game.claim(1);
+        assertEq(uint8(game.getStakeStatus(1, user2)), uint8(OnChainPrediction.StakeStatus.SETTLED_WIN));
+        uint256 afterFirst = token.balanceOf(user2);
+        uint256 paidOut = game.eventPaidOut(1);
+
+        vm.prank(user2);
+        vm.expectRevert(Errors.AlreadyClaimed.selector);
+        game.claim(1);
+        assertEq(token.balanceOf(user2), afterFirst);
+        assertEq(game.eventPaidOut(1), paidOut);
+    }
+
+    function test_S13_LoserSettlesOnceAsLoss() public {
+        _openYesNo(false);
+        vm.prank(oracle);
+        game.resEvt(1, OnChainPrediction.BetChoice.No);
+        vm.prank(user1);
+        game.claim(1);
+        assertEq(uint8(game.getStakeStatus(1, user1)), uint8(OnChainPrediction.StakeStatus.SETTLED_LOSS));
+        vm.prank(user1);
+        vm.expectRevert(Errors.AlreadyClaimed.selector);
+        game.claim(1);
+    }
+
+    function test_S13_VoidRefundsOnce() public {
+        _openYesNo(false);
+        vm.prank(owner);
+        game.cancelEvt(1);
+        uint256 before = token.balanceOf(user1);
+        vm.prank(user1);
+        game.claim(1);
+        assertEq(token.balanceOf(user1), before + 100e18);
+        assertEq(uint8(game.getStakeStatus(1, user1)), uint8(OnChainPrediction.StakeStatus.VOID));
+        vm.prank(user1);
+        vm.expectRevert(Errors.AlreadyClaimed.selector);
+        game.claim(1);
+    }
+
+    /// The double-pay: an insured loser is refunded 100 AND the winner is paid over a pool that still holds those 100.
+    /// Stakes 200 + reserve 10 (the premium) cannot fund 100 + 200, so the second payment reverts.
+    function test_S13_InsuredLoserCannotAlsoFundTheWinner() public {
+        _openYesNo(true);
+        assertEq(game.eventReserve(1), 10e18); // the 10% mock premium backs the event
+        vm.prank(oracle);
+        game.resEvt(1, OnChainPrediction.BetChoice.No);
+
+        vm.prank(user1);
+        game.claim(1); // insured refund: 100 out of 210
+        vm.prank(user2);
+        vm.expectRevert(Errors.InsolventSettlement.selector);
+        game.claim(1); // 200 more would take payouts to 300 > 210
+        assertEq(uint8(game.getStakeStatus(1, user2)), uint8(OnChainPrediction.StakeStatus.OPEN));
+    }
+
+    function test_S13_FundedReserveCoversTheInsuredRefund() public {
+        _openYesNo(true);
+        token.mint(owner, 100e18);
+        vm.startPrank(owner);
+        token.approve(address(game), type(uint256).max);
+        game.fundReserve(1, 90e18);
+        vm.stopPrank();
+        vm.prank(oracle);
+        game.resEvt(1, OnChainPrediction.BetChoice.No);
+
+        vm.prank(user1);
+        game.claim(1);
+        vm.prank(user2);
+        game.claim(1);
+        assertLe(game.eventPaidOut(1), 200e18 + game.eventReserve(1));
+    }
 }

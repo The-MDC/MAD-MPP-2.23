@@ -1,11 +1,11 @@
 /**
- * The σ bound and the amplification it feeds (maths file §16, M3). Library only; garchAmplification is untouched.
+ * The σ bound and the amplification it feeds (maths file §16, M3).
  *
  * The decision recorded: bound σ SOFTLY AT THE INPUT, and do not hard-clamp the price response. A hard bound makes the
  * response flat beyond the edge, and a flat response is a tradeable kink: anyone who can estimate where the edge is
- * gets a free directional read. `garchSigma` already bounds the input softly (#224). The amplification's own input
- * is still hard in `garchAmplification` (it clamps with Math.min(SIGMA_MAX, …)). `amplificationSoft` is the soft
- * version, so the whole path from raw estimate to price multiplier has no edge.
+ * gets a free directional read. `garchSigma` bounds the input softly (#224), and since 2026-12-15 `garchAmplification`
+ * is the soft map too (engine spec S23, S24: the deployed path is now the tested path; the Kotlin and Python paths
+ * match). `amplificationSoft` is kept as the reference the sweep compares against: the two are identical.
  *
  * The proof obligations (continuous and C¹ at both edges, strictly increasing, derivative bounded below and above, a
  * 100,000-point sweep with the old hard clamp as the control that must fail) are tests in

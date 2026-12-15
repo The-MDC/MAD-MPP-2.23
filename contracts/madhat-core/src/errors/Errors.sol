@@ -40,6 +40,9 @@ library Errors {
     error InsufficientStake();
     error ExcessiveStake();
     error AlreadyClaimed();
+    error InsolventSettlement(); // engine spec S13: Σ payouts would exceed Σ stakes + reserve
+    error Reentrant(); // used by game.sol, missing here: game.sol did not compile before 2026-12-15
+    error InvalidInsurancePremium(); // same
     error DisputePeriodExpired();
     error OracleVerificationFailed();
     error InvalidAsset();
