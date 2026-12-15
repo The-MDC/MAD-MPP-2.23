@@ -59,6 +59,8 @@ const ENV = {
   marketFactory: process.env.NEXT_PUBLIC_MARKET_FACTORY_ADDRESS,
   treasury: process.env.NEXT_PUBLIC_TREASURY_ADDRESS,
   forwarder: process.env.NEXT_PUBLIC_FORWARDER_ADDRESS,
+  playRouter: process.env.NEXT_PUBLIC_PLAY_ROUTER_ADDRESS,
+  usdc: process.env.NEXT_PUBLIC_USDC_ADDRESS,
 };
 
 export interface Deployment {
@@ -68,6 +70,16 @@ export interface Deployment {
   treasury: `0x${string}` | null;
   /** ERC-2771 trusted forwarder — see script/Deploy.s.sol and lib/meta-tx.ts. */
   forwarder: `0x${string}` | null;
+  /**
+   * PlayRouter — the one sign-and-submit path for a play, and the factory of the
+   * per-market PlayVaults (contracts/src/plays, lib/plays/play-order.ts).
+   */
+  playRouter: `0x${string}` | null;
+  /**
+   * USDC, the only stake currency. Env-only until the vault chain is decided
+   * (TODO(Nick) in lib/plays/play-order.ts: Arbitrum One native USDC, or Nova USDC.e).
+   */
+  usdc: `0x${string}` | null;
 }
 
 /**
@@ -83,6 +95,8 @@ export function deploymentFor(chainId: number = DEFAULT_CHAIN_ID): Deployment {
     marketFactory: asAddr(ENV.marketFactory),
     treasury: asAddr(ENV.treasury),
     forwarder: asAddr(ENV.forwarder),
+    playRouter: asAddr(ENV.playRouter),
+    usdc: asAddr(ENV.usdc),
   };
 }
 

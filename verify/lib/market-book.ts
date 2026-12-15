@@ -192,6 +192,14 @@ export async function priceHistoryFor(
   return out;
 }
 
+/*
+ * TODO(Nick): $MADx is not a stake currency (custody spec item 4), but this beta
+ * book still debits the off-chain $MADx ledger (spendWithin, lib/madx-web2.ts) for
+ * every fill. The USDC path is lib/plays/play-order.ts -> PlayRouter -> PlayVault.
+ * When the vaults ship: (a) switch ledger fills off, so every real-money play goes
+ * through PlayRouter; or (b) keep ledger fills as a points-only practice mode that
+ * never touches money, renamed so nothing calls it a stake.
+ */
 export interface FillInput {
   marketId: string;
   walletAddress: string;
