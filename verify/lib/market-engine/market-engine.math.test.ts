@@ -179,7 +179,7 @@ describe("S6 the bound", () => {
     }
   });
 
-  it("SPEC NOTE: the n = 2 row recomputes to 734.99 (≈ 735.0), not the printed 735.5", () => {
+  it("RECONCILED: the n = 2 row is 734.99; the printed 735.5 is wrong (it is the S6 formula at r ≈ 0.01867)", () => {
     expect(LmaxStake(1200, 2)).toBeGreaterThan(734.99);
     expect(LmaxStake(1200, 2)).toBeLessThan(735.0);
     expect(Math.abs(LmaxStake(1200, 2) - 735.5)).toBeGreaterThan(0.5);

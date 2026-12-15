@@ -14,8 +14,11 @@
  * SPEC NOTE (S8): the printed q* and L_max use an unsubscripted `p` ("(1−p)", "p·ln"). Read as p* — the derivation only
  * closes that way — and implemented as p*.
  *
- * SPEC NOTE (S6 table): recomputing the n = 2 row from the S6 formula at b = 1,200, r = 0.0188 gives
- * L_max = 734.992…, i.e. 735.0, not the 735.5 the spec prints. The other rows match (1,215.06; 1,823.94; 2,385.92).
+ * RECONCILED (S6 table, 2026-12-15): L_max at b = 1,200, n = 2, r = 0.0188 is 734.99 (734.9921215…). The spec's
+ * printed 735.5 is WRONG. Three independent computations agree on 734.99: the S6 closed form, the S8 general form with
+ * p* = c/α, and L(q*) = q* − (1+r)·S(q*) evaluated directly at q* = b·ln(1/r) = 4,768.68. 735.5 is what the S6 formula
+ * gives at r ≈ 0.01867, so it was most likely computed with a different rake. Quote 734.99 everywhere; never 735.5.
+ * The other rows match (1,215.06; 1,823.94; 2,385.92).
  * The S8 family likewise recomputes to 719.78 (winnings only, spec 719.9) and 727.38 (even split, spec 727.7), and
  * p*(1−p*) = 0.018113 (spec 0.018109). The formulas are implemented exactly; the tests pin the recomputed values and
  * name the printed ones, so the copy can be corrected.

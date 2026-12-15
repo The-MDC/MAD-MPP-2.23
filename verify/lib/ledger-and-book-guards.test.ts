@@ -34,6 +34,12 @@ describe("isLedgerWallet", () => {
   });
 });
 
+describe("beta points are not transferable (founder, 2026-12-15)", () => {
+  it("transfer refuses even a valid wallet, a positive amount and a different sender, without touching the ledger", async () => {
+    await expect(transfer(untouchablePool, A, "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd", 10)).resolves.toBe(false);
+  });
+});
+
 describe("transfer refuses a non-wallet recipient before touching the ledger", () => {
   it("returns false for a typo'd recipient, so credits are never sent to an account no one owns", async () => {
     await expect(transfer(untouchablePool, A, "0xabc", 10)).resolves.toBe(false);
@@ -82,5 +88,28 @@ describe("rate limiter memory is bounded", () => {
     vi.setSystemTime(1_005_000);
     expect(rateLimit("live", 1, 60_000).ok).toBe(false);
     expect(trackedWindowCount()).toBeLessThan(10);
+  });
+});
+
+describe("beta points pay nothing (founder, 2026-12-15)", () => {
+  it("claim reads the account, claims 0 and writes nothing, even with old accrued rewards on the row", async () => {
+    const { claim } = await import("@/lib/madx-web2");
+    const queries: string[] = [];
+    const pool = {
+      connect: () => {
+        throw new Error("claim must not open a transaction");
+      },
+      query: async (sql: string) => {
+        queries.push(sql);
+        return {
+          rows: [{ owner: A, balance: 10, staked: 5000, reward_accrued: 50, last_accrual_at: new Date(0), onboarded_at: null, updated_at: null }],
+          rowCount: 1,
+        };
+      },
+    } as unknown as Pool;
+    const r = await claim(pool, A);
+    expect(r.claimed).toBe(0);
+    expect(r.account.pendingRewards).toBe(0);
+    expect(queries.every((q) => /^\s*SELECT/i.test(q))).toBe(true);
   });
 });

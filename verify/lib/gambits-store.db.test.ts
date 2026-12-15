@@ -361,6 +361,26 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
       expect(await createOffer(pool, { maker: a, taker: null, marketId: "no_such_market", side: "YES", stake: 5 })).toMatchObject({ status: "refused", reason: "unknown-market" });
     });
 
+    it("migration 0034: a bet is born pending and leaves pending exactly once", async () => {
+      const m = await market();
+      const w = wallet();
+      const ins = (status?: string) =>
+        pool.query(
+          status
+            ? `INSERT INTO bets (market_id, wallet_address, side, amount, odds_at_bet, status) VALUES ($1, $2, 'YES', 1, 2, $3) RETURNING id`
+            : `INSERT INTO bets (market_id, wallet_address, side, amount, odds_at_bet) VALUES ($1, $2, 'YES', 1, 2) RETURNING id`,
+          status ? [m, w, status] : [m, w],
+        );
+      await expect(ins("won")).rejects.toThrow(/created pending/);
+      const { rows } = await ins();
+      const id = rows[0].id;
+      await pool.query(`UPDATE bets SET status = 'won' WHERE id = $1`, [id]);
+      const after = await pool.query(`SELECT settled_at FROM bets WHERE id = $1`, [id]);
+      expect(after.rows[0].settled_at).not.toBeNull();
+      await expect(pool.query(`UPDATE bets SET status = 'lost' WHERE id = $1`, [id])).rejects.toThrow(/already settled/);
+      await expect(pool.query(`UPDATE bets SET status = 'paid' WHERE id = $1`, [id])).rejects.toThrow();
+    });
+
     it("refuses to create or accept on a market that is closed, settled or past its close (late-accept gap)", async () => {
       const a = wallet();
       const b = wallet();

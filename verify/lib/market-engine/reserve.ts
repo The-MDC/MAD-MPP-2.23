@@ -18,6 +18,10 @@
  * An LMSR fill does not buy every unit at one price: it walks the curve. The price paid for a position is its average
  * price ΔC/Δq, so a position's shortfall is max(0, c·Δq − α·ΔC). That is exact for the fill and needs no sampling.
  *
+ * Every bound here assumes b is fixed for the market's life. If σ feeds depth (an open constant, see SIGMA_MAPPING in
+ * constants.ts), b moves, and the reserve has to be sized on the supremum of b over the life, with the re-basing of
+ * C(q) on each change of b proved separately.
+ *
  * The reserve is meant to sit in its own pre-funded contract, separate from every market vault and every user stake.
  * This module computes the number; it holds no money.
  *

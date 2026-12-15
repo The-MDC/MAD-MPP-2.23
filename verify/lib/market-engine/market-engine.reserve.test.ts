@@ -107,12 +107,13 @@ describe("cross-check: summed shortfall against L(q), L_max and b·ln n", () => 
     }
   });
 
-  it("at q* the summed shortfall reaches L_max = 734.99 (spec prints 735.5), below b·ln 2 = 831.78", () => {
+  it("at q* the summed shortfall reaches L_max = 734.99 (the printed 735.5 is wrong), below b·ln 2 = 831.78", () => {
     const qs = qStar(b, 2);
     const w = walk(2, Array.from({ length: 50 }, () => ({ i: 0, dq: qs / 50 })));
     expect(w.summed).toBeCloseTo(Lmax(b, 2), 6);
     expect(Lmax(b, 2)).toBeCloseTo(734.9921215366114, 9);
-    expect(Math.abs(Lmax(b, 2) - 735.5)).toBeGreaterThan(0.5); // the printed figure does not reconcile; see bounds.ts
+    expect(Math.abs(Lmax(b, 2) - 735.5)).toBeGreaterThan(0.5); // 735.5 is wrong; see the RECONCILED note in bounds.ts
+    expect(L(qStar(b, 2), b, 2)).toBeCloseTo(Lmax(b, 2), 9); // third independent route to 734.99
     expect(Lmax(b, 2)).toBeLessThan(grossExposure(b, 2));
     expect(grossExposure(b, 2)).toBeCloseTo(831.7766166719343, 9);
   });

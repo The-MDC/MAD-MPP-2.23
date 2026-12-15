@@ -4,7 +4,10 @@ import { claim } from "@/lib/madx-web2";
 import { isAuthResponse, requireMadxRouteAuth } from "@/lib/madx-route-auth";
 import { hasDatabaseUrl } from "@/lib/database-url";
 
-/** POST /api/v1/madx/claim — claim signed-in wallet accrued staking rewards to balance. */
+/**
+ * POST /api/v1/madx/claim — always claims 0. Beta points pay nothing (founder, 2026-12-15); staking gives a tier,
+ * not a return. Kept so old clients get the account back rather than an error.
+ */
 export async function POST(req: Request) {
   const auth = requireMadxRouteAuth(req, "madx-claim", 30, 60_000);
   if (isAuthResponse(auth)) return auth;
