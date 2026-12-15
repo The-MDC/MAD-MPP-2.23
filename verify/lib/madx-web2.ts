@@ -15,14 +15,8 @@
  * get a badge and early access to the Golden Ticket event and TGE instead. All mints are
  * still capped by the same 224,573,096 ceiling, tracked atomically.
  *
- * POINTS ARE A SCORE, NOT A CURRENCY (founder, 2026-12-15). Two rules make that true:
- *   1. Non-transferable: `transfer` refuses every call. Points sent wallet to wallet would
- *      be a bearer instrument.
- *   2. They pay nothing: staking moves points into `staked` to reach a tier (access, fee
- *      terms), and nothing accrues on it. `claim` never mints. A balance that grows by
- *      itself would be an instrument that pays a return.
- * The onboarding grant, the GamBits swap and the test Buy may add to the score; with no
- * transfer and no yield, adding to a score is not issuing a currency.
+ * Points are non-transferable (founder, 2026-12-15): `transfer` refuses every call. Staking,
+ * its tiers and its rewards are unchanged: staking is part of the MAD Shield mechanism.
  */
 import type { Pool, PoolClient } from "pg";
 import { STAKING_TIERS, getStakingTier } from "@/lib/gambit-game-math";
@@ -43,6 +37,8 @@ export const MADX_BETA = {
   tiers: STAKING_TIERS,
   note: "Beta points: off-chain, no cash value, not redeemable for $MADx or anything else.",
 } as const;
+
+const SECONDS_PER_YEAR = 365 * 24 * 3600;
 
 export interface MadxTier {
   name: string;
@@ -88,17 +84,25 @@ export const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
 const iso = (v: Date | string | null): string | null =>
   v == null ? null : v instanceof Date ? v.toISOString() : String(v);
 
+/** Linear APY accrual since the last settle — mirrors MADStaking._accruedSince. */
+function accruedSince(staked: number, apy: number, last: Date | string): number {
+  const t = (last instanceof Date ? last : new Date(last)).getTime();
+  if (!Number.isFinite(t) || staked <= 0 || apy <= 0) return 0;
+  const elapsed = Math.max(0, (Date.now() - t) / 1000);
+  return staked * apy * (elapsed / SECONDS_PER_YEAR);
+}
+
 function mapAccount(r: RawAccountRow): MadxAccount {
   const staked = Number(r.staked);
   const tier = (getStakingTier(staked) as MadxTier | null) ?? null;
   const rewardAccrued = Number(r.reward_accrued);
+  const pending = rewardAccrued + (tier ? accruedSince(staked, tier.apy, r.last_accrual_at) : 0);
   return {
     owner: r.owner,
     balance: Number(r.balance),
     staked,
     rewardAccrued,
-    // Points pay nothing (see the header): there is never a reward to claim.
-    pendingRewards: 0,
+    pendingRewards: round6(pending),
     tier,
     onboarded: true,
     onboardedAt: iso(r.onboarded_at),
@@ -159,6 +163,23 @@ async function mintAgainstCap(c: PoolClient, amount: number): Promise<boolean> {
 
 async function ensureRow(c: PoolClient, owner: string): Promise<void> {
   await c.query(`INSERT INTO madx_accounts (owner) VALUES ($1) ON CONFLICT (owner) DO NOTHING`, [owner]);
+}
+
+/** Settle accrued staking rewards into reward_accrued (call before staked changes). */
+async function settle(c: PoolClient, owner: string): Promise<void> {
+  const res = await c.query(
+    `SELECT staked, last_accrual_at FROM madx_accounts WHERE owner = $1 FOR UPDATE`,
+    [owner],
+  );
+  const row = res.rows[0];
+  if (!row) return;
+  const staked = Number(row.staked);
+  const tier = getStakingTier(staked);
+  const add = tier ? accruedSince(staked, tier.apy, row.last_accrual_at) : 0;
+  await c.query(
+    `UPDATE madx_accounts SET reward_accrued = reward_accrued + $2, last_accrual_at = now() WHERE owner = $1`,
+    [owner, round6(add)],
+  );
 }
 
 async function fetchAccount(c: PoolClient, owner: string): Promise<MadxAccount> {
@@ -230,6 +251,7 @@ export async function stake(pool: Pool, owner: string, amount: number): Promise<
   if (amt <= 0) return null;
   return withTx(pool, async (c) => {
     await ensureRow(c, o);
+    await settle(c, o);
     const upd = await c.query(
       `UPDATE madx_accounts SET balance = balance - $2, staked = staked + $2, updated_at = now()
        WHERE owner = $1 AND balance >= $2 RETURNING *`,
@@ -246,6 +268,7 @@ export async function unstake(pool: Pool, owner: string, amount: number): Promis
   const amt = round6(amount);
   if (amt <= 0) return null;
   return withTx(pool, async (c) => {
+    await settle(c, o);
     const upd = await c.query(
       `UPDATE madx_accounts SET staked = staked - $2, balance = balance + $2, updated_at = now()
        WHERE owner = $1 AND staked >= $2 RETURNING *`,
@@ -257,13 +280,25 @@ export async function unstake(pool: Pool, owner: string, amount: number): Promis
   });
 }
 
-/**
- * Beta points pay nothing (founder, 2026-12-15), so there is never anything to claim. Returns the account and
- * claimed = 0, and mints nothing. Any `reward_accrued` already on a row from before is left as it is and is
- * not paid out.
- */
+/** Claim settled staking rewards → balance (minted against the cap). */
 export async function claim(pool: Pool, owner: string): Promise<{ account: MadxAccount; claimed: number }> {
-  return { account: await getAccount(pool, owner), claimed: 0 };
+  const o = norm(owner);
+  return withTx(pool, async (c) => {
+    await ensureRow(c, o);
+    await settle(c, o);
+    const res = await c.query(`SELECT reward_accrued FROM madx_accounts WHERE owner = $1 FOR UPDATE`, [o]);
+    const pending = round6(Number(res.rows[0]?.reward_accrued ?? 0));
+    let claimed = 0;
+    if (pending > 0 && (await mintAgainstCap(c, pending))) {
+      await c.query(
+        `UPDATE madx_accounts SET balance = balance + $2, reward_accrued = 0, updated_at = now() WHERE owner = $1`,
+        [o, pending],
+      );
+      await insertLedger(c, o, "claim", pending, null, "staking rewards");
+      claimed = pending;
+    }
+    return { account: await fetchAccount(c, o), claimed };
+  });
 }
 
 /** Debit credits to back a market / bet / pack. Returns false on insufficient balance. */

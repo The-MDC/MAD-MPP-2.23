@@ -90,26 +90,3 @@ describe("rate limiter memory is bounded", () => {
     expect(trackedWindowCount()).toBeLessThan(10);
   });
 });
-
-describe("beta points pay nothing (founder, 2026-12-15)", () => {
-  it("claim reads the account, claims 0 and writes nothing, even with old accrued rewards on the row", async () => {
-    const { claim } = await import("@/lib/madx-web2");
-    const queries: string[] = [];
-    const pool = {
-      connect: () => {
-        throw new Error("claim must not open a transaction");
-      },
-      query: async (sql: string) => {
-        queries.push(sql);
-        return {
-          rows: [{ owner: A, balance: 10, staked: 5000, reward_accrued: 50, last_accrual_at: new Date(0), onboarded_at: null, updated_at: null }],
-          rowCount: 1,
-        };
-      },
-    } as unknown as Pool;
-    const r = await claim(pool, A);
-    expect(r.claimed).toBe(0);
-    expect(r.account.pendingRewards).toBe(0);
-    expect(queries.every((q) => /^\s*SELECT/i.test(q))).toBe(true);
-  });
-});
