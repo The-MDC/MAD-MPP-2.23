@@ -48,7 +48,7 @@ const FAILURE_MESSAGE: Record<FillFailure, string> = {
   "unusable-book": "market book is not tradeable",
   "bad-outcome": "unknown outcome",
   "bad-amount": "amount must be positive",
-  "insufficient-balance": "insufficient $MADx balance",
+  "insufficient-balance": "insufficient beta points",
   "market-closed": "trading on this market has closed",
 };
 

@@ -8,16 +8,19 @@
  * counterpart: balance, mint-to-cap onboarding/purchase, transfer, staking into
  * the real STAKING_TIERS (APY accrual mirroring MADStaking), claim, and spend.
  *
- * These are BETA CREDITS — labelled as such in the UI, intended to redeem 1:1 for
- * on-chain $MADx at TGE (that redemption is a placeholder for now). All mints are
- * capped by the same 224,573,096 supply ceiling, tracked atomically.
+ * These are BETA POINTS (founder decision, 2026-12-15: the beta is a points beta). They
+ * carry no cash value and redeem for nothing: not $MADx, not USDC. $MADx is not a stake
+ * currency, so no fill, conviction or challenge stakes $MADx; what this ledger moves is
+ * points. The earlier "redeemable 1:1 for $MADx at TGE" line is withdrawn. Beta players
+ * get a badge and early access to the Golden Ticket event and TGE instead. All mints are
+ * still capped by the same 224,573,096 ceiling, tracked atomically.
  */
 import type { Pool, PoolClient } from "pg";
 import { STAKING_TIERS, getStakingTier } from "@/lib/gambit-game-math";
 
 export const MADX_BETA = {
   symbol: "MADx",
-  label: "MADx · Beta",
+  label: "Beta points",
   // The number this ledger ENFORCES: `mintAgainstCap` refuses any mint that would push
   // `madx_supply.total_minted` past it. It mirrors the deployed contract's mint cap
   // (lib/contracts.ts#MADX.maxSupplyCap). It is NOT the total supply: that is
@@ -29,7 +32,7 @@ export const MADX_BETA = {
   welcomeGrant: 500, // onboarding faucet
   maxBuyPerTx: 100_000, // placeholder-purchase ceiling
   tiers: STAKING_TIERS,
-  note: "Beta credits — off-chain, redeemable 1:1 for on-chain $MADx at TGE (placeholder).",
+  note: "Beta points: off-chain, no cash value, not redeemable for $MADx or anything else.",
 } as const;
 
 const SECONDS_PER_YEAR = 365 * 24 * 3600;

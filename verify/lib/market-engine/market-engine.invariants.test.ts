@@ -59,8 +59,8 @@ describe("1. L(q) ≤ L_max(b, n, r) + ε for every reachable q", () => {
   });
 });
 
-describe("2. p_i ≥ c/α after every accepted fill", () => {
-  it("every fill the gate accepts leaves p_i ≥ p*; every fill it refuses writes nothing", () => {
+describe("2. reserve ≥ Σ shortfall after every accepted fill (S9 as decided 2026-12-15; replaces p_i ≥ c/α)", () => {
+  it("every fill the gate accepts leaves the reserve covering the required total; every refused fill writes nothing", () => {
     const rand = rng(2);
     let accepted = 0;
     let refused = 0;
@@ -70,19 +70,22 @@ describe("2. p_i ≥ c/α after every accepted fill", () => {
       const snapshot = JSON.stringify(book);
       const i = Math.floor(rand() * n);
       const dq = (rand() - 0.3) * 6000 || 1;
+      const reserve = { balance: rand() * 3000, required: rand() * 1500 };
       try {
-        const res = fill(book, i, dq, { ...CFG, k: 1e9 });
+        const res = fill(book, i, dq, { ...CFG, k: 1e-6 }, reserve);
         accepted++;
-        expect(res.priceAfter).toBeGreaterThanOrEqual(pStar());
+        expect(reserve.balance + 1e-6).toBeGreaterThanOrEqual(res.reserveRequiredAfter);
+        expect(res.belowBreakEven).toBe(res.priceAfter < pStar());
       } catch (e) {
         if (!(e instanceof EngineRejection)) throw e;
         refused++;
+        expect(e.code).toMatch(/RESERVE_SHORTFALL|NEGATIVE_Q|LOSS_BOUND/);
         expect(JSON.stringify(book)).toBe(snapshot);
       }
     }
     expect(accepted + refused).toBe(2000);
-    // As written (see gate.ts, S9 defect) almost every fill is refused; the count is reported, not hidden.
-    expect(refused).toBeGreaterThan(accepted);
+    expect(accepted).toBeGreaterThan(0);
+    expect(refused).toBeGreaterThan(0);
   });
 });
 

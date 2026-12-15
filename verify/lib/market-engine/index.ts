@@ -5,12 +5,13 @@
  * (settlement), risk accounting (risk), measurement and determinism (signals).
  *
  * STATUS: library only. No route, cron or database calls it yet. It cannot be wired live until the OPEN constants in
- * constants.ts are chosen and the S9 defect noted in gate.ts is resolved: until then `fill()` refuses by design.
+ * constants.ts are chosen: until then `fill()` refuses by design. S9 is resolved as a reserve check (reserve.ts).
  */
 export * from "./constants";
 export * from "./lmsr";
 export * from "./bounds";
 export * from "./gate";
+export * from "./reserve";
 export * from "./settlement";
 export * from "./risk";
 export * from "./signals";

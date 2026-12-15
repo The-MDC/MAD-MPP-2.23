@@ -6,18 +6,17 @@
  * `fill()` returned. Every check runs on the state AFTER the fill and BEFORE the write. Nothing is clamped, floored or
  * continued past: a violated bound throws (RULES: fail closed).
  *
- * Order (the spec's order): validate → empty-book sell (S11) → negative q (open) → skew (S10) → floor on the plain and
- * the skewed book (S9, S10) → hard cap at q* (S9) → loss bound (S11) → impact bound (S14) → charge.
+ * Order: validate → empty-book sell (S11) → negative q (open) → skew (S10) → loss bound (S11) → impact bound (S14) →
+ * reserve (S9) → charge.
  *
- * ─── SPEC DEFECT, S9 (read before wiring this anywhere) ─────────────────────────────────────────────────────────────
- * S9 says "if p_i(q + Δq) < c/α then reject the fill". It is implemented exactly as written. But p_i is INCREASING in
- * q_i (see lmsr.ts), and every book opens at p_i = 1/n < p* = 0.98155. So, as written, the floor refuses every fill that
- * leaves the bought outcome below 0.98155, including the first fill on every fresh book. Together with the hard cap
- * q_i ≤ q* (the same S9 paragraph), the only fill a fresh book could accept is one landing exactly on q*.
- *
- * Also: L ≤ L_max needs no gate on the buy path. S5 proves L is concave with its unique maximum at q*, so L(q) ≤ L_max
- * holds for every q. The cap at q* (equivalently a CEILING p_i ≤ p*) is very likely what S9 means. That is a decision,
- * so it is not made here; `market-engine.invariants.test.ts` pins the as-written behaviour so the choice is visible.
+ * ─── S9, DECIDED 2026-12-15 (Nick) ──────────────────────────────────────────────────────────────────────────────────
+ * The spec printed S9 as a price floor, "reject if p_i(q + Δq) < c/α", plus a hard cap q_i ≤ q*. As written that
+ * refused every fill on a fresh book (p = 1/n < p* = 0.98155), and the cap at q* is the same thing as a ceiling
+ * p_i ≤ p*, which would allow only the trades the maker subsidises. Nick's answer: p* is not a price bound at all. It
+ * is the break-even point of the reserve. So neither the floor nor the cap is applied here. Instead every buy computes
+ * the reserve it adds, max(0, c·Δq − α·ΔC) (reserve.ts), and the fill is refused if the reserve would no longer cover
+ * the required total. A fill that lands below p* sets `belowBreakEven` for the caller to emit as an event; it is never
+ * refused for that.
  *
  * ─── SPEC AMBIGUITY, S11 sell proceeds ──────────────────────────────────────────────────────────────────────────────
  * "Ssell(q) = −S(−q) // exact, rake included" does not say whether a seller gets the cost difference ΔC, α·ΔC (rake
@@ -26,19 +25,18 @@
  * Changing it is one line in `chargeFor` and needs your word.
  */
 import { ALLOW_NEGATIVE_Q, ETA, EPSILON, K, Q_BAR, requireOpen } from "./constants";
-import { STAKE_ONLY, alphaOf, cOf, impactBound, Lmax, pStar, qStar, type RakePlacement } from "./bounds";
+import { STAKE_ONLY, alphaOf, cOf, impactBound, Lmax, type RakePlacement } from "./bounds";
 import { assertWellFormed, C, logSumExp, premium, prices, type Book } from "./lmsr";
+import { ReserveShortfallError, assertReserveCovers, belowBreakEven, fillShortfall } from "./reserve";
 
 export type RejectionCode =
   | "MALFORMED"
   | "EMPTY_BOOK_SELL"
   | "NEGATIVE_Q"
   | "SKEW_DEPTH"
-  | "PRICE_FLOOR"
-  | "PRICE_FLOOR_SKEWED"
-  | "HARD_CAP_QSTAR"
   | "LOSS_BOUND"
-  | "IMPACT_BOUND";
+  | "IMPACT_BOUND"
+  | "RESERVE_SHORTFALL";
 
 /** A refused fill. Nothing was written. */
 export class EngineRejection extends Error {
@@ -67,6 +65,17 @@ export interface EngineConfig {
   readonly allowNegativeQ?: boolean;
 }
 
+/**
+ * The reserve the caller holds against this market's open positions, read under the same lock as the book. Required:
+ * a fill cannot be checked against S9 without it, so there is no default.
+ */
+export interface ReserveState {
+  /** Funds in the separate reserve contract available to this book. */
+  readonly balance: number;
+  /** Σ shortfall over the positions already open (reserve.ts#requiredReserve). */
+  readonly required: number;
+}
+
 export interface FillResult {
   /** The book after the fill. The input book is untouched. */
   readonly book: Book;
@@ -76,6 +85,12 @@ export interface FillResult {
   readonly priceAfter: number;
   /** The same outcome's price on the S10-skewed book after the fill. */
   readonly skewedPriceAfter: number;
+  /** Reserve this fill adds: max(0, c·Δq − α·ΔC) on a buy, 0 on a sell (the caller releases the closed position). */
+  readonly reserveAdded: number;
+  /** Required reserve after the fill (before any release the caller does for a sell). */
+  readonly reserveRequiredAfter: number;
+  /** p_i after the fill is below p*. An event for the caller to emit, never a refusal (S9). */
+  readonly belowBreakEven: boolean;
 }
 
 function rakeOf(cfg: EngineConfig): RakePlacement {
@@ -104,19 +119,6 @@ export function skewedPrices(q: readonly number[], bi: readonly number[]): numbe
   const x = q.map((qi, j) => qi / bi[j]);
   const lse = logSumExp(x);
   return x.map((xi) => Math.exp(xi - lse));
-}
-
-/** S9 as written: reject if p_i(q + Δq) < c/α. */
-export function checkFloor(pAfter: number, rp: RakePlacement, code: RejectionCode = "PRICE_FLOOR"): void {
-  if (pAfter < pStar(rp)) {
-    throw new EngineRejection(code, `p_i after the fill (${pAfter}) is below the floor p* = c/α (${pStar(rp)})`);
-  }
-}
-
-/** S9 secondary guard: reject if q_i after the fill exceeds q*. */
-export function checkHardCap(qiAfter: number, b: number, n: number, rp: RakePlacement): void {
-  const cap = qStar(b, n, rp);
-  if (qiAfter > cap) throw new EngineRejection("HARD_CAP_QSTAR", `q_i after the fill (${qiAfter}) exceeds q* (${cap})`);
 }
 
 /**
@@ -164,7 +166,7 @@ export function chargeFor(before: Book, after: Book, dq: number, rp: RakePlaceme
  * Apply one fill of Δq shares to outcome i (Δq > 0 buys, Δq < 0 sells). Returns the new book or throws.
  * The input book is never modified.
  */
-export function fill(book: Book, i: number, dq: number, cfg: EngineConfig = {}): FillResult {
+export function fill(book: Book, i: number, dq: number, cfg: EngineConfig, reserve: ReserveState): FillResult {
   try {
     assertWellFormed(book);
   } catch (e) {
@@ -174,6 +176,11 @@ export function fill(book: Book, i: number, dq: number, cfg: EngineConfig = {}):
   if (!Number.isInteger(i) || i < 0 || i >= n) throw new EngineRejection("MALFORMED", `outcome index ${i} out of range`);
   if (!Number.isFinite(dq) || dq === 0) throw new EngineRejection("MALFORMED", "Δq must be finite and non-zero");
   const rp = rakeOf(cfg);
+  for (const [name, v] of [["reserve balance", reserve?.balance], ["required reserve", reserve?.required]] as const) {
+    if (typeof v !== "number" || !Number.isFinite(v) || v < 0) {
+      throw new EngineRejection("MALFORMED", `${name} must be finite and ≥ 0 (S9 cannot be checked without it)`);
+    }
+  }
 
   // S11: a sell on an empty book is refused outright.
   if (dq < 0 && book.q.every((x) => x === 0)) {
@@ -195,19 +202,13 @@ export function fill(book: Book, i: number, dq: number, cfg: EngineConfig = {}):
 
   const after: Book = { q: qAfter, b: book.b };
 
-  // S10: skew before the floor.
+  // S10: skewed depths, used by the impact bound.
   const biBefore = skewedDepths(book.q, book.b, cfg);
   const biAfter = skewedDepths(qAfter, book.b, cfg);
 
-  // S9 on the plain book, then re-checked on the skewed book (S10).
   const pAfter = prices(after)[i];
-  checkFloor(pAfter, rp, "PRICE_FLOOR");
   const pSkewBefore = skewedPrices(book.q, biBefore)[i];
   const pSkewAfter = skewedPrices(qAfter, biAfter)[i];
-  checkFloor(pSkewAfter, rp, "PRICE_FLOOR_SKEWED");
-
-  // S9 secondary guard.
-  checkHardCap(qAfter[i], book.b, n, rp);
 
   // S11 assertion.
   checkLossBound(after, rp);
@@ -215,11 +216,24 @@ export function fill(book: Book, i: number, dq: number, cfg: EngineConfig = {}):
   // S14 impact bound, on the skewed depths.
   checkImpact(pSkewBefore, pSkewAfter, biBefore[i], biAfter[i], cfg);
 
+  // S9: the reserve must cover every open position's shortfall, this fill included.
+  const added = fillShortfall(book, after, dq, rp);
+  const requiredAfter = reserve.required + added;
+  try {
+    assertReserveCovers(reserve.balance, requiredAfter);
+  } catch (e) {
+    if (e instanceof ReserveShortfallError) throw new EngineRejection("RESERVE_SHORTFALL", e.message);
+    throw new EngineRejection("MALFORMED", (e as Error).message);
+  }
+
   return {
     book: after,
     cashToMaker: chargeFor(book, after, dq, rp),
     priceAfter: pAfter,
     skewedPriceAfter: pSkewAfter,
+    reserveAdded: added,
+    reserveRequiredAfter: requiredAfter,
+    belowBreakEven: belowBreakEven(pAfter, rp),
   };
 }
 

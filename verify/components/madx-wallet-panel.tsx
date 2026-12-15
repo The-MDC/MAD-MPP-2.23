@@ -124,14 +124,14 @@ export default function MadxWalletPanel() {
     <div style={{ background: skin.panel, border: `1px solid ${skin.border}`, borderRadius: 16, padding: 18, fontFamily: INSTRUMENT_FONT, color: skin.text }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
         <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 2, color: skin.gold, textTransform: "uppercase" }}>
-          {meta?.label ?? "MADx · Beta"} Wallet
+          {meta?.label ?? "Beta points"} Wallet
         </div>
         <span style={{ fontSize: 7, fontWeight: 900, letterSpacing: 1, textTransform: "uppercase", padding: "2px 6px", borderRadius: 4, color: live ? skin.accent : skin.muted, background: `${live ? skin.accent : skin.muted}18`, border: `1px solid ${live ? skin.accent : skin.muted}40` }}>
           {live ? "live" : "demo"}
         </span>
       </div>
       <div style={{ fontSize: 7, color: skin.muted, marginBottom: 12 }}>
-        {meta?.note ?? "Beta credits — off-chain, redeemable 1:1 for on-chain $MADx at TGE."}
+        {meta?.note ?? "Beta points: off-chain, no cash value, not redeemable for $MADx or anything else."}
       </div>
 
       {/* Balance + tier */}

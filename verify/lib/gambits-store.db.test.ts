@@ -360,5 +360,38 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
       expect(await createOffer(pool, { maker: a, taker: null, marketId: m, side: "YES", stake: 600 })).toMatchObject({ status: "refused" });
       expect(await createOffer(pool, { maker: a, taker: null, marketId: "no_such_market", side: "YES", stake: 5 })).toMatchObject({ status: "refused", reason: "unknown-market" });
     });
+
+    it("refuses to create or accept on a market that is closed, settled or past its close (late-accept gap)", async () => {
+      const a = wallet();
+      const b = wallet();
+      await onboard(pool, a);
+      await onboard(pool, b);
+
+      // Accept after the market closes: the taker's stake is never escrowed.
+      const m1 = await market();
+      const o1 = await createOffer(pool, { maker: a, taker: null, marketId: m1, side: "YES", stake: 40 });
+      if (o1.status !== "ok") throw new Error("setup");
+      await pool.query(`UPDATE markets SET closes_at = now() - interval '1 minute' WHERE id = $1`, [m1]);
+      expect(await acceptOffer(pool, o1.offer.id, b)).toMatchObject({ status: "refused", reason: "market-closed" });
+      expect((await getAccount(pool, b)).balance).toBe(500);
+      expect(await createOffer(pool, { maker: a, taker: null, marketId: m1, side: "YES", stake: 5 })).toMatchObject({ status: "refused", reason: "market-closed" });
+
+      // Accept once the market leaves 'open' (here: resolving): refused the same way.
+      const m2 = await market();
+      const o2 = await createOffer(pool, { maker: a, taker: null, marketId: m2, side: "NO", stake: 40 });
+      if (o2.status !== "ok") throw new Error("setup");
+      const { rows } = await pool.query(`SELECT status FROM markets WHERE id = $1`, [m2]);
+      expect(rows[0].status).toBe("open");
+      await pool.query(`UPDATE markets SET status = 'resolving' WHERE id = $1`, [m2]);
+      expect(await acceptOffer(pool, o2.offer.id, b)).toMatchObject({ status: "refused", reason: "market-closed" });
+      expect((await getAccount(pool, b)).balance).toBe(500);
+
+      // An open market with a future close still takes both.
+      const m3 = await market();
+      await pool.query(`UPDATE markets SET closes_at = now() + interval '1 day' WHERE id = $1`, [m3]);
+      const o3 = await createOffer(pool, { maker: a, taker: null, marketId: m3, side: "YES", stake: 10 });
+      if (o3.status !== "ok") throw new Error("setup");
+      expect((await acceptOffer(pool, o3.offer.id, b)).status).toBe("ok");
+    });
   });
 });

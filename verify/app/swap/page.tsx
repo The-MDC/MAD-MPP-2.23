@@ -165,7 +165,7 @@ function P2PPanel() {
         </div>
       ))}
       <a className="mg-btn-gold" href="/market-plus/p2p" style={{ width: "100%", minHeight: 52, display: "grid", placeItems: "center", textDecoration: "none" }}>P2P challenges are live in beta · open the P2P market</a>
-      <div style={{ fontSize: 10.5, color: MUTED, textAlign: "center" }}>Challenges settle in $MADx beta credits at the flat 1.88%. Token and NFT escrow comes with the contracts.</div>
+      <div style={{ fontSize: 10.5, color: MUTED, textAlign: "center" }}>Challenges settle in beta points (no cash value) at the flat 1.88%. Token and NFT escrow comes with the contracts.</div>
     </section>
   );
 }
