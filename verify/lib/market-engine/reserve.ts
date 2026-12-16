@@ -100,6 +100,20 @@ export function fillShortfall(before: Book, after: Book, dq: number, rp: RakePla
   return Math.max(0, cOf(rp) * dq - alphaOf(rp) * (C(after) - C(before)));
 }
 
+/**
+ * The reserve a sell may release: the shortfall of the units it closes, at the average price those units were bought
+ * at. `fill()` adds nothing on a sell and releases nothing, because it does not know the position's average price;
+ * the caller that keeps positions releases with this. Without it, required reserve only ever grows, and a buy/sell
+ * churn loop inflates it (red-team finding RT-3, 2026-12-16: each round trip costs the churner the rake, so it is a
+ * priced nuisance, not an insolvency, but it can push a market into RESERVE_SHORTFALL refusals).
+ */
+export function sellRelease(unitsClosed: number, positionUnits: number, positionAvgPrice: number, rp: RakePlacement = STAKE_ONLY): number {
+  assertFiniteNonNegative(unitsClosed, "units closed");
+  assertFiniteNonNegative(positionUnits, "position units");
+  if (unitsClosed > positionUnits * (1 + EPSILON)) throw new RangeError(`cannot close ${unitsClosed} units of a ${positionUnits}-unit position`);
+  return Math.min(unitsClosed, positionUnits) * shortfallPerUnit(positionAvgPrice, rp);
+}
+
 /** Average price paid on a buy, ΔC/Δq (before rake). */
 export function averagePrice(before: Book, after: Book, dq: number): number {
   if (!(dq > 0) || !Number.isFinite(dq)) throw new RangeError("averagePrice needs a buy (Δq > 0)");

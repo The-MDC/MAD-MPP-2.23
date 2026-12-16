@@ -199,6 +199,12 @@ export async function settleOffer(pool: Pool, offerId: string, outcome: { winnin
     // market does not have: before this, any typo paid the taker.
     const winningSide = canonicalSide(outcome.winningSide);
     if (!winningSide) throw new Refusal("bad-side");
+    // Red-team RT-6 (2026-12-16): a payout must agree with the market's own recorded result. Before this an operator
+    // could settle a challenge before its market resolved, or on the side the market did not resolve to.
+    const mk = await c.query(`SELECT status, outcome FROM markets WHERE id::text = $1 FOR SHARE`, [o.marketId]);
+    const m = mk.rows[0] as { status?: string; outcome?: string | null } | undefined;
+    if (!m || m.status !== "resolved") throw new Refusal("market-not-resolved");
+    if (!m.outcome || canonicalSide(String(m.outcome)) !== winningSide) throw new Refusal("outcome-mismatch");
     const book = await c.query(`SELECT outcomes FROM market_book WHERE market_id = $1`, [o.marketId]);
     const outcomes: unknown = book.rows[0]?.outcomes;
     if (Array.isArray(outcomes) && outcomes.length > 0 && !outcomes.some((x) => canonicalSide(String(x)) === winningSide)) {

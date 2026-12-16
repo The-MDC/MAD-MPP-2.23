@@ -322,6 +322,13 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
       expect((await acceptOffer(pool, made.offer.id, b)).status).toBe("ok");
       expect((await getAccount(pool, b)).balance).toBe(400);
 
+      // RT-6: no payout before the market resolves, and none on the side it did not resolve to.
+      expect(await settleOffer(pool, made.offer.id, { winningSide: "YES" })).toMatchObject({ status: "refused", reason: "market-not-resolved" });
+      await pool.query(`UPDATE markets SET status = 'resolved', outcome = 'YES' WHERE id = $1`, [m]);
+      expect(await settleOffer(pool, made.offer.id, { winningSide: "NO" })).toMatchObject({ status: "refused", reason: "outcome-mismatch" });
+      expect((await getAccount(pool, a)).balance).toBe(400);
+      expect((await getAccount(pool, b)).balance).toBe(400);
+
       const settled = await settleOffer(pool, made.offer.id, { winningSide: "YES" });
       expect(settled).toMatchObject({ status: "ok", offer: { status: "settled", winner: a, rake: 3.76 } });
       expect((await getAccount(pool, a)).balance).toBe(596.24);
@@ -405,6 +412,19 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
       await pool.query(`UPDATE markets SET status = 'resolving' WHERE id = $1`, [m2]);
       expect(await acceptOffer(pool, o2.offer.id, b)).toMatchObject({ status: "refused", reason: "market-closed" });
       expect((await getAccount(pool, b)).balance).toBe(500);
+
+      // RT-7: two takers race for one open offer. The row lock lets exactly one in; the loser's stake is never taken.
+      const m4 = await market();
+      const c1 = wallet();
+      const c2 = wallet();
+      await onboard(pool, c1);
+      await onboard(pool, c2);
+      const o4 = await createOffer(pool, { maker: a, taker: null, marketId: m4, side: "YES", stake: 25 });
+      if (o4.status !== "ok") throw new Error("setup");
+      const race = await Promise.all([acceptOffer(pool, o4.offer.id, c1), acceptOffer(pool, o4.offer.id, c2)]);
+      expect(race.filter((x) => x?.status === "ok")).toHaveLength(1);
+      const balances = [(await getAccount(pool, c1)).balance, (await getAccount(pool, c2)).balance].sort();
+      expect(balances).toEqual([475, 500]);
 
       // An open market with a future close still takes both.
       const m3 = await market();

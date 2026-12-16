@@ -155,3 +155,32 @@ export function qMaxForMove(delta: number, k: number): number {
   if (!(delta > 0) || !(k > 0)) throw new RangeError("Q_max needs Δ > 0 and k > 0");
   return (4 * delta * k) / SIGMA_MAX;
 }
+
+/**
+ * R1 (priced manipulation, 2026-12-16). Manipulation of an LMSR book is not prevented, it is PRICED. On a binary book,
+ * buying outcome i from price p0 to p1 > p0 costs (before rake)
+ *
+ *   ΔC = b · ln((1 − p0)/(1 − p1))       and needs   Δq = b · [logit(p1) − logit(p0)]   shares.
+ *
+ * Both are known before the trade. The maker's worst case on the resulting book stays inside L_max(b, n) because every
+ * such fill still passes the S11 loss check and the S9 reserve check, and a single fill is further capped by the S14
+ * impact bound. Selling back unwinds at the same curve, so a round trip costs the manipulator at least the rake.
+ * Exact for n = 2; for n > 2 it is the cost when the other outcomes keep their relative weights (moving one outcome
+ * against the rest), which is how a single-outcome fill moves an LMSR book.
+ */
+export function costToMove(b: number, p0: number, p1: number): number {
+  assertPriceMove(b, p0, p1);
+  return b * Math.log((1 - p0) / (1 - p1));
+}
+
+/** Shares of one outcome needed to move its price from p0 to p1 on a binary LMSR book: b·(logit p1 − logit p0). */
+export function sharesToMove(b: number, p0: number, p1: number): number {
+  assertPriceMove(b, p0, p1);
+  const logit = (p: number) => Math.log(p / (1 - p));
+  return b * (logit(p1) - logit(p0));
+}
+
+function assertPriceMove(b: number, p0: number, p1: number): void {
+  if (!(b > 0) || !Number.isFinite(b)) throw new RangeError("b must be finite and > 0");
+  for (const p of [p0, p1]) if (!(p > 0 && p < 1)) throw new RangeError(`price must be in (0, 1), got ${p}`);
+}

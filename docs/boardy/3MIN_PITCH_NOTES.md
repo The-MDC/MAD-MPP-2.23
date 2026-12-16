@@ -211,7 +211,7 @@ or a Triple 8 Golden Ticket. Community + DAO takes 28.8% of the **net** (after t
 
 | Tier | Gate | Creator | Community + DAO | Protocol |
 |---|---|---|---|---|
-| **Everyone** (28.8%) | default | $5.41 | $3.86 | **$9.54** |
+| **Everyone** (28.8%) | default | $5.41 | $3.86 | **$9.53** |
 | **25K+ followers** (40%) | 25,000+ followers | $7.52 | $3.25 | **$8.03** |
 | **VIP seat / Triple 8 Golden Ticket** (60%) | 4,888 VIP seats, or a Triple 8 Golden Ticket | $11.28 | $2.17 | **$5.35** |
 | Platform-made market | — | $0 | $5.41 | **$13.39** |
