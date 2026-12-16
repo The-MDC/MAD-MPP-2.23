@@ -35,6 +35,13 @@ export const SIGMA_MIN = 0.09;
 /** σ_max, the upper edge of the σ band. σ_max/4 = 0.17 is the constant in the S14 impact bound. */
 export const SIGMA_MAX = 0.68;
 
+/*
+ * Fix 3 (Boardy F3), DECIDED 2026-12-16 by Nick (option 1): the σ clamp is a SAFETY RAIL ONLY, not a load-bearing
+ * part of the pricing. Reasoning: α + β = 0.05 + 0.9 = 0.95 < 1, so the GARCH variance is stationary and mean-reverts;
+ * long-run σ = √(ω/(1 − α − β)) = √0.017 ≈ 0.130, inside the band, so the [0.09, 0.68] edges rarely bind. The clamp
+ * acts on σ, not σ². No code changed for this decision; `assertGarchStationary` keeps α + β < 1 enforced.
+ */
+
 /* ── S19. Correlated flow ─────────────────────────────────────────────────────────────────────────────────── */
 
 /** λ = 1.099 = ln 3, the uncorrected value-of-information constant. Use λ_eff(κ) = λ·(1 − κ) instead (S19). */
