@@ -219,7 +219,8 @@ const PINNED_LEDGER_ROUTES = new Set([
   "app/api/v1/madx/claim/route.ts",
   "app/api/v1/madx/stake/route.ts",
   "app/api/v1/madx/unstake/route.ts",
-  "app/api/v1/madx/transfer/route.ts",
+  // app/api/v1/madx/transfer/route.ts is NOT pinned: beta points are not transferable (founder, 2026-12-15), so the
+  // route refuses every call and moves nothing.
   "app/api/v1/markets/[id]/swap/route.ts",
   "app/api/v1/cards/open-pack/route.ts",
   "app/api/v1/perps/convict/route.ts",

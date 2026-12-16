@@ -43,7 +43,7 @@ FONT = '<w:rFonts w:ascii="Arial" w:cs="Arial" w:eastAsia="Arial" w:hAnsi="Arial
 CANONICAL_CONSTANTS = ("table", [
     ["Constant", "Value", "Code home"],
     ["Platform fee", "1.88% (FEE_BPS 188)", "PLATFORM.FEE_BPS"],
-    ["Creator ladder", "28.8% User · 40% MinorCreator · 60% CR8TR", "CREATOR_LADDER"],
+    ["Creator profit share", "28.8% everyone · 40% at 25K+ followers · 60% VIP seat or Triple 8 Golden Ticket", "creatorShareBps"],
     ["Community share", "28.8% (COMMUNITY_SHARE_BPS 2880)", "PLATFORM.COMMUNITY_SHARE_BPS"],
     ["Shield recovery", "28.8% std · 40% ceiling · 60% VIP", "SHIELD_RECOVERY_PCT / _PREMIUM_PCT / _WHALE_PCT"],
     ["Shield premium band", "2%–4% of stake · safety margin 0.35", "SHIELD_PREMIUM_MIN/MAX · SHIELD_SAFETY_MARGIN"],

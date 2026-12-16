@@ -12,8 +12,8 @@
  * analogue for this at all; it is the class of market that distinguishes the
  * platform from a straight event exchange.
  *
- * The creator-ladder rung is shown because conviction markets are the ones
- * creators earn against (28.8 → 40 → 60%).
+ * The creator share is shown because conviction markets are the ones creators
+ * earn against (28.8% everyone · 40% at 25K+ followers · 60% VIP or Triple 8).
  */
 import React from "react";
 import {
@@ -75,7 +75,7 @@ export function ConvictionCard({
         ]}
       />
 
-      <TapeStrip plate={{ label: "Ladder", value: CANON.creatorLadder, sub: "creator share" }}>
+      <TapeStrip plate={{ label: "Creator", value: CANON.creatorLadder, sub: "share by tier" }}>
         <span style={{ display: "flex", alignItems: "center", height: "100%", padding: "0 8px", gap: 10 }}>
           <span style={{ ...TYPE.tapeMetric, color: mix(ROLE.c, 80, ROLE.text), whiteSpace: "nowrap" }}>
             Held {held}%

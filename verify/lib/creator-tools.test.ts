@@ -4,7 +4,7 @@ import {
   ownVolumeOn, parseSnapshot, questionHints, shareMessage, sinceLastLook, snapshotOf, titleSimilarity,
   type CreateDraft,
 } from "./creator-tools";
-import { CREATOR_LADDER, PLATFORM, splitFee } from "./gambit-game-math";
+import { CREATOR_SHARE_BASE_BPS, PLATFORM, splitFee } from "./gambit-game-math";
 import type { OMMarket } from "./open-markets";
 
 const NOW = Date.UTC(2026, 11, 13, 12, 0, 0);
@@ -25,7 +25,7 @@ describe("creatorDashboard", () => {
     const out = creatorDashboard({
       markets: [m], createdIds: ["a"], positions: [{ marketId: "a", stake: 1_000 }], closed: [],
     });
-    const rung = CREATOR_LADDER[0];
+    const rung = { shareBps: CREATOR_SHARE_BASE_BPS };
     expect(out.rung.shareBps).toBe(rung.shareBps);
     expect(out.rows[0].ownVolume).toBe(1_000);
     expect(out.rows[0].earnedFromOthers).toBeCloseTo(splitFee(9_000, rung.shareBps).creatorCut, 10);
@@ -52,15 +52,14 @@ describe("creatorDashboard", () => {
     expect(out.rows[0].earnedFromOthers).toBe(0);
   });
 
-  it("names the next rung and what is left to reach it, and stops at the top traction rung", () => {
-    const start = creatorDashboard({ markets: [], createdIds: [], positions: [], closed: [], tractionedMarkets: 5 });
-    expect(start.next?.status).toBe(CREATOR_LADDER[1].status);
-    expect(start.next?.marketsToGo).toBe(CREATOR_LADDER[1].unlockMarkets - 5);
-    const top = creatorDashboard({
-      markets: [], createdIds: [], positions: [], closed: [],
-      tractionedMarkets: CREATOR_LADDER[2].unlockMarkets, followers: CREATOR_LADDER[2].unlockFollowers,
-    });
-    expect(top.rung.status).toBe(CREATOR_LADDER[2].status);
+  it("pays by followers (2026-12-15): 28.8% under 25,000, 40% from 25,000, whatever the traction", () => {
+    const start = creatorDashboard({ markets: [], createdIds: [], positions: [], closed: [], tractionedMarkets: 40, followers: 1_000 });
+    expect(start.rung.status).toBe("CR8TR"); // status still comes from traction (40 markets, followers ≥ 888)
+    expect(start.rung.shareBps).toBe(2880);
+    expect(start.next?.shareBps).toBe(4000);
+    expect(start.next?.followersToGo).toBe(24_000);
+    const top = creatorDashboard({ markets: [], createdIds: [], positions: [], closed: [], tractionedMarkets: 0, followers: 25_000 });
+    expect(top.rung.shareBps).toBe(4000);
     expect(top.next).toBeNull();
   });
 

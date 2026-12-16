@@ -2,13 +2,19 @@
  * The P2P market: head-to-head challenges between two profiles on one market's outcome (sql/0031). Server only.
  *
  * P2P is an extension of Market+ and its own feature: Market+ is the one venue for every digital asset; P2P is the
- * person-to-person corner of it. Stakes are $MADx and move only through the one ledger (lib/madx-web2.ts):
+ * person-to-person corner of it. Stakes are beta points (no cash value; not $MADx, decided 2026-12-15) and move only through the one ledger
+ * (lib/madx-web2.ts):
  *   create  -> the maker's stake is escrowed (escrowWithin)
  *   accept  -> the taker's equal stake is escrowed; within 48 hours of creation
  *   cancel  -> an open offer's maker gets the stake back (releaseWithin)
  *   expire  -> an open offer past 48 hours is refunded the same way
  *   settle  -> the winner gets both stakes less the platform's 1.88% rake on the pot; a void refunds both in full
  * Every step holds the offer row FOR UPDATE, so no stake is escrowed or released twice.
+ *
+ * Create and accept also hold the market row FOR SHARE and refuse a market that is not open or is past its close
+ * (`marketGate`), the same test the book uses for a fill (lib/market-book.ts). Before this, an offer could be accepted
+ * after the market had closed or settled, when the result was already known (the late-accept gap). A market with no
+ * close time stays open to both, exactly as it does for the book: setting closes_at on every market closes that gap too.
  */
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
@@ -73,6 +79,19 @@ class Refusal extends Error {
   }
 }
 
+/**
+ * The market check shared by create and accept: refuse an unknown market, and one that is not open or is past its
+ * close. FOR SHARE makes a settlement in flight finish first, so no stake lands after the market's result.
+ */
+export async function marketGate(c: PoolClient, marketId: string): Promise<"ok" | "unknown-market" | "market-closed"> {
+  const m = await c.query(
+    `SELECT (status <> 'open' OR (closes_at IS NOT NULL AND closes_at <= now())) AS shut FROM markets WHERE id::text = $1 FOR SHARE`,
+    [marketId],
+  );
+  if ((m.rowCount ?? 0) === 0) return "unknown-market";
+  return (m.rows[0] as { shut: boolean }).shut ? "market-closed" : "ok";
+}
+
 export type OfferResult = { status: "ok"; offer: Offer } | { status: "refused"; reason: P2PProblem | string } | { status: "not-found" };
 
 const run = async (pool: Pool, fn: (c: PoolClient) => Promise<Offer | null>): Promise<OfferResult> => {
@@ -95,8 +114,8 @@ export async function createOffer(
   const stake = Math.round(Number(i.stake) * 1e6) / 1e6;
   const taker = i.taker ? i.taker.toLowerCase() : null;
   return run(pool, async (c) => {
-    const m = await c.query(`SELECT 1 FROM markets WHERE id::text = $1`, [String(i.marketId)]);
-    if ((m.rowCount ?? 0) === 0) throw new Refusal("unknown-market");
+    const gate = await marketGate(c, String(i.marketId));
+    if (gate !== "ok") throw new Refusal(gate);
     const id = randomUUID();
     if (!(await escrowWithin(c, maker, stake, `p2p escrow ${id} (maker)`))) throw new Refusal("insufficient-balance");
     const { rows } = await c.query(
@@ -118,6 +137,8 @@ export async function acceptOffer(pool: Pool, offerId: string, takerIn: string):
     if (new Date(o.expiresAt).getTime() <= Date.now()) throw new Refusal("offer expired");
     if (o.maker === taker) throw new Refusal("self-challenge");
     if (o.taker && o.taker !== taker) throw new Refusal("this challenge is addressed to someone else");
+    const gate = await marketGate(c, o.marketId);
+    if (gate !== "ok") throw new Refusal(gate);
     if (!(await escrowWithin(c, taker, o.stake, `p2p escrow ${o.id} (taker)`))) throw new Refusal("insufficient-balance");
     const upd = await c.query(
       `UPDATE p2p_offers SET status = 'accepted', accepted_by = $2, accepted_at = now() WHERE id = $1 RETURNING *`,
@@ -178,6 +199,12 @@ export async function settleOffer(pool: Pool, offerId: string, outcome: { winnin
     // market does not have: before this, any typo paid the taker.
     const winningSide = canonicalSide(outcome.winningSide);
     if (!winningSide) throw new Refusal("bad-side");
+    // Red-team RT-6 (2026-12-16): a payout must agree with the market's own recorded result. Before this an operator
+    // could settle a challenge before its market resolved, or on the side the market did not resolve to.
+    const mk = await c.query(`SELECT status, outcome FROM markets WHERE id::text = $1 FOR SHARE`, [o.marketId]);
+    const m = mk.rows[0] as { status?: string; outcome?: string | null } | undefined;
+    if (!m || m.status !== "resolved") throw new Refusal("market-not-resolved");
+    if (!m.outcome || canonicalSide(String(m.outcome)) !== winningSide) throw new Refusal("outcome-mismatch");
     const book = await c.query(`SELECT outcomes FROM market_book WHERE market_id = $1`, [o.marketId]);
     const outcomes: unknown = book.rows[0]?.outcomes;
     if (Array.isArray(outcomes) && outcomes.length > 0 && !outcomes.some((x) => canonicalSide(String(x)) === winningSide)) {

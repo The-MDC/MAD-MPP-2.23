@@ -193,18 +193,17 @@ export async function priceHistoryFor(
 }
 
 /*
- * TODO(Nick): $MADx is not a stake currency (custody spec item 4), but this beta
- * book still debits the off-chain $MADx ledger (spendWithin, lib/madx-web2.ts) for
- * every fill. The USDC path is lib/plays/play-order.ts -> PlayRouter -> PlayVault.
- * When the vaults ship: (a) switch ledger fills off, so every real-money play goes
- * through PlayRouter; or (b) keep ledger fills as a points-only practice mode that
- * never touches money, renamed so nothing calls it a stake.
+ * DECIDED 2026-12-15 (Nick): the beta is a points beta. $MADx is not a stake currency
+ * (custody spec item 4), and the ledger this book debits (spendWithin, lib/madx-web2.ts)
+ * now holds beta points with no cash value, redeemable for nothing. Fills here are a
+ * points-only practice mode that never touches money. Real-money plays go through
+ * lib/plays/play-order.ts -> PlayRouter -> PlayVault when the vaults ship.
  */
 export interface FillInput {
   marketId: string;
   walletAddress: string;
   outcomeIndex: number;
-  /** Gross $MADx the buyer pays, fee inclusive. */
+  /** Gross beta points the buyer pays, fee inclusive (no cash value; not $MADx). */
   spend: number;
   /** The creator's CREATOR_LADDER rung. Splits the fee; never changes the price. */
   creatorShareBps?: number;

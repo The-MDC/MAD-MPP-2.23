@@ -17,7 +17,7 @@
  * named source, unique-trader bonuses that exclude your own trades) and the usual draft-autosave
  * failure list; the code is written here, nothing is copied.
  */
-import { CREATOR_LADDER, PLATFORM, creatorStatus, splitFee } from "./gambit-game-math";
+import { CREATOR_SHARE_FOLLOWING_BPS, CREATOR_SHARE_FOLLOWING_MIN, PLATFORM, creatorShareBps, creatorStatus, splitFee } from "./gambit-game-math";
 import type { OMMarket, OMPosition } from "./open-markets";
 
 /* ── Earnings ────────────────────────────────────────────────────────────── */
@@ -53,7 +53,7 @@ export interface CreatorDashboard {
   rows: CreatorMarketRow[];
   totals: { markets: number; volume: number; traders: number; earnedFromOthers: number; earnedFromSelf: number };
   rung: { status: string; shareBps: number };
-  /** The next ladder rung and how far away it is, or null at the top traction rung. */
+  /** The next profit-share step (40% at 25,000 followers) and how far away it is, or null once reached. */
   next: { status: string; shareBps: number; marketsToGo: number; followersToGo: number } | null;
 }
 
@@ -86,7 +86,8 @@ export function creatorDashboard(input: {
 }): CreatorDashboard {
   const tractioned = Math.max(0, input.tractionedMarkets ?? 0);
   const followers = Math.max(0, input.followers ?? 0);
-  const rung = creatorStatus(tractioned, followers);
+  // Status comes from the traction ladder; pay comes from the 2026-12-15 share rule (followers, VIP, Triple 8).
+  const rung = { status: creatorStatus(tractioned, followers).status, shareBps: creatorShareBps({ followers }) };
   const mine = input.markets.filter((m) => input.createdIds.indexOf(m.id) !== -1 && m.origin === "open");
 
   const rows: CreatorMarketRow[] = mine.map((m) => {
@@ -113,8 +114,6 @@ export function creatorDashboard(input: {
   });
   rows.sort((a, b) => b.earnedFromOthers + b.earnedFromSelf - (a.earnedFromOthers + a.earnedFromSelf) || b.createdAt - a.createdAt);
 
-  const idx = CREATOR_LADDER.findIndex((r) => r.status === rung.status);
-  const up = idx >= 0 && idx < CREATOR_LADDER.length - 1 ? CREATOR_LADDER[idx + 1] : null;
   return {
     rows,
     totals: {
@@ -125,14 +124,15 @@ export function creatorDashboard(input: {
       earnedFromSelf: rows.reduce((a, r) => a + r.earnedFromSelf, 0),
     },
     rung: { status: rung.status, shareBps: rung.shareBps },
-    next: up
-      ? {
-          status: up.status,
-          shareBps: up.shareBps,
-          marketsToGo: Math.max(0, up.unlockMarkets - tractioned),
-          followersToGo: Math.max(0, up.unlockFollowers - followers),
-        }
-      : null,
+    next:
+      rung.shareBps < CREATOR_SHARE_FOLLOWING_BPS
+        ? {
+            status: "25K+ following",
+            shareBps: CREATOR_SHARE_FOLLOWING_BPS,
+            marketsToGo: 0,
+            followersToGo: Math.max(0, CREATOR_SHARE_FOLLOWING_MIN - followers),
+          }
+        : null,
   };
 }
 

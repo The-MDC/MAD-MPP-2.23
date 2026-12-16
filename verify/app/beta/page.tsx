@@ -59,7 +59,7 @@ export default function BetaGate() {
         <SignupCard />
 
         <div style={{ display: "flex", gap: 8 }}>
-          {[["1.88%", "flat fee"], ["28.8→40%", "creator share"], ["992", "card deck"]].map(([v, k]) => (
+          {[["1.88%", "flat fee"], ["28.8–60%", "creator share"], ["992", "card deck"]].map(([v, k]) => (
             <div key={k} className="mg-tile" style={{ flex: 1, padding: "10px 8px", textAlign: "center" }}>
               <div style={{ fontFamily: "ui-monospace, monospace", fontWeight: 800, fontSize: 15, color: GOLD }}>{v}</div>
               <div style={{ fontSize: 9.5, letterSpacing: 1, textTransform: "uppercase", color: MUTED, marginTop: 2 }}>{k}</div>

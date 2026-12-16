@@ -322,6 +322,13 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
       expect((await acceptOffer(pool, made.offer.id, b)).status).toBe("ok");
       expect((await getAccount(pool, b)).balance).toBe(400);
 
+      // RT-6: no payout before the market resolves, and none on the side it did not resolve to.
+      expect(await settleOffer(pool, made.offer.id, { winningSide: "YES" })).toMatchObject({ status: "refused", reason: "market-not-resolved" });
+      await pool.query(`UPDATE markets SET status = 'resolved', outcome = 'YES' WHERE id = $1`, [m]);
+      expect(await settleOffer(pool, made.offer.id, { winningSide: "NO" })).toMatchObject({ status: "refused", reason: "outcome-mismatch" });
+      expect((await getAccount(pool, a)).balance).toBe(400);
+      expect((await getAccount(pool, b)).balance).toBe(400);
+
       const settled = await settleOffer(pool, made.offer.id, { winningSide: "YES" });
       expect(settled).toMatchObject({ status: "ok", offer: { status: "settled", winner: a, rake: 3.76 } });
       expect((await getAccount(pool, a)).balance).toBe(596.24);
@@ -359,6 +366,72 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
 
       expect(await createOffer(pool, { maker: a, taker: null, marketId: m, side: "YES", stake: 600 })).toMatchObject({ status: "refused" });
       expect(await createOffer(pool, { maker: a, taker: null, marketId: "no_such_market", side: "YES", stake: 5 })).toMatchObject({ status: "refused", reason: "unknown-market" });
+    });
+
+    it("migrations 0034 + 0035: a bet is born pending and leaves pending exactly once", async () => {
+      const m = await market();
+      const w = wallet();
+      const ins = (status?: string) =>
+        pool.query(
+          status
+            ? `INSERT INTO bets (market_id, wallet_address, side, amount, odds_at_bet, status) VALUES ($1, $2, 'YES', 1, 2, $3) RETURNING id`
+            : `INSERT INTO bets (market_id, wallet_address, side, amount, odds_at_bet) VALUES ($1, $2, 'YES', 1, 2) RETURNING id`,
+          status ? [m, w, status] : [m, w],
+        );
+      await expect(ins("won")).rejects.toThrow(/created pending/);
+      const { rows } = await ins();
+      const id = rows[0].id;
+      await pool.query(`UPDATE bets SET status = 'won' WHERE id = $1`, [id]);
+      const after = await pool.query(`SELECT settled_at FROM bets WHERE id = $1`, [id]);
+      expect(after.rows[0].settled_at).not.toBeNull();
+      await expect(pool.query(`UPDATE bets SET status = 'lost' WHERE id = $1`, [id])).rejects.toThrow(/already settled/);
+      await expect(pool.query(`UPDATE bets SET status = 'paid' WHERE id = $1`, [id])).rejects.toThrow();
+    });
+
+    it("refuses to create or accept on a market that is closed, settled or past its close (late-accept gap)", async () => {
+      const a = wallet();
+      const b = wallet();
+      await onboard(pool, a);
+      await onboard(pool, b);
+
+      // Accept after the market closes: the taker's stake is never escrowed.
+      const m1 = await market();
+      const o1 = await createOffer(pool, { maker: a, taker: null, marketId: m1, side: "YES", stake: 40 });
+      if (o1.status !== "ok") throw new Error("setup");
+      await pool.query(`UPDATE markets SET closes_at = now() - interval '1 minute' WHERE id = $1`, [m1]);
+      expect(await acceptOffer(pool, o1.offer.id, b)).toMatchObject({ status: "refused", reason: "market-closed" });
+      expect((await getAccount(pool, b)).balance).toBe(500);
+      expect(await createOffer(pool, { maker: a, taker: null, marketId: m1, side: "YES", stake: 5 })).toMatchObject({ status: "refused", reason: "market-closed" });
+
+      // Accept once the market leaves 'open' (here: resolving): refused the same way.
+      const m2 = await market();
+      const o2 = await createOffer(pool, { maker: a, taker: null, marketId: m2, side: "NO", stake: 40 });
+      if (o2.status !== "ok") throw new Error("setup");
+      const { rows } = await pool.query(`SELECT status FROM markets WHERE id = $1`, [m2]);
+      expect(rows[0].status).toBe("open");
+      await pool.query(`UPDATE markets SET status = 'resolving' WHERE id = $1`, [m2]);
+      expect(await acceptOffer(pool, o2.offer.id, b)).toMatchObject({ status: "refused", reason: "market-closed" });
+      expect((await getAccount(pool, b)).balance).toBe(500);
+
+      // RT-7: two takers race for one open offer. The row lock lets exactly one in; the loser's stake is never taken.
+      const m4 = await market();
+      const c1 = wallet();
+      const c2 = wallet();
+      await onboard(pool, c1);
+      await onboard(pool, c2);
+      const o4 = await createOffer(pool, { maker: a, taker: null, marketId: m4, side: "YES", stake: 25 });
+      if (o4.status !== "ok") throw new Error("setup");
+      const race = await Promise.all([acceptOffer(pool, o4.offer.id, c1), acceptOffer(pool, o4.offer.id, c2)]);
+      expect(race.filter((x) => x?.status === "ok")).toHaveLength(1);
+      const balances = [(await getAccount(pool, c1)).balance, (await getAccount(pool, c2)).balance].sort();
+      expect(balances).toEqual([475, 500]);
+
+      // An open market with a future close still takes both.
+      const m3 = await market();
+      await pool.query(`UPDATE markets SET closes_at = now() + interval '1 day' WHERE id = $1`, [m3]);
+      const o3 = await createOffer(pool, { maker: a, taker: null, marketId: m3, side: "YES", stake: 10 });
+      if (o3.status !== "ok") throw new Error("setup");
+      expect((await acceptOffer(pool, o3.offer.id, b)).status).toBe("ok");
     });
   });
 });

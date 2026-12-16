@@ -39,7 +39,7 @@ current before any deck states either the mechanism or the supply figure. Low-pr
 cosmetic: consider setting the contract's on-chain name/symbol metadata so explorers show
 "MADx"/"MADDEX" instead of the generic "MyToken."
 
-**R2. The creator-share model is the 3-rung ladder (28.8% → 40% → 60%), not a flat 40%.**
+**R2. The creator-share model is three tiers (28.8% everyone · 40% at 25K+ followers · 60% VIP seat or Triple 8 Golden Ticket), not a flat 40%.** *Revised 2026-12-15 by the founder; the traction ladder described below no longer sets the share (`creatorShareBps` does).*
 `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html` states this was "resolved" to a flat 40% with no range, and
 explicitly retracts an earlier ladder hypothesis as wrong. That resolution is itself now stale:
 `CREATOR_LADDER` in `verify/lib/gambit-game-math.ts:67-71` implements the exact 3-rung ladder,

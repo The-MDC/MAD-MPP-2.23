@@ -4,15 +4,13 @@ import {
   OpenConstantError,
   STAKE_ONLY,
   alphaOf,
-  checkFloor,
-  checkHardCap,
   checkImpact,
   checkLossBound,
   chargeFor,
   fill,
   impactBound,
   pStar,
-  qStar,
+  type ReserveState,
   skewedDepths,
   skewedPrices,
   type Book,
@@ -22,6 +20,8 @@ import {
 const b = 1200;
 /** Every OPEN value supplied explicitly, so the tests exercise the gate rather than the open-constant refusal. */
 const CFG: EngineConfig = { k: 156, eta: 0, qBar: 1000, allowNegativeQ: false };
+/** A reserve large enough that S9 never binds, for tests of the other checks. */
+const RES: ReserveState = { balance: 1e12, required: 0 };
 
 function rejectionCode(f: () => unknown): string | undefined {
   try {
@@ -36,22 +36,22 @@ function rejectionCode(f: () => unknown): string | undefined {
 
 describe("open constants fail closed", () => {
   it("a fill with no k, η, q̄ supplied throws OpenConstantError instead of guessing", () => {
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 10))).toBe("OPEN:ETA");
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 10, { eta: 0 }))).toBe("OPEN:Q_BAR");
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 10, {}, RES))).toBe("OPEN:ETA");
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 10, { eta: 0 }, RES))).toBe("OPEN:Q_BAR");
   });
 
   it("a fill that would leave q_i < 0 throws OpenConstantError while the negative-q question is open", () => {
-    expect(rejectionCode(() => fill({ q: [10, 0], b }, 0, -20, { k: 156, eta: 0, qBar: 1000 }))).toBe("OPEN:ALLOW_NEGATIVE_Q");
+    expect(rejectionCode(() => fill({ q: [10, 0], b }, 0, -20, { k: 156, eta: 0, qBar: 1000 }, RES))).toBe("OPEN:ALLOW_NEGATIVE_Q");
   });
 });
 
 describe("S11 sells", () => {
   it("a sell on an empty book is refused outright", () => {
-    expect(rejectionCode(() => fill({ q: [0, 0, 0], b }, 1, -5, CFG))).toBe("EMPTY_BOOK_SELL");
+    expect(rejectionCode(() => fill({ q: [0, 0, 0], b }, 1, -5, CFG, RES))).toBe("EMPTY_BOOK_SELL");
   });
 
   it("a sell below zero is refused when negative inventory is not permitted", () => {
-    expect(rejectionCode(() => fill({ q: [10, 0], b }, 0, -20, CFG))).toBe("NEGATIVE_Q");
+    expect(rejectionCode(() => fill({ q: [10, 0], b }, 0, -20, CFG, RES))).toBe("NEGATIVE_Q");
   });
 
   it("sells route through the same cost function with the sign flipped; the seller gets ΔC (maker keeps the rake)", () => {
@@ -72,28 +72,45 @@ describe("S11 sells", () => {
   });
 });
 
-describe("S9 floor and hard cap", () => {
-  it("the floor rejects p_i(q + Δq) < c/α, exactly as written", () => {
-    expect(rejectionCode(() => checkFloor(pStar() - 1e-12, STAKE_ONLY))).toBe("PRICE_FLOOR");
-    expect(() => checkFloor(pStar(), STAKE_ONLY)).not.toThrow();
-  });
-
-  it("SPEC DEFECT: as written, the floor refuses the first fill on every fresh book (p = 1/n < p*)", () => {
+describe("S9 as decided: a reserve check, not a price bound", () => {
+  it("the first fill on a fresh book is accepted (no floor), and flagged below break-even", () => {
     for (const n of [2, 3, 5, 8]) {
-      expect(rejectionCode(() => fill({ q: new Array(n).fill(0), b }, 0, 1, CFG))).toBe("PRICE_FLOOR");
-      expect(rejectionCode(() => fill({ q: new Array(n).fill(0), b }, 0, 3000, CFG))).toBe("PRICE_FLOOR");
+      const res = fill({ q: new Array(n).fill(0), b }, 0, 100, CFG, RES);
+      expect(res.priceAfter).toBeLessThan(pStar());
+      expect(res.belowBreakEven).toBe(true);
     }
   });
 
-  it("SPEC DEFECT: with the floor and the q* cap together, a buy past q* hits the cap and a buy short of it hits the floor", () => {
-    const qs = qStar(b, 2);
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, qs + 1, { ...CFG, k: 1e9 }))).toBe("HARD_CAP_QSTAR");
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, qs - 1, { ...CFG, k: 1e9 }))).toBe("PRICE_FLOOR");
+  it("a buy past q* is accepted (no cap at q*), and stops adding reserve once it is above p*", () => {
+    const res = fill({ q: [0, 0], b }, 0, 6000, { ...CFG, k: 1e-6 }, RES);
+    expect(res.priceAfter).toBeGreaterThan(pStar());
+    expect(res.belowBreakEven).toBe(false);
+    const more = fill(res.book, 0, 500, { ...CFG, k: 1e-6 }, RES);
+    expect(more.reserveAdded).toBe(0); // every unit of this fill is bought above p*
   });
 
-  it("the hard cap rejects q_i > q*", () => {
-    expect(rejectionCode(() => checkHardCap(qStar(b, 3) + 1e-6, b, 3, STAKE_ONLY))).toBe("HARD_CAP_QSTAR");
-    expect(() => checkHardCap(qStar(b, 3), b, 3, STAKE_ONLY)).not.toThrow();
+  it("a fill is refused when the reserve would not cover the required total, and writes nothing", () => {
+    const book: Book = { q: [0, 0], b };
+    const snapshot = JSON.stringify(book);
+    const ok = fill(book, 0, 100, CFG, RES);
+    const need = ok.reserveAdded;
+    // 100 units walk the curve from 0.5 up, so the average price is a little above 0.5 and the need a little below 49.06.
+    expect(need).toBeGreaterThan(47);
+    expect(need).toBeLessThan(49.06);
+    expect(() => fill(book, 0, 100, CFG, { balance: need, required: 0 })).not.toThrow();
+    expect(rejectionCode(() => fill(book, 0, 100, CFG, { balance: need * 0.999, required: 0 }))).toBe("RESERVE_SHORTFALL");
+    expect(rejectionCode(() => fill(book, 0, 100, CFG, { balance: 1000, required: 1000 }))).toBe("RESERVE_SHORTFALL");
+    expect(JSON.stringify(book)).toBe(snapshot);
+  });
+
+  it("a sell adds no reserve", () => {
+    const res = fill({ q: [500, 0], b }, 0, -100, CFG, { balance: 0, required: 0 });
+    expect(res.reserveAdded).toBe(0);
+  });
+
+  it("a malformed reserve state is refused, not clamped", () => {
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 10, CFG, { balance: NaN, required: 0 }))).toBe("MALFORMED");
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 10, CFG, { balance: 10, required: -1 }))).toBe("MALFORMED");
   });
 });
 
@@ -117,12 +134,6 @@ describe("S10 inventory skew", () => {
     p.forEach((pi, i) => expect(pi).toBeCloseTo(e[i] / s, 14));
   });
 
-  it("the floor is re-checked against the skewed book", () => {
-    // Positive η lowers b_i for a long outcome, which RAISES its skewed price; a book whose plain price clears the
-    // floor can still fail on the skewed book when η is negative. Both checks run.
-    expect(() => checkFloor(0.99, STAKE_ONLY, "PRICE_FLOOR_SKEWED")).not.toThrow();
-    expect(rejectionCode(() => checkFloor(0.97, STAKE_ONLY, "PRICE_FLOOR_SKEWED"))).toBe("PRICE_FLOOR_SKEWED");
-  });
 });
 
 describe("S14 impact bound at fill time", () => {
@@ -150,16 +161,17 @@ describe("check before write", () => {
   it("a rejected fill leaves the input book untouched", () => {
     const book: Book = { q: [120, 30, 0], b };
     const snapshot = JSON.stringify(book);
-    for (const [i, dq] of [[0, 50], [1, -40], [2, -1], [0, 1e6]] as const) {
-      expect(() => fill(book, i, dq, CFG)).toThrow();
+    const empty = { balance: 0, required: 0 };
+    for (const [i, dq, res] of [[0, 50, empty], [1, -40, RES], [2, -1, RES], [0, 1500, empty]] as const) {
+      expect(() => fill(book, i, dq, CFG, res)).toThrow();
       expect(JSON.stringify(book)).toBe(snapshot);
     }
   });
 
   it("malformed input is refused", () => {
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 2, 1, CFG))).toBe("MALFORMED");
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 0, CFG))).toBe("MALFORMED");
-    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, NaN, CFG))).toBe("MALFORMED");
-    expect(rejectionCode(() => fill({ q: [0], b }, 0, 1, CFG))).toBe("MALFORMED");
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 2, 1, CFG, RES))).toBe("MALFORMED");
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, 0, CFG, RES))).toBe("MALFORMED");
+    expect(rejectionCode(() => fill({ q: [0, 0], b }, 0, NaN, CFG, RES))).toBe("MALFORMED");
+    expect(rejectionCode(() => fill({ q: [0], b }, 0, 1, CFG, RES))).toBe("MALFORMED");
   });
 });

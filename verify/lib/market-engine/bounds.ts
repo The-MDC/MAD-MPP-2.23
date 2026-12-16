@@ -14,13 +14,16 @@
  * SPEC NOTE (S8): the printed q* and L_max use an unsubscripted `p` ("(1−p)", "p·ln"). Read as p* — the derivation only
  * closes that way — and implemented as p*.
  *
- * SPEC NOTE (S6 table): recomputing the n = 2 row from the S6 formula at b = 1,200, r = 0.0188 gives
- * L_max = 734.992…, i.e. 735.0, not the 735.5 the spec prints. The other rows match (1,215.06; 1,823.94; 2,385.92).
+ * RECONCILED (S6 table, 2026-12-15): L_max at b = 1,200, n = 2, r = 0.0188 is 734.99 (734.9921215…). The spec's
+ * printed 735.5 is WRONG. Three independent computations agree on 734.99: the S6 closed form, the S8 general form with
+ * p* = c/α, and L(q*) = q* − (1+r)·S(q*) evaluated directly at q* = b·ln(1/r) = 4,768.68. 735.5 is what the S6 formula
+ * gives at r ≈ 0.01867, so it was most likely computed with a different rake. Quote 734.99 everywhere; never 735.5.
+ * The other rows match (1,215.06; 1,823.94; 2,385.92).
  * The S8 family likewise recomputes to 719.78 (winnings only, spec 719.9) and 727.38 (even split, spec 727.7), and
  * p*(1−p*) = 0.018113 (spec 0.018109). The formulas are implemented exactly; the tests pin the recomputed values and
  * name the printed ones, so the copy can be corrected.
  */
-import { r as RAKE, SIGMA_MAX } from "./constants";
+import { r as RAKE, SIGMA_MAX, SIGMA_MIN } from "./constants";
 import { S } from "./lmsr";
 
 export interface RakePlacement {
@@ -151,4 +154,61 @@ export function impactBound(k: number): number {
 export function qMaxForMove(delta: number, k: number): number {
   if (!(delta > 0) || !(k > 0)) throw new RangeError("Q_max needs Δ > 0 and k > 0");
   return (4 * delta * k) / SIGMA_MAX;
+}
+
+/**
+ * R1 (priced manipulation, 2026-12-16). Manipulation of an LMSR book is not prevented, it is PRICED. On a binary book,
+ * buying outcome i from price p0 to p1 > p0 costs (before rake)
+ *
+ *   ΔC = b · ln((1 − p0)/(1 − p1))       and needs   Δq = b · [logit(p1) − logit(p0)]   shares.
+ *
+ * Both are known before the trade. The maker's worst case on the resulting book stays inside L_max(b, n) because every
+ * such fill still passes the S11 loss check and the S9 reserve check, and a single fill is further capped by the S14
+ * impact bound. Selling back unwinds at the same curve, so a round trip costs the manipulator at least the rake.
+ * Exact for n = 2; for n > 2 it is the cost when the other outcomes keep their relative weights (moving one outcome
+ * against the rest), which is how a single-outcome fill moves an LMSR book.
+ */
+export function costToMove(b: number, p0: number, p1: number): number {
+  assertPriceMove(b, p0, p1);
+  return b * Math.log((1 - p0) / (1 - p1));
+}
+
+/** Shares of one outcome needed to move its price from p0 to p1 on a binary LMSR book: b·(logit p1 − logit p0). */
+export function sharesToMove(b: number, p0: number, p1: number): number {
+  assertPriceMove(b, p0, p1);
+  const logit = (p: number) => Math.log(p / (1 - p));
+  return b * (logit(p1) - logit(p0));
+}
+
+function assertPriceMove(b: number, p0: number, p1: number): void {
+  if (!(b > 0) || !Number.isFinite(b)) throw new RangeError("b must be finite and > 0");
+  for (const p of [p0, p1]) if (!(p > 0 && p < 1)) throw new RangeError(`price must be in (0, 1), got ${p}`);
+}
+
+/* ── Fix 1 (Boardy F1, 2026-12-16): reserve on the widest b a market can reach, not the b in force now ───────── */
+
+/**
+ * The widest depth a market can reach over its life when b = k/σ and σ is clamped to [σ_min, σ_max]: b_sup = k/σ_min.
+ * Liability written while b was wide is not recovered when b narrows later, so every lifetime bound uses b_sup.
+ */
+export function lifetimeDepth(k: number): number {
+  return depthFromSigma(k, SIGMA_MIN);
+}
+
+/**
+ * Per-market reserve floor over the whole life: L_max(b_sup, n). Proof sketch (single-outcome buys from q ≥ 0): each
+ * unit bought at depth b_t ≤ b_sup costs α·p_{b_t}(q) ≥ α·p_{b_sup}(q), so its loss c − α·p is at most the loss it
+ * would have at b_sup; integrating the positive part up to q*(b_sup) gives L_max(b_sup) and nothing past it adds
+ * loss. Sells refund ΔC at the current depth and so add no loss. Fuzzed in market-engine.redteam.test.ts (RT-2).
+ * This is tighter than the gross b_sup·ln n because the rake funds part of the curve.
+ */
+export function reserveFloor(bSup: number, n: number, rp: RakePlacement = STAKE_ONLY): number {
+  return Lmax(bSup, n, rp);
+}
+
+/** Σ over open markets of L_max(b_sup, n): what the separate reserve contract must hold at minimum. */
+export function portfolioReserveFloor(markets: ReadonlyArray<{ bSup: number; n: number }>, rp: RakePlacement = STAKE_ONLY): number {
+  let total = 0;
+  for (const m of markets) total += reserveFloor(m.bSup, m.n, rp);
+  return total;
 }

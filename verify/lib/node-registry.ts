@@ -20,7 +20,7 @@
  * mitigation — never the i-word) · projections Y4 gross fees $16.5M base (modelled) /
  * $0.88B Y4 volume · rarity row matches RARITY_DROP_WEIGHTS.
  */
-import { PLATFORM, STAKING_TIERS, CREATOR_LADDER } from "@/lib/gambit-game-math";
+import { PLATFORM, STAKING_TIERS, CREATOR_SHARE_BASE_BPS, CREATOR_SHARE_FOLLOWING_BPS, VIP_PROFIT_SHARE_BPS } from "@/lib/gambit-game-math";
 
 export type NodeId =
   | "fee-waterfall" | "tokenomics" | "staking" | "shield" | "garch"
@@ -233,18 +233,18 @@ export const NODE_REGISTRY: Record<NodeId, GambitNodeDef> = {
     badge: "CREATE",
     accent: "var(--blood-1)",
     headline: "MINT YOUR OWN MARKET",
-    body: "Anyone can mint a market and earn on it. Traction climbs the Creator Ladder: 12 tractioned markets makes you a MinorCreator; 34 plus 888 followers is full CR8TR status.",
+    body: "Anyone can mint a market and earn on it. Creators earn 28.8% of the fee on their own markets, 40% with 25,000+ followers, and 60% with a VIP seat or a Triple 8 Golden Ticket.",
     live: {
       kind: "bars",
       bars: [
-        { label: "USER 28.8%", value: 28.8 },
-        { label: "MINORCREATOR 40%", value: 40, color: "var(--tier-silver)" },
-        { label: "CR8TR 60%", value: 60, color: "var(--gold)" },
+        { label: "EVERYONE 28.8%", value: 28.8 },
+        { label: "25K+ FOLLOWERS 40%", value: 40, color: "var(--tier-silver)" },
+        { label: "VIP · TRIPLE 8 60%", value: 60, color: "var(--gold)" },
       ],
       unit: "%",
     },
-    stat: `${pct(CREATOR_LADDER[0].shareBps)} → ${pct(CREATOR_LADDER[1].shareBps)} → ${pct(CREATOR_LADDER[2].shareBps)} · your own markets only`,
-    quip: "You call it. You climb to 60%.",
+    stat: `${pct(CREATOR_SHARE_BASE_BPS)} → ${pct(CREATOR_SHARE_FOLLOWING_BPS)} → ${pct(VIP_PROFIT_SHARE_BPS)} · your own markets only`,
+    quip: "You call it. 25K followers takes you to 40%.",
     cta: { label: "Join creator waitlist", kind: "node", target: "beta-gate" },
   },
   "gossip-cop": {

@@ -156,8 +156,8 @@ Point form, for the room *after* the 3 minutes. Every line is tagged with what b
 - **For the player:** the loss has a floor. MAD Shield is opt-in loss mitigation — pay
   **2–4%** of stake and a losing position recovers at your tier's cap. **[LIVE — `shieldPremium`,
   `shieldRecovery`]** Not insurance, not a guarantee — a stop-loss.
-- **For the creator:** you launch the market, you earn the rake on it — up to **60%** of the
-  fee at the top rung. Nobody else in the category pays the person who made the market.
+- **For the creator:** you launch the market, you earn the rake on it — **28.8%** of the
+  fee, **40%** at 25,000+ followers, **60%** with a VIP seat or Triple 8 Golden Ticket. Nobody else in the category pays the person who made the market.
 - **For the platform:** emotional hedging is sticky. That is the retention thesis — and it is
   a **thesis**, not a measurement. Say it that way. **[⚠️ unmeasured]**
 - One line: **conviction, prediction, affliction.** You back a take, you price it continuously,
@@ -205,36 +205,33 @@ Point form, for the room *after* the 3 minutes. Every line is tagged with what b
 
 ## 6 · Unit economics — per **$1,000** of market volume
 
-Gross fee is **$18.80** (1.88%). Where it goes depends on the creator's ladder rung —
-`CREATOR_LADDER` in code, unlocked by traction, not by negotiation:
+Gross fee is **$18.80** (1.88%). Where it goes depends on the creator's share — `creatorShareBps` in
+code (revised 2026-12-15, founder): 28.8% for everyone, 40% at 25,000+ followers, 60% for a VIP seat
+or a Triple 8 Golden Ticket. Community + DAO takes 28.8% of the **net** (after the creator):
 
-| Rung | Unlock | Creator | Community + DAO | Protocol |
+| Tier | Gate | Creator | Community + DAO | Protocol |
 |---|---|---|---|---|
-| **User** (28.8%) | default | $5.41 | $5.41 | **$7.97** |
-| **MinorCreator** (40%) | 12 tractioned markets | $7.52 | $5.41 | **$5.87** |
-| **CR8TR** (60%) | 34 markets + 888 followers | $11.28 | $5.41 | **$2.11** |
+| **Everyone** (28.8%) | default | $5.41 | $3.86 | **$9.53** |
+| **25K+ followers** (40%) | 25,000+ followers | $7.52 | $3.25 | **$8.03** |
+| **VIP seat / Triple 8 Golden Ticket** (60%) | 4,888 VIP seats, or a Triple 8 Golden Ticket | $11.28 | $2.17 | **$5.35** |
 | Platform-made market | — | $0 | $5.41 | **$13.39** |
 
-- **This answers the open question** in `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`: what moves the
-  creator from 40% to 60% is the **ladder**, gated on tractioned markets and followers.
-  `splitFee(volume, creatorShareBps)` takes the rung directly and caps it at 6000 bps.
-- **⚠️ The one number I will not defend yet.** The code applies the 28.8% community share to the
-  **gross** fee; the founder's canonical statement is 28.8% of the **net** (post-creator) share.
-  On a CR8TR market that is the difference between the protocol keeping **$2.11** and **$5.35**
-  per $1,000. **Do not present a protocol take-rate until this is reconciled** — it moves real
-  token flows and needs sign-off, not a patch.
+- **This answers the open question** in `docs/maths/MAD_GAMBIT_MATHS_ENGINE.html`: what moves a
+  creator from 28.8% to 40% is a following of 25,000+; 60% comes only from a VIP seat or a Triple 8
+  Golden Ticket. Tractioned markets no longer move the share. `splitFee(volume, creatorShareBps)`
+  takes the rate directly and caps it at 6000 bps.
+- The community share is computed on the net, as canon says (code corrected 2026-08-27).
 - Honest framing if pressed: *"Creator-made markets are deliberately creator-heavy — that is the
-  wedge. Platform-made markets carry the margin. The exact protocol take at the top rung is
-  being reconciled this week and I am not going to quote you a number I would have to correct."*
+  wedge. Platform-made markets carry the margin."*
 
 ## 7 · Defensibility
 
 - **Economic IP, not code IP.** The bonding curve is public maths. What is not copyable is the
-  **calibrated system**: DL-LMSR + GARCH + a recovery dial + a creator ladder that all have to
+  **calibrated system**: DL-LMSR + GARCH + a recovery dial + a tiered creator share that all have to
   hold together. Constants are tuned; the tuning is the asset.
-- **The creator ladder is the moat that compounds.** A CR8TR needs 34 tractioned markets and 888
-  followers. That history does not port to a competitor. Every rung climbed raises the cost of
-  leaving. **[LIVE]**
+- **The creator share is the moat that compounds.** A creator's following unlocks 40% at 25,000+
+  followers, and 60% is limited to VIP seats and Triple 8 Golden Tickets. That standing does not port
+  to a competitor. **[LIVE in code; seat and ticket registries not built]**
 - **MAD Shield is a capital moat.** A recovery pool with real solvency behaviour is expensive to
   stand up and expensive to copy badly. *(Solvency modelling exists; the "100% across 1,000
   Monte-Carlo scenarios" line needs its assumptions published before it is used as proof.)* **[⚠️]**

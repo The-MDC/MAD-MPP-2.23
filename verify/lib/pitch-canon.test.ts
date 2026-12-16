@@ -8,6 +8,10 @@ import {
   PLATFORM,
   STAKING_TIERS,
   CREATOR_LADDER,
+  CREATOR_SHARE_BASE_BPS,
+  CREATOR_SHARE_FOLLOWING_BPS,
+  CREATOR_SHARE_FOLLOWING_MIN,
+  TRIPLE8_GOLDEN_TICKET_SHARE_BPS,
   VIP_PROFIT_SHARE_BPS,
   VIP_PROFIT_SHARE_SEATS,
   RARITY_DROP_WEIGHTS,
@@ -36,8 +40,11 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 describe("§1 canonical constants", () => {
   it("fee, shares, supply, burn, packs", () => {
     expect(PLATFORM.FEE_BPS).toBe(188);
-    expect(CREATOR_LADDER[0].shareBps).toBe(2880);
-    expect(CREATOR_LADDER[1].shareBps).toBe(4000);
+    expect(CREATOR_SHARE_BASE_BPS).toBe(2880);
+    expect(CREATOR_SHARE_FOLLOWING_BPS).toBe(4000);
+    expect(CREATOR_SHARE_FOLLOWING_MIN).toBe(25_000);
+    expect(TRIPLE8_GOLDEN_TICKET_SHARE_BPS).toBe(6000);
+    expect(CREATOR_LADDER.map((r) => r.status)).toEqual(["User", "MinorCreator", "CR8TR"]);
     expect(VIP_PROFIT_SHARE_BPS).toBe(6000);
     expect(VIP_PROFIT_SHARE_SEATS).toBe(4888);
     expect(PLATFORM.COMMUNITY_SHARE_BPS).toBe(2880);

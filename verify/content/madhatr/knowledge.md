@@ -122,17 +122,17 @@ Facts:
 Keywords: creator, creators, earn, earnings, make money, revenue share, payout, cut, open a market, create a market, mint, ladder, vip, rung
 
 Say:
-- Open a market and you take a cut of the fee on every trade on it. It starts at 28.8% of the fee and climbs to 40% as your markets gain traction: twelve tractioned markets gets you to 40%. The steps in between are still being worked out.
+- Open a market and you take a cut of the fee on every trade on it: 28.8% of the fee for everyone, and 40% once you have a following of 25,000 or more.
 - Do the math with me, play money for now: 100,000 $MADx a month through your market is 1,880 $MADx in fees. At the 40% rung, 752 of that is yours. The beta runs on free-play, so nothing real pays out yet.
-- There's a rare VIP seat that pays 60%. It's limited to 4,888 seats, and it's bought, as a Golden Ticket NFT, in the open-beta launch campaign. It's not a rung you climb. The sale isn't open yet and the fine print is still being settled.
+- 60% is for VIP seats, which are limited to 4,888, and for Triple 8 Golden Ticket holders. Those are two separate ways in, and both pay 60%. The sale isn't open yet and the fine print is still being settled.
 - Platform-made markets pay no creator cut. That's the house's own book.
 - Creators bring their own crowd because they earn from it. We pay out distribution instead of buying ads.
 - Every binary market opens with a price on day one: the market maker always quotes. On a Paseome tree the house's worst case is fixed before the first trade.
 
 Facts:
-- Ladder: User 28.8% (2880 bps), MinorCreator 40% (4000 bps, 12 tractioned markets). A market is tractioned at 1,200 $MADx total conviction and at least one payout. The scale between the two ends is not final. VIP 60% is limited to 4,888 seats (VIP_PROFIT_SHARE_SEATS), bought as a Golden Ticket; pinned in code, not yet enforced.
+- Creator profit share, founder 2026-12-15 (creatorShareBps in code): 28.8% (2880 bps) for everyone; 40% (4000 bps) with 25,000+ followers; 60% (6000 bps) for a VIP seat (4,888 seats, VIP_PROFIT_SHARE_SEATS) or a Triple 8 Golden Ticket (TRIPLE8_GOLDEN_TICKET_SHARE_BPS). Traction no longer sets pay; MinorCreator and CR8TR are statuses only. Seat and ticket registries do not exist yet.
 - Founder 2026-11-09: a VIP seat is bought as a Golden Ticket (NFT). Open, never answer: whether a bought ticket is the seat or must convert (three markets each at 188K volume, 2,888 minimum conversion), the price and sale mechanism, whether CR8TR traction still qualifies. Never quote a price or a date. The investor decks may still say 2,488.
-- Code divergence, never state as canon: the engine's ladder also has CR8TR at 60% (34 tractioned markets and 888 followers, no seat cap), and the contract, not deployed, pays a flat 40%. Do not tell anyone CR8TR earns 60%.
+- CR8TR is a status (34 tractioned markets and 888 followers), not a pay rate. Do not tell anyone CR8TR earns 60%. The contract, not deployed, does not split creator pay yet.
 - Binary book: worst-case maker loss = α(V)·b·ln n (the textbook LMSR bound, b·ln n, scaled by a factor that grows slowly with volume; the constants stay server-side). Paseome frontier: b·ln n, fixed. Perps: no maker book and no inventory bound yet (library built, not wired).
 - The creator cut comes off the gross fee, on creator-made markets only.
 - Paseome trees: authored by MinorCreator and above, or by a capital-side VIP (stake of 888,888 $MADx or more). That VIP status is not the 60% seat.
@@ -148,7 +148,7 @@ Say:
 - Per 10,000 $MADx traded on a 40% creator market: 188 in fees, 75.20 to the creator, 32.49 to the community, 80.31 to the protocol. Adds to the penny. How the protocol's share splits between operations, the Shield pool and burn isn't set yet.
 
 Facts:
-- Per 10,000 traded (creator / community / protocol, each row sums to 188.00): platform-offered market 0 / 54.14 / 133.86; User rung 28.8% 54.14 / 38.55 / 95.31; MinorCreator 40% 75.20 / 32.49 / 80.31; VIP seat 60% 112.80 / 21.66 / 53.54.
+- Per 10,000 traded (creator / community / protocol, each row sums to 188.00): platform-offered market 0 / 54.14 / 133.86; everyone 28.8% 54.14 / 38.55 / 95.31; 25K+ followers 40% 75.20 / 32.49 / 80.31; VIP seat or Triple 8 Golden Ticket 60% 112.80 / 21.66 / 53.54.
 - Settled 2026-11-19 (founder). The old 35% operations / 25% Shield / 10% burn / 30% community split is superseded; never quote it. In the beta the split is calculated and recorded in the ledger, and nothing is distributed. Say 10,000 $MADx, not dollars: the beta is free-play.
 
 ---

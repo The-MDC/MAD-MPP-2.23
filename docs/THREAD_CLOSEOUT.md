@@ -105,7 +105,7 @@ Branch `claude/thread-handoff-179733778923391`, cut from `main` @ `fa95696` · P
 - **The concierge audit** (36 findings, applied in https://github.com/The-MDC/MAD-MPP-2.23/pull/255) and **the competitor, regulation and crypto research as of 5 Dec.** Refresh the dated items (B1); do not start from scratch.
 - **The four design-system builds** (structurally verified 2026-12-07). Do not rebuild them; do not create a fifth.
 - **`plugins.yml`, the verify-first rule, the PR-link rule and the `deploymentEnabled: false` guard** (https://github.com/The-MDC/MAD-MPP-2.23/pull/253, https://github.com/The-MDC/MAD-MPP-2.23/pull/256).
-- **Settled:** ADR-008 (`pg` Pool and Route Handlers); Vercel plus Supabase; the 1.88% rake; the Shield is a 28.8% to 40% scale and the 60% rung is gone; supply shown as 888.8M total and 224.6M sale, labelled, nothing minted; the concierge never quotes a price, a sale amount beyond that, or a 60% Shield.
+- **Settled:** ADR-008 (`pg` Pool and Route Handlers); Vercel plus Supabase; the 1.88% rake; creator share 28.8%, 40% at 25K+ followers, 60% for a VIP seat or Triple 8 Golden Ticket (revised 2026-12-15); the Shield is a 28.8% to 40% scale and the 60% rung is gone; supply shown as 888.8M total and 224.6M sale, labelled, nothing minted; the concierge never quotes a price, a sale amount beyond that, or a 60% Shield.
 - **Never** delete an artifact, add a feed to `FEED_SOURCES`, or reopen `Account is blocked.` as a code bug without the founder's say. **Never** create a second planning document: durable items go into MASTER.
 
 ## Appendix — verified facts used above

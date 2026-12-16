@@ -57,7 +57,7 @@ export const EXPLAINERS: Record<string, Explainer> = {
   "om-create": {
     kicker: "Create",
     title: "Call it. Mint it. Earn on it.",
-    formula: ["your share = 28.8% → 40% of platform net", "VIP 60% · 4,888 seats"],
+    formula: ["your share = 28.8% of the fee · 40% at 25,000+ followers", "60% · VIP seat or Triple 8 Golden Ticket"],
     body: "Anyone signed in can open a prediction. Paseome trees open at MinorCreator or VIP. Creators earn their ladder share on their own markets; platform trees carry no creator cut.",
     source: "lib/gambit-game-math.ts · CREATOR_LADDER · lib/paseome.ts · canAuthorBranch()",
   },
@@ -79,7 +79,7 @@ export const EXPLAINERS: Record<string, Explainer> = {
     kicker: "Creator earnings",
     title: "Your cut of every trade on your market",
     formula: ["gross fee = volume × 1.88%", "you = gross fee × rung (28.8% → 40%)"],
-    body: "Creators earn their ladder rung on the markets they open, lifetime. At the 40% rung, $100K of monthly volume pays $752 a month. The community pool takes 28.8% of what the platform keeps after that.",
+    body: "Creators earn 28.8% of the fee on the markets they open, 40% with 25,000+ followers, 60% with a VIP seat or Triple 8 Golden Ticket. At 40%, $100K of monthly volume pays $752 a month. The community pool takes 28.8% of what the platform keeps after that.",
     source: "lib/gambit-game-math.ts · CREATOR_LADDER · splitFee()",
   },
   "om-crowd": {

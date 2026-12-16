@@ -63,38 +63,34 @@ The Shield is a **scale, 28.8% → 40%** (founder, 2026-10-23: *"MAD Shield Stop
 | Staking-tier cap | Bronze 28.8 · Silver 32.8 · Gold 36.8 · MAD Tier 40% | `STAKING_TIERS[].shieldRecoveryPct` |
 | **Ceiling** | **40%** | `SHIELD_RECOVERY_PREMIUM_PCT` |
 
-⚠️ **Code diverges:** the engine also carries a 60% Whale/VIP/Partner rung (`SHIELD_RECOVERY_WHALE_PCT`,
-`WHALE_SHIELD_ELIGIBILITY`). Canon has no 60% Shield rung — 60% is creator-side only. Never quote a 60% Shield
-figure; removal is queued in MASTER §5 pending founder confirmation.
+✅ **Resolved 2026-12-15:** the engine's 60% Whale/VIP/Partner Shield rung (`SHIELD_RECOVERY_WHALE_PCT`) was
+removed (PR 294); the founder confirmed the Shield *"was only ever a max 40%"*. Never quote a 60% Shield figure —
+60% is creator-side only.
 
 Premium = `Stake · P(win) · σ · 0.35`, clamped to **2%–4% of stake**
 (`SHIELD_PREMIUM_MIN/MAX`, `SHIELD_SAFETY_MARGIN`). Loss mitigation only — never a guarantee.
 
-## Creator ladder
+## Creator profit share — revised 2026-12-15, founder
 
-| Status | Share | Unlocks at |
-|---|---|---|
-| User | 28.8% | — |
-| MinorCreator | 40% | 12 tractioned markets |
-| CR8TR | 60% | 34 tractioned markets AND 888 followers |
+> *"all profit share begins for creators with a following of 25K+ at 40% for everyone else it is 28.8%,
+> unless you manage to get a hold of a Triple 8 Golden Ticket!"* · *"60% is vip still"* ·
+> *"triple 8 will also get the 60%"*
 
-Traction = total conviction ≥ 1,200 $MADx (= LMSR *b*) **and** ≥ 1 settled payout.
-Applies **only to the creator's own markets**. VIP (`VIP_STATUS_MIN_MADX` 888,888) is the
-**capital-side** status and per the engine is *"never a creator tier"* — do not merge the two.
+| Tier | Share of the 1.88% fee | Gate | Code |
+|---|---|---|---|
+| Every creator | **28.8%** | creator-made markets only | `CREATOR_SHARE_BASE_BPS` 2880 |
+| 25K+ following | **40%** | 25,000+ followers | `CREATOR_SHARE_FOLLOWING_BPS` 4000, `CREATOR_SHARE_FOLLOWING_MIN` |
+| VIP seat | **60%** | one of 4,888 seats | `VIP_PROFIT_SHARE_BPS` 6000 |
+| Triple 8 Golden Ticket | **60%** | holds a Triple 8 Golden Ticket (a separate tier from VIP) | `TRIPLE8_GOLDEN_TICKET_SHARE_BPS` 6000 |
 
-✅ **Settled 2026-10-23, founder:** *"There is a flat rake of 1.88% platform fee, creators take a sliding 28.8 to 40% and then a limited 4888 seats offering the rare and exclusive 60% VIP profit share exist."*
+`creatorShareBps({ followers, vipSeat, triple8GoldenTicket })` in `verify/lib/gambit-game-math.ts` returns the
+rate. Applies **only to the creator's own markets**. Tractioned markets no longer move the share: `CREATOR_LADDER`
+(User / MinorCreator / CR8TR) is a status ladder only. VIP capital status (`VIP_STATUS_MIN_MADX` 888,888) is a
+different thing from the VIP profit-share seat — do not merge the two.
 
-| Tier | Share | Gate |
-|---|---|---|
-| Creator — User | 28.8% | creator-made markets only |
-| Creator — MinorCreator | 40% | 12 tractioned markets |
-| **VIP profit share** | **60%** | **limited to 4,888 seats** — rare, exclusive |
-
-The 28.8% floor is correct, not a conflation. *Corrected 2026-10-23:* this file previously called the
-creator ladder a deliberate parallel of a "Shield 28.8 / 40 / 60 ladder" — the Shield stops at 40%, so the
-only 60% is the VIP seat. ⚠️ **Code diverges:** `CREATOR_LADDER` still grants 60% as `CR8TR` by traction (34
-markets + 888 followers) with no seat cap. Quote the canon above; mark any figure that depends on
-the code's CR8TR route ‹verify›.
+*Superseded:* the 2026-10-23 rule ("creators take a sliding 28.8 to 40% and then a limited 4888 seats offering
+the rare and exclusive 60% VIP profit share") and the traction-gated ladder (40% at 12 tractioned markets,
+60% for CR8TR at 34 markets + 888 followers). Seat and Golden Ticket registries are not built yet.
 
 ## GARCH(1,1) — the volatility spine
 

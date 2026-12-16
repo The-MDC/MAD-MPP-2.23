@@ -133,7 +133,8 @@ netIn    = spend − grossFee      ← this is what buys shares
 Then the two-stage waterfall in `splitFee(volume, creatorShareBps)`:
 
 ```
-creatorCut   = creator's own markets only, ladder rung × grossFee   (0 on platform markets)
+creatorCut   = creator's own markets only, creator share × grossFee   (0 on platform markets)
+               creator share = 28.8% · 40% at 25K+ followers · 60% VIP seat or Triple 8 Golden Ticket
 platformNet  = grossFee − creatorCut
 communityCut = platformNet × 28.8%
 protocolCut  = platformNet − communityCut
@@ -271,9 +272,9 @@ Outstanding:
 - **‹verify› Fee-split divergence.** `MADMarketFactory` hardcodes `CREATOR_FEE_SHARE_BPS = 4000` and
   splits `platformFee` two ways (creator, treasury), with the 28.8% community share handled at the
   treasury level and explicitly *not* computed per market. The off-chain `splitFee` implements the
-  full two-stage waterfall **and** a three-rung creator ladder. On-chain there is no ladder: every
-  creator settles at 40% regardless of status. These must be reconciled before a creator's on-chain
-  payout is quoted from the off-chain ladder.
+  full two-stage waterfall **and** the creator share rule (28.8% · 40% at 25K+ followers · 60% VIP or
+  Triple 8, revised 2026-12-15). On-chain there are no tiers: every creator settles at 40% regardless
+  of following. These must be reconciled before a creator's on-chain payout is quoted from the off-chain rule.
 - Continuous DL-LMSR settlement contract — named in the factory's own header as "a later, separate
   contract". Not started.
 - Resolution write-back from chain to the off-chain ledger (see 7.2).
@@ -328,7 +329,7 @@ Outstanding:
 | Phase | Scope | Exit condition |
 |---|---|---|
 | P1 | Close the settlement gap: resolution writer, `bets.status` transitions, payout credit | A market can go `open → resolved` and a winner's balance changes |
-| P2 | Wire the creator rung into `fill()`; reconcile on-chain 40% flat against the off-chain ladder | One number for a creator's cut, quoted the same in both places |
+| P2 | Wire the creator share (`creatorShareBps`) into `fill()`; reconcile on-chain 40% flat against the off-chain 28.8 / 40 / 60 rule | One number for a creator's cut, quoted the same in both places |
 | P3 | Replace `deriveSeries` with the real tape; add the 5% impact warning; open a book at create time | No placeholder series renders on a market with trades |
 | P4 | Oracle integration end to end: assert → liveness → settle → off-chain write-back | An on-chain resolution moves the off-chain row without a human |
 | P5 | Continuous DL-LMSR settlement contract; n-ary outcomes beyond binary in the UI | A 3+ outcome market trades and settles |

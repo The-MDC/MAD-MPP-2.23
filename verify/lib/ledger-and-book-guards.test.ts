@@ -34,6 +34,12 @@ describe("isLedgerWallet", () => {
   });
 });
 
+describe("beta points are not transferable (founder, 2026-12-15)", () => {
+  it("transfer refuses even a valid wallet, a positive amount and a different sender, without touching the ledger", async () => {
+    await expect(transfer(untouchablePool, A, "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd", 10)).resolves.toBe(false);
+  });
+});
+
 describe("transfer refuses a non-wallet recipient before touching the ledger", () => {
   it("returns false for a typo'd recipient, so credits are never sent to an account no one owns", async () => {
     await expect(transfer(untouchablePool, A, "0xabc", 10)).resolves.toBe(false);

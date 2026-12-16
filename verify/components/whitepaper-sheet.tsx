@@ -4,7 +4,7 @@
  * MAD Gambit — Abbreviated Whitepaper / Master Product Sheet
  * ------------------------------------------------------------------
  * Full-scope, single-view product sheet sourced from the canonical docs
- * (numbers locked): fee 1.88% · community 28.8% of net · creator 28.8–40% ·
+ * (numbers locked): fee 1.88% · community 28.8% of net · creator 28.8% / 40% at 25K+ followers / 60% VIP or Triple 8 ·
  * $MADx total supply 888.8M · sale supply 224.6M · seed $1.48M @ $12M pre.
  *
  * 2026-08-19 — reconciled against the published data room per Boardy's

@@ -35,6 +35,13 @@ export const SIGMA_MIN = 0.09;
 /** σ_max, the upper edge of the σ band. σ_max/4 = 0.17 is the constant in the S14 impact bound. */
 export const SIGMA_MAX = 0.68;
 
+/*
+ * Fix 3 (Boardy F3), DECIDED 2026-12-16 by Nick (option 1): the σ clamp is a SAFETY RAIL ONLY, not a load-bearing
+ * part of the pricing. Reasoning: α + β = 0.05 + 0.9 = 0.95 < 1, so the GARCH variance is stationary and mean-reverts;
+ * long-run σ = √(ω/(1 − α − β)) = √0.017 ≈ 0.130, inside the band, so the [0.09, 0.68] edges rarely bind. The clamp
+ * acts on σ, not σ². No code changed for this decision; `assertGarchStationary` keeps α + β < 1 enforced.
+ */
+
 /* ── S19. Correlated flow ─────────────────────────────────────────────────────────────────────────────────── */
 
 /** λ = 1.099 = ln 3, the uncorrected value-of-information constant. Use λ_eff(κ) = λ·(1 − κ) instead (S19). */
@@ -85,6 +92,14 @@ export const Q_BAR: number | undefined = undefined;
  * The σ mapping: whether σ feeds depth (b = k/σ, as S14 writes it), drift, or quantity.
  * TODO(Nick): OPEN. "whether σ feeds depth, drift or quantity. Setting those is yours." The engine implements the
  * S14 depth map as written and does not wire σ anywhere else until this is chosen.
+ *
+ * RESERVE CONSEQUENCE (founder, 2026-12-15): choose this with the reserve in mind, not only pricing.
+ *   - σ feeds drift or quantity: b is fixed for the market's life, so b·ln n and L_max are fixed per market and the
+ *     reserve is a known per-market cost.
+ *   - σ feeds depth (b = k/σ): b moves with σ, so the reserve has to be sized on the SUPREMUM of b over the market's
+ *     life (b_sup = k/σ_min = k/0.09 under the S15 clamp), not on b at any instant. That is the minimum. It may not be
+ *     enough: changing b at a fixed q moves C(q), and that jump is a further loss term that b_sup·ln n does not
+ *     cover. How b is re-based when σ moves needs its own proof before σ is wired to depth.
  */
 export type SigmaMapping = "depth" | "drift" | "quantity";
 export const SIGMA_MAPPING: SigmaMapping | undefined = undefined;

@@ -583,7 +583,7 @@ h3.still { margin: 26px 0 10px; color: var(--gold); }
       </p>
     </div>
     <ul>
-      <li><strong>Creators earn on their own markets.</strong> A sliding 28.8% → 40% of the gross fee, by ladder rung. The rare 60% VIP profit share is limited to 4,888 seats. No new fee mechanism.</li>
+      <li><strong>Creators earn on their own markets.</strong> 28.8% of the gross fee for every creator, 40% with 25,000+ followers, and 60% with a VIP seat (4,888 seats) or a Triple 8 Golden Ticket. No new fee mechanism.</li>
       <li><strong>Resolution reuses Gossip-Cop's spec.</strong> Optimistic oracle with a $MADx bond and a challenge window, plus the community punchline vote already scoped in its §7.3.</li>
       <li><strong>Subjects stay opaque.</strong> <code style="font-family:var(--f-mono);font-size:12.5px;color:var(--cyan)">subject_ref</code> is never a person's name — that is already schema law in <code style="font-family:var(--f-mono);font-size:12.5px;color:var(--cyan)">0012_perp_markets.sql</code>.</li>
       <li><strong>Caricatures are of archetypes, not people.</strong> The Five Faces set — Saint, White Rice, Megalomaniac, Narcissist, Sellout — is the cast. This is the guardrail that keeps a what-if engine from becoming a defamation engine, and it is how Five Faces already works.</li>
@@ -616,9 +616,9 @@ h3.still { margin: 26px 0 10px; color: var(--gold); }
           <tr><td>Calibration scoring</td><td><code>brierScore</code> · <code>logScore</code></td><td class="st have">◆ have</td></tr>
           <tr><td>Leg roll, six legs to a Turning</td><td><code>lib/lunar-legs.ts</code></td><td class="st have">◆ have</td></tr>
           <tr><td>Meme multiplier in conviction</td><td><code>calculateConviction</code></td><td class="st have">◆ have</td></tr>
-          <tr><td>Creator ladder, fee split</td><td><code>CREATOR_LADDER</code> · <code>splitFee</code></td><td class="st have">◆ have</td></tr>
+          <tr><td>Creator share, fee split</td><td><code>creatorShareBps</code> · <code>splitFee</code></td><td class="st have">◆ have</td></tr>
           <tr><td>Loss mitigation on long holds</td><td><code>calculateShieldPremium</code></td><td class="st have">◆ have</td></tr>
-          <tr><td>Shield ceiling at 40%</td><td><code>calculateShieldPayoutFull</code></td><td class="st gap">◆ engine still has a 60% rung</td></tr>
+          <tr><td>Shield ceiling at 40%</td><td><code>calculateShieldPayoutFull</code></td><td class="st have">◆ have (60% rung removed 2026-12-15)</td></tr>
           <tr><td>Branch refund on an untaken path</td><td><code>settleFrontier</code></td><td class="st have">◆ have</td></tr>
           <tr><td>Who may author a branch</td><td><code>canAuthorBranch</code></td><td class="st have">◆ have</td></tr>
           <tr><td>VIP seat limit, 4,888</td><td><code>VIP_PROFIT_SHARE_SEATS</code></td><td class="st gap">◆ not yet enforced</td></tr>
@@ -669,8 +669,8 @@ h3.still { margin: 26px 0 10px; color: var(--gold); }
     <h3 class="still">Still open</h3>
     <ul>
       <li>
-        <strong>How is a VIP seat obtained?</strong> Bought, earned or granted, and does the CR8TR
-        traction rung still qualify? The 4,888-seat limit is recorded in the engine but does not gate
+        <strong>How is a VIP seat obtained?</strong> Bought, earned or granted? (Since 2026-12-15 the CR8TR
+        traction rung no longer pays 60%; only a VIP seat or a Triple 8 Golden Ticket does.) The 4,888-seat limit is recorded in the engine but does not gate
         payouts until this is answered.
       </li>
       <li>
@@ -960,9 +960,9 @@ h3.still { margin: 26px 0 10px; color: var(--gold); }
         </thead>
         <tbody>
           <tr><td>Platform-offered tree</td><td>0.00</td><td>188.00</td><td>54.14</td><td>133.86</td></tr>
-          <tr><td>Creator · User rung · 28.8%</td><td>54.14</td><td>133.86</td><td>38.55</td><td>95.31</td></tr>
-          <tr><td>Creator · MinorCreator · 40%</td><td>75.20</td><td>112.80</td><td>32.49</td><td>80.31</td></tr>
-          <tr><td>VIP seat · 60% · 4,888 seats</td><td>112.80</td><td>75.20</td><td>21.66</td><td>53.54</td></tr>
+          <tr><td>Creator · everyone · 28.8%</td><td>54.14</td><td>133.86</td><td>38.55</td><td>95.31</td></tr>
+          <tr><td>Creator · 25K+ followers · 40%</td><td>75.20</td><td>112.80</td><td>32.49</td><td>80.31</td></tr>
+          <tr><td>VIP seat or Triple 8 Golden Ticket · 60%</td><td>112.80</td><td>75.20</td><td>21.66</td><td>53.54</td></tr>
         </tbody>
       </table>
     </div>
