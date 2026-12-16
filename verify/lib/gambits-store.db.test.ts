@@ -368,7 +368,7 @@ describe.skipIf(!DB_URL)("the GamBits economy: real Postgres", () => {
       expect(await createOffer(pool, { maker: a, taker: null, marketId: "no_such_market", side: "YES", stake: 5 })).toMatchObject({ status: "refused", reason: "unknown-market" });
     });
 
-    it("migration 0034: a bet is born pending and leaves pending exactly once", async () => {
+    it("migrations 0034 + 0035: a bet is born pending and leaves pending exactly once", async () => {
       const m = await market();
       const w = wallet();
       const ins = (status?: string) =>

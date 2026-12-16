@@ -13,9 +13,12 @@ import {
   checkLossBound,
   costToMove,
   fill,
+  lifetimeDepth,
+  portfolioReserveFloor,
   premium,
   prices,
   requiredReserve,
+  reserveFloor,
   sellRelease,
   settleMarket,
   sharesToMove,
@@ -105,6 +108,40 @@ describe("RT-2. F1 (sup b): the S11 loss check is only valid while b is fixed fo
     expect(pathRequired + 1e-7).toBeGreaterThanOrEqual(trueLoss);
     // And the true loss is bounded by L_max at the widest b the market traded at, not the terminal one.
     expect(trueLoss).toBeLessThanOrEqual(Lmax(2400, 2) + 1e-7);
+  });
+
+  it("Fix 1: with b_sup set, a book wider than b_sup is refused and S11 holds the loss to L_max(b_sup)", () => {
+    expect(() => fill({ q: [0, 0], b: 2400 }, 0, 10, { ...CFG, bSup: 1200 }, { balance: RICH, required: 0 })).toThrow(/DEPTH_ABOVE_SUP|wider/);
+    expect(lifetimeDepth(156)).toBeCloseTo(156 / 0.09, 9);
+    expect(reserveFloor(1800, 2)).toBeCloseTo(Lmax(1800, 2), 12);
+    expect(portfolioReserveFloor([{ bSup: 1200, n: 2 }, { bSup: 1800, n: 3 }])).toBeCloseTo(Lmax(1200, 2) + Lmax(1800, 3), 9);
+  });
+
+  it("Fix 1 fuzz: b moving anywhere inside (0, b_sup] never pushes the true loss past L_max(b_sup) (400 paths)", () => {
+    const bSup = 2400;
+    let checked = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const rand = rng(seed * 7919);
+      const n = 2 + (seed % 3);
+      let book: Book = { q: new Array(n).fill(0), b: bSup };
+      let cash = 0;
+      for (let t = 0; t < 60; t++) {
+        book = { q: book.q, b: 600 + rand() * (bSup - 600) }; // σ moves, so b moves, between fills
+        const i = Math.floor(rand() * n);
+        const sell = rand() < 0.3 && book.q[i] > 0;
+        const dq = sell ? -Math.min(1 + Math.floor(rand() * 150), book.q[i]) : 1 + Math.floor(rand() * 150);
+        try {
+          const res = fill(book, i, dq, { ...CFG, k: 1, bSup }, { balance: RICH, required: 0 });
+          book = res.book;
+          cash += res.cashToMaker;
+          expect(worstCaseLoss(book, cash)).toBeLessThanOrEqual(reserveFloor(bSup, n) + 1e-6);
+          checked++;
+        } catch (e) {
+          if (!(e instanceof EngineRejection)) throw e;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(10_000);
   });
 });
 

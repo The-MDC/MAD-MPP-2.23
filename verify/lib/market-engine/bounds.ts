@@ -23,7 +23,7 @@
  * p*(1−p*) = 0.018113 (spec 0.018109). The formulas are implemented exactly; the tests pin the recomputed values and
  * name the printed ones, so the copy can be corrected.
  */
-import { r as RAKE, SIGMA_MAX } from "./constants";
+import { r as RAKE, SIGMA_MAX, SIGMA_MIN } from "./constants";
 import { S } from "./lmsr";
 
 export interface RakePlacement {
@@ -183,4 +183,32 @@ export function sharesToMove(b: number, p0: number, p1: number): number {
 function assertPriceMove(b: number, p0: number, p1: number): void {
   if (!(b > 0) || !Number.isFinite(b)) throw new RangeError("b must be finite and > 0");
   for (const p of [p0, p1]) if (!(p > 0 && p < 1)) throw new RangeError(`price must be in (0, 1), got ${p}`);
+}
+
+/* ── Fix 1 (Boardy F1, 2026-12-16): reserve on the widest b a market can reach, not the b in force now ───────── */
+
+/**
+ * The widest depth a market can reach over its life when b = k/σ and σ is clamped to [σ_min, σ_max]: b_sup = k/σ_min.
+ * Liability written while b was wide is not recovered when b narrows later, so every lifetime bound uses b_sup.
+ */
+export function lifetimeDepth(k: number): number {
+  return depthFromSigma(k, SIGMA_MIN);
+}
+
+/**
+ * Per-market reserve floor over the whole life: L_max(b_sup, n). Proof sketch (single-outcome buys from q ≥ 0): each
+ * unit bought at depth b_t ≤ b_sup costs α·p_{b_t}(q) ≥ α·p_{b_sup}(q), so its loss c − α·p is at most the loss it
+ * would have at b_sup; integrating the positive part up to q*(b_sup) gives L_max(b_sup) and nothing past it adds
+ * loss. Sells refund ΔC at the current depth and so add no loss. Fuzzed in market-engine.redteam.test.ts (RT-2).
+ * This is tighter than the gross b_sup·ln n because the rake funds part of the curve.
+ */
+export function reserveFloor(bSup: number, n: number, rp: RakePlacement = STAKE_ONLY): number {
+  return Lmax(bSup, n, rp);
+}
+
+/** Σ over open markets of L_max(b_sup, n): what the separate reserve contract must hold at minimum. */
+export function portfolioReserveFloor(markets: ReadonlyArray<{ bSup: number; n: number }>, rp: RakePlacement = STAKE_ONLY): number {
+  let total = 0;
+  for (const m of markets) total += reserveFloor(m.bSup, m.n, rp);
+  return total;
 }

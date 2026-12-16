@@ -36,7 +36,8 @@ export type RejectionCode =
   | "SKEW_DEPTH"
   | "LOSS_BOUND"
   | "IMPACT_BOUND"
-  | "RESERVE_SHORTFALL";
+  | "RESERVE_SHORTFALL"
+  | "DEPTH_ABOVE_SUP";
 
 /** A refused fill. Nothing was written. */
 export class EngineRejection extends Error {
@@ -63,6 +64,12 @@ export interface EngineConfig {
   readonly qBar?: number;
   /** Whether q_i < 0 is permitted. OPEN. */
   readonly allowNegativeQ?: boolean;
+  /**
+   * Fix 1: b_sup, the widest depth this market may ever trade at (k/σ_min when σ feeds depth). When set, a book with
+   * b above it is refused and the S11 loss check is held to L_max(b_sup) for the market's whole life. When unset the
+   * engine assumes b is fixed for the market's life, which is the only case where the S11 check is exact (RT-2).
+   */
+  readonly bSup?: number;
 }
 
 /**
@@ -125,9 +132,9 @@ export function skewedPrices(q: readonly number[], bi: readonly number[]): numbe
  * S11: assert c·q_j − α·premium(q') ≤ L_max(b, n) + ε for every outcome j of the post-fill book. On stake, with one
  * outcome moved, this is exactly the spec's  q_i − (1+r)·S(q_i) ≤ L_max(b, n, r) + ε.
  */
-export function checkLossBound(book: Book, rp: RakePlacement): void {
+export function checkLossBound(book: Book, rp: RakePlacement, bSup?: number): void {
   const prem = premium(book);
-  const bound = Lmax(book.b, book.q.length, rp);
+  const bound = Lmax(bSup ?? book.b, book.q.length, rp);
   const a = alphaOf(rp);
   const c = cOf(rp);
   for (let j = 0; j < book.q.length; j++) {
@@ -210,8 +217,16 @@ export function fill(book: Book, i: number, dq: number, cfg: EngineConfig, reser
   const pSkewBefore = skewedPrices(book.q, biBefore)[i];
   const pSkewAfter = skewedPrices(qAfter, biAfter)[i];
 
-  // S11 assertion.
-  checkLossBound(after, rp);
+  // Fix 1: the market may never trade wider than the b_sup its reserve was sized on.
+  if (cfg.bSup !== undefined) {
+    if (!(cfg.bSup > 0) || !Number.isFinite(cfg.bSup)) throw new EngineRejection("MALFORMED", "b_sup must be finite and > 0");
+    if (!withinBound(book.b, cfg.bSup)) {
+      throw new EngineRejection("DEPTH_ABOVE_SUP", `b = ${book.b} is wider than the b_sup = ${cfg.bSup} the reserve was sized on`);
+    }
+  }
+
+  // S11 assertion, against L_max(b_sup) when the depth can move.
+  checkLossBound(after, rp, cfg.bSup);
 
   // S14 impact bound, on the skewed depths.
   checkImpact(pSkewBefore, pSkewAfter, biBefore[i], biAfter[i], cfg);
@@ -220,7 +235,9 @@ export function fill(book: Book, i: number, dq: number, cfg: EngineConfig, reser
   const added = fillShortfall(book, after, dq, rp);
   const requiredAfter = reserve.required + added;
   try {
-    assertReserveCovers(reserve.balance, requiredAfter);
+    // A fill that adds nothing (any sell, or a buy averaging at or above p*) cannot make a shortfall worse, so it is
+    // never refused here: holders can always exit a market whose reserve is short (review finding, 2026-12-16).
+    if (added > 0) assertReserveCovers(reserve.balance, requiredAfter);
   } catch (e) {
     if (e instanceof ReserveShortfallError) throw new EngineRejection("RESERVE_SHORTFALL", e.message);
     throw new EngineRejection("MALFORMED", (e as Error).message);

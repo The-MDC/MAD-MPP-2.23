@@ -59,7 +59,7 @@ describe("1. L(q) ≤ L_max(b, n, r) + ε for every reachable q", () => {
   });
 });
 
-describe("2. reserve ≥ Σ shortfall after every accepted fill (S9 as decided 2026-12-15; replaces p_i ≥ c/α)", () => {
+describe("2. reserve ≥ Σ shortfall after every accepted fill that adds to it (S9 as decided 2026-12-15; replaces p_i ≥ c/α)", () => {
   it("every fill the gate accepts leaves the reserve covering the required total; every refused fill writes nothing", () => {
     const rand = rng(2);
     let accepted = 0;
@@ -74,7 +74,10 @@ describe("2. reserve ≥ Σ shortfall after every accepted fill (S9 as decided 2
       try {
         const res = fill(book, i, dq, { ...CFG, k: 1e-6 }, reserve);
         accepted++;
-        expect(reserve.balance + 1e-6).toBeGreaterThanOrEqual(res.reserveRequiredAfter);
+        // A fill that raises the requirement must leave it covered. A fill that adds nothing (a sell, or a buy at or
+        // above p*) is never refused by S9, so holders can exit a short market; it also never raises the requirement.
+        if (res.reserveAdded > 0) expect(reserve.balance + 1e-6).toBeGreaterThanOrEqual(res.reserveRequiredAfter);
+        else expect(res.reserveRequiredAfter).toBe(reserve.required);
         expect(res.belowBreakEven).toBe(res.priceAfter < pStar());
       } catch (e) {
         if (!(e instanceof EngineRejection)) throw e;

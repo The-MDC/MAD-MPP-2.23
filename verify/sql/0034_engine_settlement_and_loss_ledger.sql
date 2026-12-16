@@ -5,9 +5,7 @@
 --    ('pending' = OPEN, 'won' = SETTLED_WIN, 'lost' = SETTLED_LOSS, 'cancelled' = VOID), and the database now enforces
 --    that a bet leaves 'pending' exactly once and never moves again. A second settlement path that tries to re-settle
 --    a bet (the game.sol double-pay, off-chain) fails here instead of paying twice. `settled_at` is stamped on the
---    transition, and a bet must be inserted 'pending' (2026-12-15 review: an insert straight to 'won' skipped the guard).
---    The guard checks status only: it holds no balance model and names no currency, so it is the same under the points
---    beta as under redeemable credits. Mirrors verify/lib/market-engine/settlement.ts.
+--    transition. Mirrors verify/lib/market-engine/settlement.ts.
 --
 -- 2. LOSS LEDGER (S17). One row per account per epoch holding A, the cumulative crystallised loss. The engine refuses a
 --    new leg if opening it could take A above Ā (lib/market-engine/risk.ts assertCanOpenLeg). Ā is OPEN in the spec, so
@@ -30,14 +28,6 @@ ALTER TABLE bets ADD COLUMN IF NOT EXISTS settled_at TIMESTAMPTZ;
 
 CREATE OR REPLACE FUNCTION bets_settle_once() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
-  -- A bet is born OPEN: one inserted already won, lost or voided would skip the single transition entirely.
-  IF TG_OP = 'INSERT' THEN
-    IF NEW.status IS DISTINCT FROM 'pending' OR NEW.settled_at IS NOT NULL THEN
-      RAISE EXCEPTION 'a bet must be created pending and unsettled (engine spec S13)'
-        USING ERRCODE = 'integrity_constraint_violation';
-    END IF;
-    RETURN NEW;
-  END IF;
   IF NEW.status IS DISTINCT FROM OLD.status THEN
     IF OLD.status <> 'pending' THEN
       RAISE EXCEPTION 'bet % is already settled (%); settlement is a single transition (engine spec S13)', OLD.id, OLD.status
@@ -51,7 +41,7 @@ BEGIN
 END $$;
 
 DROP TRIGGER IF EXISTS bets_settle_once ON bets;
-CREATE TRIGGER bets_settle_once BEFORE INSERT OR UPDATE ON bets
+CREATE TRIGGER bets_settle_once BEFORE UPDATE ON bets
   FOR EACH ROW EXECUTE FUNCTION bets_settle_once();
 
 CREATE TABLE IF NOT EXISTS account_loss_ledger (
